@@ -2470,7 +2470,7 @@ function save() { try { const c = Object.assign({}, D, { _t: Date.now() }); dele
 // ---------- навігація ----------
 function go(r) {
   if (r !== route) haptic('sel');
-  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'bizShowEd'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
+  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
   else { stack = []; ui.anim = r === route ? '' : 'tab'; }
   route = r; render(); window.scrollTo(0, 0);
 }
@@ -2487,7 +2487,7 @@ function render() {
   const gm = isGuest();
   if (gm && ['day', 'biz', 'me', 'games', 'game', 'bizEdit'].indexOf(route) < 0) { route = 'day'; stack = []; }
   if ($app.dataset.mode !== (gm ? 'g' : 'r')) { $app.innerHTML = ''; $app.dataset.mode = gm ? 'g' : 'r'; }
-  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { biz: bizScreen, bizEdit: bizEditScreen, bizShowEd: bizShowEdScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
+  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
   let scr = document.getElementById('scr');
   if (!scr) { $app.innerHTML = '<div class="screen" id="scr"></div>' + tabs(); scr = document.getElementById('scr'); }
   const anim = ui.anim; ui.anim = '';
@@ -2526,7 +2526,7 @@ function openBot() {
 
 // нижня панель: 3 вкладки + «Повідомити» по центру (сигнал або заявка)
 let TAB_KEYS = ['home', 'day', 'new', 'me'];
-function tabCur() { if (route === 'new') return 'new'; if (isGuest()) return ['game', 'games', 'bizEdit'].indexOf(route) >= 0 ? (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0 ? stack[0] : 'me') : route; if (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0) return stack[0]; return { board: 'me', adnew: 'me', admin: 'me', fuel: 'me', genfund: 'me', osbb: 'me', light: 'home', fpub: 'home', problems: 'home', polls: 'home', games: 'me', game: 'me', useful: 'me', biz: 'me', bizEdit: 'me', bizShowEd: 'me' }[route] || route; }
+function tabCur() { if (route === 'new') return 'new'; if (isGuest()) return ['game', 'games', 'bizEdit'].indexOf(route) >= 0 ? (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0 ? stack[0] : 'me') : route; if (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0) return stack[0]; return { board: 'me', adnew: 'me', admin: 'me', fuel: 'me', genfund: 'me', osbb: 'me', light: 'home', fpub: 'home', problems: 'home', polls: 'home', games: 'me', game: 'me', useful: 'me', biz: 'me', bizEdit: 'me' }[route] || route; }
 function report() { if (route === 'new') return; ui.nmode = 'sig'; go('new'); }
 function tabs() {
   const t = isGuest() ? [['day', 'sun', 'Сьогодні'], ['biz', 'shop', 'Бізнеси'], ['me', 'user', D.me.state === 'biz' ? 'Мій бізнес' : 'Кабінет']] : [['home', 'home', 'Будинок'], ['day', 'sun', 'Сьогодні'], ['new', 'plus', 'Повідомити'], ['me', 'user', 'Кабінет']];
@@ -2875,7 +2875,7 @@ function gCabinet() {
     '<div class="card" style="gap:12px;padding:18px;border-radius:24px"><div style="display:flex;align-items:center;gap:12px"><div class="av y" style="width:52px;height:52px;border-radius:26px;font-size:18px">' + esc(initials(me.name)) + '</div>' +
     '<div><div style="font-size:17px;font-weight:700">' + esc(me.name) + '</div><div class="sub" style="font-weight:500">' + (biz ? 'Бізнес-акаунт' : 'Гість' + (me.guestUntil ? ' · доступ до ' + dmy(me.guestUntil) : '')) + '</div></div></div>' +
     '<div class="gnote">' + (biz ? 'Ви керуєте карткою свого бізнесу. Її бачать мешканці й гості застосунку. Даних мешканців бізнес-акаунт не бачить.' : 'Ви бачите загальні розділи. Світло, заявки, голосування й дані мешканців — лише для мешканців будинку.') + '</div></div>' +
-    (biz && D.myBiz ? bizCardHtml(D.myBiz, true) + bizAdHtml(D.myBiz) + '<button class="btn yellow" onclick="ui.bzEd=\'\';go(\'bizEdit\')">Редагувати картку і акцію</button>' : '') +
+    (biz && D.myBiz ? bizCardHtml(D.myBiz, true) + bizAdHtml(D.myBiz) + '<button class="btn yellow" onclick="ui.bzEd=\'\';go(\'bizEdit\')">Редагувати картку</button>' : '') +
     '<div class="label">Ще</div>' + gamesEntry() + atmRow() +
     '<button class="btn ghost" onclick="openBot()">Я мешканець — пройти реєстрацію</button>';
 }
@@ -2896,12 +2896,7 @@ function bizEditScreen() {
     '<label class="field">Telegram, Instagram або сайт<input id="bzLink" class="input" maxlength="200" placeholder="@kava_gavan або https://…" value="' + esc(b.link || '') + '"></label>' +
     '<label class="field">Адреса<input id="bzAddr" class="input" maxlength="80" placeholder="Дніпровська наб., 10, 1 поверх" value="' + esc(b.addr || '') + '"></label>' +
     '<button class="btn yellow" onclick="bizSave()">Зберегти картку</button></div>' +
-    '<div class="label">Акція</div><div class="card" style="gap:10px">' +
-    (b.promo ? '<div class="bz-p"><span>🎁 ' + esc(b.promo.t) + '</span><em>до ' + dmy(b.promo.until) + '</em></div><button class="btn ghost" onclick="bizPromo(true)">Зняти акцію</button>' : '') +
-    '<label class="field">' + (b.promo ? 'Нова акція замість поточної' : 'Текст акції') + '<input id="bzPromo" class="input" maxlength="140" placeholder="−10% мешканцям ЖК до неділі"></label>' +
-    '<div class="chips">' + [3, 7, 14].map(n => '<button type="button" class="chip' + (days === n ? ' on' : '') + '" onclick="ui.bzDays=' + n + ';bizKeep();render()">' + n + ' ' + plural(n, 'день', 'дні', 'днів') + '</button>').join('') + '</div>' +
-    '<button class="btn graph" onclick="bizPromo(false)">Опублікувати акцію</button>' +
-    '<div class="sub" style="font-weight:500">Акція показується зверху списку і на «Сьогодні» в усіх, хто відкриває застосунок. Сама зникає після обраного строку.</div></div>' +
+    '<div class="gnote">Рекламу (презентацію для мешканців) готує адміністратор ОСББ — напишіть йому, щоб замовити.</div>' +
     (b.desc ? '<div class="label">Так бачать інші</div>' + bizCardHtml(b, true) : '');
 }
 // не губити введене при перемальовці (категорія, строк акції)
@@ -2916,11 +2911,6 @@ async function bizSave() {
   const d = Object.assign(bizBase(), { name: v('bzName'), desc: v('bzDesc'), phone: v('bzPhone'), em: v('bzEm'), link: v('bzLink'), addr: v('bzAddr'), cat: ui.bzF.cat });
   if (!d.name || !d.desc) { toast('Вкажіть назву й опис'); return; }
   if (await run('bizSave', d, 'Картку збережено')) { ui.bzF = null; ui.bzDraft = null; }
-}
-async function bizPromo(clear) {
-  const t = clear ? '' : document.getElementById('bzPromo').value.trim();
-  if (!clear && !t) { toast('Напишіть текст акції'); return; }
-  run('bizPromo', Object.assign(bizBase(), clear ? { clear: 1 } : { t: t, days: ui.bzDays || 7 }), clear ? 'Акцію знято' : 'Акцію опубліковано');
 }
 // ---------- рекомендація з презентацією («історії») ----------
 // Готує адміністратор: «перевірений майстер нашого будинку». Заповнює дані — застосунок сам збирає слайди:
@@ -3027,53 +3017,6 @@ function bizShowHtml(b) {
     '<details class="bz-cat"><summary>Ціни · ' + S.kits.reduce((n, g) => n + g.items.length, 0) + ' позицій</summary>' +
     S.kits.map(g => '<div class="bz-g">' + esc(g.g) + '</div>' + g.items.map(x => '<div class="bz-i"><span>' + esc(x[0]) + (x[2] ? ' <small>' + x[2] + ' ' + esc(g.u || '') + '</small>' : '') + '</span><b>' + esc(cur) + Number(x[1]).toLocaleString('uk-UA') + '</b></div>').join('')).join('') + '</details>';
 }
-// ---------- адміністратор: редактор презентації ----------
-// Групи товарів — простим текстом: рядок «# Назва групи | одиниця», далі «Модель | ціна | величина».
-function kitsToText(k) { return (k || []).map(g => '# ' + g.g + (g.u ? ' | ' + g.u : '') + '\n' + g.items.map(x => x[0] + ' | ' + x[1] + (x[2] ? ' | ' + x[2] : '')).join('\n')).join('\n\n'); }
-function kitsParse(t) {
-  const out = []; let g = null;
-  String(t || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(l => {
-    if (l[0] === '#') { const p = l.slice(1).split('|').map(x => x.trim()); g = { g: p[0], u: p[1] || '', items: [] }; out.push(g); return; }
-    const p = l.split('|').map(x => x.trim()); if (!g) { g = { g: 'Товари', u: '', items: [] }; out.push(g); }
-    g.items.push([p[0], Number(String(p[1] || '').replace(/[^\d.]/g, '')) || 0, Number(String(p[2] || '').replace(',', '.').replace(/[^\d.]/g, '')) || 0]);
-  });
-  return out.filter(x => x.items.length);
-}
-function bizShowEdScreen() {
-  const id = ui.bzSh, b = bizArr().find(x => x.id === id) || ((D.biz && D.biz.admin) || []).find(x => x.id === id);
-  if (!D.me.isAdmin || !b) return '<div class="empty">Немає доступу</div>';
-  const meta = ((D.biz && D.biz.admin) || []).find(x => x.id === id) || {}, S = (ui.bzShD && ui.bzShD.id === id ? ui.bzShD : (meta.show || b.show)) || {};
-  const f = (k, label, ph, max) => '<label class="field">' + label + '<input id="sh_' + k + '" class="input" maxlength="' + max + '" placeholder="' + esc(ph) + '" value="' + esc(S[k] || '') + '"></label>';
-  return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Презентація</div></div>' +
-    '<div class="sub" style="font-weight:600;margin-top:-6px">' + esc(b.name) + (meta.views ? ' · переглянули ' + meta.views : '') + (meta.announced ? ' · анонс ' + dmy(meta.announced) : '') + '</div>' +
-    (meta.show ? '<div class="card" style="gap:8px"><div class="bzad-r"><span>Реклама ' + adStatus(meta.show.until) + '</span><i class="' + (meta.show.until > Date.now() ? 'on' : 'off') + '">' + (meta.show.until > Date.now() ? 'Активна' : 'Завершилась') + '</i></div>' +
-      '<div class="chips">' + [7, 14, 30].map(d => '<button class="chip" onclick="adExtend(\'' + id + '\',' + d + ')">+' + d + ' днів</button>').join('') + '</div></div>' : '') +
-    '<div class="card" style="gap:10px">' + f('t', 'Заголовок', 'Світло без перебоїв', 60) + f('s', 'Підзаголовок', 'Інвертори й акумулятори в наявності в нашому ЖК', 140) +
-    f('ok', 'Позначка довіри', 'Перевірено ОСББ · мешканець нашого будинку', 80) +
-    '<div class="grid2">' + f('where', 'Де', 'Поруч · ЖК Русанівська гавань', 60) + '<div class="grid2">' + f('pi', 'Значок', '💡', 4) + f('cur', 'Валюта', '$', 4) + '</div></div>' +
-    '<label class="field">Чому варто — кожна перевага з нового рядка<textarea id="sh_tags" class="input" rows="4" placeholder="Офіційний експорт&#10;Гарантія 60 місяців">' + esc((S.tags || []).join('\n')) + '</textarea></label>' +
-    '<label class="field">Товари: «# Група | одиниця», далі «Модель | ціна | величина»<textarea id="sh_kits" class="input" rows="9" style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px" placeholder="# Інвертори Deye | кВт&#10;SUN-6K-SG06LP1-EU BM2 | 900 | 6">' + esc(kitsToText(S.kits)) + '</textarea></label>' +
-    '<div class="grid2"><button class="btn ghost" onclick="shPreview()">▶ Переглянути</button><button class="btn yellow" onclick="shSave()">Зберегти</button></div></div>' +
-    (b.show || meta.show ? '<div class="card" style="gap:10px"><b>Донести до людей</b><div class="sub" style="font-weight:500">Презентація вже на «Сьогодні» і в «Бізнеси поруч» з позначкою «Нове». Анонс у групі — повідомлення з кнопкою, яка одразу відкриває презентацію.</div>' +
-      '<button class="btn graph" onclick="shAnnounce()">📣 Анонс у групу будинку</button><button class="btn ghost" style="color:var(--bad)" onclick="shClear()">Прибрати презентацію</button></div>' : '');
-}
-function shRead() {
-  const v = k => { const e = document.getElementById('sh_' + k); return e ? e.value.trim() : ''; };
-  return { id: ui.bzSh, t: v('t'), s: v('s'), ok: v('ok'), where: v('where'), pi: v('pi'), cur: v('cur') || '$', tags: v('tags').split('\n').map(x => x.trim()).filter(Boolean), kits: kitsParse(v('kits')) };
-}
-function shPreview() {
-  const S = shRead(); ui.bzShD = S;
-  if (!S.kits.length) { toast('Додайте товари: «# Група | одиниця», далі «Модель | ціна | величина»'); return; }
-  const b = Object.assign({}, bizArr().find(x => x.id === ui.bzSh) || ((D.biz && D.biz.admin) || []).find(x => x.id === ui.bzSh), { show: S });
-  storyOpen(b.id, b);
-}
-async function shSave() {
-  const S = shRead(); ui.bzShD = S;
-  if (!S.t || !S.kits.length) { toast('Потрібні заголовок і хоча б одна група товарів'); return; }
-  if (await run('bizShow', S, 'Презентацію збережено')) ui.bzShD = null;
-}
-function shAnnounce() { ask('Надіслати анонс у групу будинку? Його побачать усі учасники групи.', ok => { if (ok) run('bizAnnounce', { id: ui.bzSh }, 'Анонс надіслано в групу'); }); }
-function shClear() { ask('Прибрати презентацію? Картка бізнесу лишиться.', ok => { if (ok) run('bizShow', { id: ui.bzSh, clear: 1 }, 'Презентацію прибрано'); }); }
 // ---------- підготовлені презентації (реклама, яку готуємо заздалегідь) ----------
 // Заготовки лежать у Code.gs (PREPARED). Адмін публікує одним натисканням на N днів, потім — «Продовжити».
 function adStatus(until) {
@@ -3086,9 +3029,13 @@ function prepHtml() {
     const on = p.pub && p.pub.until > Date.now();
     return '<div class="prp"><span class="prp-e">' + esc(p.em || '📣') + '</span><div class="prp-t"><b>' + esc(p.name) + '</b><span class="' + (on ? 'on' : p.pub ? 'off' : '') + '">' + (p.pub ? '● ' + adStatus(p.pub.until) : 'ще не опублікована · ' + p.days + ' днів') + '</span></div></div>' +
       '<div class="chips prp-b"><button class="chip" onclick="prepPreview(\'' + p.key + '\')">▶ Переглянути</button>' +
-      (p.pub ? '<button class="chip on" onclick="adExtend(\'' + p.pub.id + '\',30)">Продовжити +30 днів</button>' : '<button class="chip on" onclick="prepPublish(\'' + p.key + '\',' + p.days + ')">Опублікувати на ' + p.days + ' днів</button>') + '</div>';
-  }).join('') + '<div class="sub" style="font-weight:500;padding-top:10px">Нову заготовку готуємо заздалегідь у Code.gs (PREPARED) — тут лише публікуєте. Після строку реклама сама зникає в мешканців.</div></div>';
+      (!p.pub ? '<button class="chip on" onclick="prepPublish(\'' + p.key + '\',' + p.days + ')">Опублікувати на ' + p.days + ' днів</button>'
+        : '<button class="chip on" onclick="adExtend(\'' + p.pub.id + '\',30)">' + (on ? 'Продовжити +30 днів' : 'Відновити на 30 днів') + '</button>' +
+          (on ? '<button class="chip" onclick="prepAnnounce(\'' + p.pub.id + '\')">📣 Анонс у групу</button><button class="chip" onclick="prepStop(\'' + p.pub.id + '\')">Зняти</button>' : '')) + '</div>';
+  }).join('') + '<div class="sub" style="font-weight:500;padding-top:10px">Рекламу готуємо заздалегідь у Code.gs (PREPARED) — тут лише публікуєте, продовжуєте чи знімаєте. Після строку вона сама зникає в мешканців.</div></div>';
 }
+function prepAnnounce(id) { ask('Надіслати анонс у групу будинку? Його побачать усі учасники групи.', ok => { if (ok) run('bizAnnounce', { id: id }, 'Анонс надіслано в групу'); }); }
+function prepStop(id) { ask('Зняти рекламу зараз? Мешканці перестануть її бачити. Потім можна відновити.', ok => { if (ok) run('bizStop', { id: id }, 'Рекламу знято'); }); }
 function prepPreview(key) {
   const p = (D.prepared || []).find(x => x.key === key); if (!p) return;
   storyOpen(null, Object.assign({ id: 'prep_' + key }, p.card, { link: p.card.link2 || '', show: p.show }));
@@ -3119,7 +3066,7 @@ function bizCabinet(b) {
   return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + cabSwitch() +
     (b.desc ? bizCardHtml(b, true) : '<div class="card"><b>' + esc(bizEm(b)) + ' ' + esc(b.name) + '</b><div class="sub" style="font-weight:500">Картка ще порожня. Додайте опис — і її побачать мешканці та гості.</div></div>') +
     (b.on === false ? '<div class="gnote">Адміністратор сховав цю картку. Інші її зараз не бачать.</div>' : '') + bizAdHtml(b) +
-    '<button class="btn yellow" onclick="ui.bzEd=\'' + b.id + '\';ui.bzF=null;ui.bzDraft=null;go(\'bizEdit\')">Редагувати картку і акцію</button>' +
+    '<button class="btn yellow" onclick="ui.bzEd=\'' + b.id + '\';ui.bzF=null;ui.bzDraft=null;go(\'bizEdit\')">Редагувати картку</button>' +
     (D.bizCanAdd ? '<button class="btn ghost" onclick="bizAddOpen()">' + ic('plus', null, 18) + 'Додати ще бізнес</button>' : '') +
     '<div class="gnote">Цю картку бачать і змінюють усі мешканці квартири ' + esc(D.me.apt || '') + ': власник і члени сімʼї. Кожен може додати свій бізнес — до 3 на квартиру.</div>' +
     '<div class="label">Ще</div>' + bizEntry() + atmRow();
@@ -3173,7 +3120,6 @@ function bizAdminHtml() {
     A.map(b => '<div class="bza"><div class="bza-t"><b>' + esc(b.name) + '</b><span>' + (b.owner ? 'власник: ' + esc(b.ownerName || 'є') : b.linkUrl ? 'посилання ще не відкрили' : 'без власника') + (b.ready ? '' : ' · картка порожня') + (b.on ? '' : ' · сховано') + (b.show ? ' · реклама ' + adStatus(b.show.until) : '') + (b.views ? ' · 👁 ' + b.views : '') + '</span></div>' +
       '<div class="chips">' + (b.linkUrl ? '<button class="chip" onclick="bizShowLink(\'' + esc(b.linkUrl) + '\',\'' + esc(b.name).replace(/'/g, '') + '\')">Посилання</button>' : '<button class="chip" onclick="bizRelink(\'' + b.id + '\')">Нове посилання</button>') +
       '<button class="chip" onclick="ui.bzEd=\'' + b.id + '\';ui.bzF=null;go(\'bizEdit\')">Редагувати</button>' +
-      '<button class="chip" onclick="ui.bzSh=\'' + b.id + '\';ui.bzShD=null;go(\'bizShowEd\')">' + (b.show ? '▶ Презентація' : '+ Презентація') + '</button>' +
       '<button class="chip" onclick="run(\'bizHide\',{id:\'' + b.id + '\',on:' + !b.on + '},\'' + (b.on ? 'Сховано' : 'Показано') + '\')">' + (b.on ? 'Сховати' : 'Показати') + '</button>' +
       '<button class="chip" onclick="bizDel(\'' + b.id + '\')">Видалити</button></div></div>').join('') + '</div>';
 }
@@ -6050,6 +5996,7 @@ function demoBizAct(db, action, d, now) {
   if (action === 'bizHide' && cur) cur.on = !!d.on;
   if (action === 'bizShow' && cur) { if (d.clear) delete cur.show; else { const x = Object.assign({}, d); delete x.id; cur.show = x; } }
   if (action === 'bizAnnounce' && cur) cur.announced = now;
+  if (action === 'bizStop' && cur && cur.show) cur.show.until = now - 1000;
   if (action === 'bizExtend' && cur && cur.show) cur.show.until = Math.max(now, cur.show.until || 0) + (d.days || 30) * 864e5;
   if (action === 'bizPrep') { let b = L.find(x => x.prep === d.key || x.id === 'b0'); if (!b) { b = { id: 'b0', name: 'Deye · інвертори й акумулятори', cat: 'energy', em: '🔋', desc: 'Офіційний експорт, гарантія 60 місяців.', phone: '+380507137413', addr: 'ЖК Русанівська гавань', on: true }; L.unshift(b); } b.prep = d.key; b.show = Object.assign({}, DEMO_DEYE, { until: now + (d.days || 30) * 864e5 }); }
   if (action === 'bizView' && cur) cur.views = (cur.views || 0) + 1;
