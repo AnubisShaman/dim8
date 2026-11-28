@@ -3123,9 +3123,9 @@ function ownCard() {
 }
 async function ownClaim(k) {
   const O = D.own, x = O && O.owners.find(o => o.k.replace(/'/g, '') === k);
-  ask('Підтвердити, що ви — ' + (x ? x.n : 'цей власник') + '? Якщо ПІБ збігається з вашою реєстрацією — підтвердиться одразу.', async ok => {
+  ask('Підтвердити, що ви — ' + (x ? x.n : 'цей власник') + '?', async ok => {
     if (!ok) return;
-    if (await run('ownClaim', { k: x ? x.k : k })) toast(D.ownOk ? 'Підтверджено ✓' : 'Надіслано адміністратору на підтвердження');
+    if (await run('ownClaim', { k: x ? x.k : k })) toast('Готово ✓ Тепер ви можете голосувати');
   });
 }
 // списки й картки
@@ -3250,7 +3250,7 @@ function ovAdminBlock() {
   const P = D.ownPend || [], R = D.ovPrep || [];
   if (!P.length && !R.length) return '';
   return '<div class="label">Власники й офіційні опитування</div><div class="card" style="gap:10px">' +
-    (P.length ? '<b>Підтвердити власників (' + P.length + ')</b>' + P.map(p => '<div class="ovr"><div><b>' + esc(p.obj) + ' · ' + esc(p.owner) + '</b><span>Акаунт: ' + esc(p.tg || '—') + (p.pib ? ' · ПІБ у реєстрації: ' + esc(p.pib) : '') + '</span></div><div class="chips"><button class="chip on" onclick="run(\'ownSet\',{uid:' + p.uid + ',ok:true},\'Підтверджено\')">Так, це він</button><button class="chip" onclick="run(\'ownSet\',{uid:' + p.uid + ',ok:false},\'Відхилено\')">Ні</button></div></div>').join('') : '') +
+    (P.length ? '<b>Перевірити власників (' + P.length + ')</b><div class="sub" style="font-weight:500">ПІБ у реєстрації не збігся з реєстром. Мешканець уже може голосувати — голос усе одно зараховується лише після перевірки підпису. «Ні» — зняти підтвердження.</div>' + P.map(p => '<div class="ovr"><div><b>' + esc(p.obj) + ' · ' + esc(p.owner) + '</b><span>Акаунт: ' + esc(p.tg || '—') + (p.pib ? ' · ПІБ у реєстрації: ' + esc(p.pib) : '') + '</span></div><div class="chips"><button class="chip on" onclick="run(\'ownSet\',{uid:' + p.uid + ',ok:true},\'Перевірено\')">Так, це він</button><button class="chip" onclick="run(\'ownSet\',{uid:' + p.uid + ',ok:false},\'Підтвердження знято\')">Ні</button></div></div>').join('') : '') +
     R.map(r => '<div class="ovr"><div><b>⚖️ ' + esc(r.title) + '</b><span>' + r.n + ' ' + plural(r.n, 'питання', 'питання', 'питань') + ' · ' + (r.on ? 'триває' : r.started ? 'завершено' : 'не запущено') + '</span></div><div class="chips">' +
       (r.started ? '<button class="chip" onclick="ui.ovK=\'' + r.key + '\';ui.ovA=null;go(\'ov\')">Відкрити</button>' : '') +
       (r.on ? '' : '<button class="chip on" onclick="ovStartAsk(\'' + r.key + '\',' + r.days + ')">' + (r.started ? 'Перезапустити' : 'Запустити') + ' на ' + r.days + ' днів</button>') + '</div></div>').join('') +
