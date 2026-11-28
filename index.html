@@ -1651,6 +1651,53 @@ body.st-on{overflow:hidden}
 .bzad-r i{font-style:normal;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;flex:none}
 .bzad-r i.on{background:var(--ok-bg);color:var(--ok)}
 .bzad-r i.off{background:var(--soft);color:var(--muted)}
+/* власність і офіційні опитування */
+.own-l{display:grid;gap:8px}
+.own-l button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:14px;padding:11px 13px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer}
+.own-l button b{font-size:15px}
+.own-l button span,.own-ok span{font-size:12.5px;color:var(--muted);font-weight:600}
+.own-ok{display:flex;flex-direction:column;gap:2px;background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:11px 13px;font-size:14px}
+.own-ok b{color:var(--ink)}
+.own-p{display:grid;gap:6px}
+.ovc{text-align:left;border:0;cursor:pointer;gap:10px;box-shadow:inset 0 0 0 2px #1E6B4A22}
+.ovl{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ovh{font-size:16px;line-height:1.3}
+.ovb{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.ovb-t{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
+.ovb-t span{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovb-t b{flex:none}
+.ovb-t b.ok{color:var(--ok)}
+.ovb-bar{position:relative;height:10px;border-radius:6px;background:var(--soft);overflow:hidden}
+.ovb-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.ovb-bar i.p{background:#30C47855}
+.ovb-bar i.z{background:#1E9E5E}
+.ovb-bar em{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--ink)}
+.ovlg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.ovlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ovlg i.z{background:#1E9E5E}.ovlg i.p{background:#30C47855}.ovlg i.n{background:var(--ink);width:2px}
+.ovq details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+.ovq-x{font-size:13.5px;line-height:1.5;padding-top:8px;white-space:pre-line}
+.ova{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ova button{height:46px;border:0;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s,background .2s}
+.ova button:active{transform:scale(.96)}
+.ova button.za.on{background:#1E9E5E;color:#fff}
+.ova button.proty.on{background:#D64545;color:#fff}
+.ova button.utr.on{background:#5F6670;color:#fff}
+.ovst{display:flex;gap:12px;align-items:flex-start}
+.ovst>i{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:var(--yellow);color:#23262B}
+.ovst.done>i{background:#1E9E5E;color:#fff}
+.ovst.off{opacity:.45}
+.ovst>div{display:grid;gap:6px;flex:1;min-width:0}
+.ovst span{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.4}
+.ovst .btn{height:44px}
+.ovst label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ovst label.btn.dis{pointer-events:none}
+.ovr{display:grid;gap:6px;padding:10px 0;border-top:1px solid rgba(127,127,127,.15)}
+.ovr>div:first-child{display:flex;flex-direction:column;line-height:1.3}
+.ovr span{font-size:12.5px;color:var(--muted);font-weight:600}
+.ovr i{font-style:normal;font-weight:800}
+.ovr i.ok{color:var(--ok)}.ovr i.bad{color:var(--bad)}
+.ovr .chip{height:30px;font-size:12px;padding:0 10px}
 </style>
 </head>
 <body>
@@ -2470,7 +2517,7 @@ function save() { try { const c = Object.assign({}, D, { _t: Date.now() }); dele
 // ---------- навігація ----------
 function go(r) {
   if (r !== route) haptic('sel');
-  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
+  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'ov'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
   else { stack = []; ui.anim = r === route ? '' : 'tab'; }
   route = r; render(); window.scrollTo(0, 0);
 }
@@ -2487,7 +2534,7 @@ function render() {
   const gm = isGuest();
   if (gm && ['day', 'biz', 'me', 'games', 'game', 'bizEdit'].indexOf(route) < 0) { route = 'day'; stack = []; }
   if ($app.dataset.mode !== (gm ? 'g' : 'r')) { $app.innerHTML = ''; $app.dataset.mode = gm ? 'g' : 'r'; }
-  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
+  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
   let scr = document.getElementById('scr');
   if (!scr) { $app.innerHTML = '<div class="screen" id="scr"></div>' + tabs(); scr = document.getElementById('scr'); }
   const anim = ui.anim; ui.anim = '';
@@ -2526,7 +2573,7 @@ function openBot() {
 
 // нижня панель: 3 вкладки + «Повідомити» по центру (сигнал або заявка)
 let TAB_KEYS = ['home', 'day', 'new', 'me'];
-function tabCur() { if (route === 'new') return 'new'; if (isGuest()) return ['game', 'games', 'bizEdit'].indexOf(route) >= 0 ? (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0 ? stack[0] : 'me') : route; if (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0) return stack[0]; return { board: 'me', adnew: 'me', admin: 'me', fuel: 'me', genfund: 'me', osbb: 'me', light: 'home', fpub: 'home', problems: 'home', polls: 'home', games: 'me', game: 'me', useful: 'me', biz: 'me', bizEdit: 'me' }[route] || route; }
+function tabCur() { if (route === 'new') return 'new'; if (isGuest()) return ['game', 'games', 'bizEdit'].indexOf(route) >= 0 ? (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0 ? stack[0] : 'me') : route; if (stack.length && TAB_KEYS.indexOf(stack[0]) >= 0) return stack[0]; return { board: 'me', adnew: 'me', admin: 'me', fuel: 'me', genfund: 'me', osbb: 'me', light: 'home', fpub: 'home', problems: 'home', polls: 'home', games: 'me', game: 'me', useful: 'me', biz: 'me', bizEdit: 'me', ov: 'home' }[route] || route; }
 function report() { if (route === 'new') return; ui.nmode = 'sig'; go('new'); }
 function tabs() {
   const t = isGuest() ? [['day', 'sun', 'Сьогодні'], ['biz', 'shop', 'Бізнеси'], ['me', 'user', D.me.state === 'biz' ? 'Мій бізнес' : 'Кабінет']] : [['home', 'home', 'Будинок'], ['day', 'sun', 'Сьогодні'], ['new', 'plus', 'Повідомити'], ['me', 'user', 'Кабінет']];
@@ -3053,6 +3100,130 @@ function bizAdHtml(b) {
   return '<div class="card bzad" style="gap:8px"><b>📣 Реклама в застосунку</b><div class="bzad-r"><span>' + esc(b.ad.t || 'Презентація') + '</span><i class="' + (on ? 'on' : 'off') + '">' + (on ? 'Активна' : 'Завершилась') + '</i></div>' +
     '<div class="sub" style="font-weight:600">' + (on ? 'Діє до ' + dmy(b.ad.until) + '. Мешканці бачать її на «Сьогодні» і в «Бізнеси поруч».' : 'Завершилась ' + dmy(b.ad.until) + '. Щоб продовжити — напишіть адміністратору ОСББ.') + '</div></div>';
 }
+// ---------- власність і офіційні опитування (письмове опитування співвласників з КЕП) ----------
+// Голос власника = площа × частка. Рішення — коли «за» більше половини площі всіх квартир і нежитлових приміщень.
+// Шлях власника: обрати відповіді → отримати листок PDF → підписати в Дії → завантажити підписаний файл → адмін зараховує.
+const OV_A = [['za', 'За'], ['proty', 'Проти'], ['utr', 'Утримався']];
+const m2 = v => (Math.round(v * 10) / 10).toLocaleString('uk-UA') + ' м²';
+// кабінет: «Моя власність»
+function ownCard() {
+  const O = D.own; if (!O) return '';
+  let h = '<div class="card own" style="gap:10px"><div class="row"><b>🏠 Моя власність</b><span class="sub" style="font-weight:600">кв. ' + esc(O.apt) + ' · ' + m2(O.area) + '</span></div>';
+  if (!O.mine) {
+    h += '<div class="sub" style="font-weight:500">Хто ви з власників за державним реєстром? Це потрібно для офіційних опитувань — голос рахується за площею.</div>' +
+      '<div class="own-l">' + O.owners.map(x => '<button onclick="ownClaim(\'' + esc(x.k).replace(/'/g, '') + '\')"><b>' + esc(x.n) + '</b><span>частка ' + esc(x.shs) + ' · ' + m2(x.va) + '</span></button>').join('') + '</div>' +
+      '<div class="sub" style="font-weight:500">Член сімʼї чи орендар? В офіційних опитуваннях голосують лише власники (або за довіреністю).</div>';
+  } else if (!O.mine.ok) {
+    h += '<div class="gnote">Ви обрали: <b>' + esc(O.mine.n) + '</b>. Чекає підтвердження адміністратора.</div>';
+  } else {
+    h += '<div class="own-ok">✓ Власник: <b>' + esc(O.mine.n) + '</b><span>частка ' + esc(O.mine.shs) + ' · ваш голос — ' + m2(O.mine.va) + '</span></div>';
+    if (O.parking && O.parking.length) h += '<div class="own-p"><span class="sub" style="font-weight:700">🚗 Мої машиномісця</span><div class="chips">' + O.parking.map(p => '<span class="chip on" style="height:32px">' + esc(p.obj.replace('ПМ-', '№ ')) + ' · ' + m2(p.area) + '</span>').join('') + '</div><span class="sub" style="font-weight:500">Скоро тут можна буде здати або продати місце сусідам.</span></div>';
+  }
+  return h + '</div>';
+}
+async function ownClaim(k) {
+  const O = D.own, x = O && O.owners.find(o => o.k.replace(/'/g, '') === k);
+  ask('Підтвердити, що ви — ' + (x ? x.n : 'цей власник') + '? Якщо ПІБ збігається з вашою реєстрацією — підтвердиться одразу.', async ok => {
+    if (!ok) return;
+    if (await run('ownClaim', { k: x ? x.k : k })) toast(D.ownOk ? 'Підтверджено ✓' : 'Надіслано адміністратору на підтвердження');
+  });
+}
+// списки й картки
+function ovPct(v, base) { return base ? Math.min(100, v / base * 100) : 0; }
+function ovBars(o) {
+  return o.q.map((q, i) => {
+    const r = (o.r || [])[i] || {}, need = (q.need || .5) * 100;
+    return '<div class="ovb"><div class="ovb-t"><span>' + (i + 1) + '. ' + esc(q.t) + '</span><b class="' + (r.ok ? 'ok' : '') + '">' + (r.ok ? 'Прийнято' : ovPct(r.za, o.base).toFixed(1) + '%') + '</b></div>' +
+      '<div class="ovb-bar"><i class="p" style="width:' + ovPct(r.pza, o.base).toFixed(2) + '%"></i><i class="z" style="width:' + ovPct(r.za, o.base).toFixed(2) + '%"></i><em style="left:' + need + '%"></em></div></div>';
+  }).join('');
+}
+function ovCard(o) {
+  const st = o.me ? o.me.st : '';
+  const tag = !o.open ? '<span class="tag">Завершено</span>' : st === 'зараховано' ? '<span class="tag ok">Ваш голос зараховано</span>' : st === 'підписано' ? '<span class="tag yel">На перевірці</span>' : o.me ? '<span class="tag bad">Потрібен ваш голос</span>' : '';
+  return '<button class="card ovc" onclick="ui.ovK=\'' + o.key + '\';ui.ovA=null;go(\'ov\')"><div class="row"><span class="ovl">⚖️ Офіційне опитування</span>' + tag + '</div><b class="ovh">' + esc(o.title) + '</b>' +
+    ovBars(o) + '<div class="sub" style="font-weight:600">' + (o.open ? 'До ' + dmy(o.until) + ' · ' : '') + 'рахуємо за площею, потрібно більше 50% від ' + m2(o.base) + '</div></button>';
+}
+function ovList() { return (D.ov || []).length ? '<div class="label">Офіційні опитування співвласників</div>' + D.ov.map(ovCard).join('') : ''; }
+// на «Сьогодні»: нагадування власнику, якщо його голос ще не поданий
+function ovNudge() {
+  const o = (D.ov || []).find(x => x.open && x.me && x.me.st !== 'зараховано' && x.me.st !== 'підписано');
+  return o ? ovCard(o) : '';
+}
+// екран опитування
+function ovScreen() {
+  const o = (D.ov || []).find(x => x.key === ui.ovK); if (!o) return '<div class="empty">Опитування не знайдено</div>';
+  const me = o.me, st = me ? me.st : '', A = ui.ovA || (me && me.a ? me.a.slice() : o.q.map(() => '')); ui.ovA = A;
+  const canVote = o.open && me && st !== 'підписано' && st !== 'зараховано';
+  let h = '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Офіційне опитування</div></div>' +
+    '<div class="card" style="gap:10px"><b style="font-size:18px">' + esc(o.title) + '</b><div class="sub" style="font-weight:600">' + esc(o.date) + (o.open ? ' · триває до ' + dmy(o.until) : ' · завершено') + '</div>' + ovBars(o) +
+    '<div class="ovlg"><span><i class="z"></i>зараховано (підписані КЕП)</span><span><i class="p"></i>попередньо</span><span><i class="n"></i>потрібно 50%+</span></div>' +
+    '<div class="sub" style="font-weight:500">Голос кожного власника = площа × частка. База — ' + m2(o.base) + ' (усі квартири й нежитлові приміщення). Машиномісця не враховуються.</div></div>';
+  if (!me && D.own && !(D.own.mine && D.own.mine.ok)) h += '<div class="gnote">Щоб проголосувати, підтвердіть у кабінеті, хто ви з власників квартири («Моя власність»).</div>';
+  else if (!me) h += '<div class="gnote">Голосують власники квартир і приміщень. Ваша квартира в реєстрі не знайдена — зверніться до адміністратора.</div>';
+  h += o.q.map((q, i) => '<div class="card ovq" style="gap:10px"><b>' + (i + 1) + '. ' + esc(q.t) + '</b><details><summary>Повний текст пропозиції</summary><div class="ovq-x">' + esc(q.text) + '</div></details>' +
+    (canVote ? '<div class="ova">' + OV_A.map(a => '<button class="' + a[0] + (A[i] === a[0] ? ' on' : '') + '" onclick="ovPick(' + i + ',\'' + a[0] + '\')">' + a[1] + '</button>').join('') + '</div>'
+      : me && me.a ? '<div class="sub" style="font-weight:700">Ваша відповідь: ' + (OV_A.find(a => a[0] === me.a[i]) || ['', '—'])[1] + '</div>' : '') + '</div>').join('');
+  if (me && o.open) {
+    if (st === 'зараховано') h += '<div class="card own-ok" style="gap:6px">✓ Ваш листок підписано й зараховано<span>Голос: ' + m2(me.va) + '</span></div>';
+    else if (st === 'підписано') h += '<div class="gnote">Підписаний листок отримано. Адміністратор перевіряє підпис — після цього голос зарахується.</div>';
+    else {
+      if (st === 'відхилено') h += '<div class="gnote" style="color:var(--bad)">Листок відхилено' + (me.note ? ': ' + esc(me.note) : '') + '. Оберіть відповіді й підпишіть ще раз.</div>';
+      const saved = st === 'чернетка' && me.a && me.a.join() === A.join();
+      h += '<div class="card ovs" style="gap:12px"><b>Як проголосувати офіційно</b>' +
+        '<div class="ovst' + (saved ? ' done' : '') + '"><i>1</i><div><b>Оберіть відповіді й збережіть</b><button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>' + (saved ? '✓ Збережено' : 'Зберегти відповіді') + '</button></div></div>' +
+        '<div class="ovst' + (saved ? '' : ' off') + '"><i>2</i><div><b>Отримайте листок опитування (PDF)</b><span>Ваші ПІБ, квартира, частка і відповіді вже вписані.</span><button class="btn ghost" onclick="ovPdf()"' + (saved ? '' : ' disabled') + '>⬇ Отримати листок</button></div></div>' +
+        '<div class="ovst' + (saved ? '' : ' off') + '"><i>3</i><div><b>Підпишіть у Дії</b><span>Відкрийте сервіс підпису, оберіть «Дія.Підпис», завантажте листок і збережіть підписаний файл.</span><button class="btn ghost" onclick="ovSignHelp()">✍️ Підписати в Дії</button></div></div>' +
+        '<div class="ovst' + (saved ? '' : ' off') + '"><i>4</i><div><b>Завантажте підписаний файл</b><span>Файл .p7s, .asice або .pdf.</span><label class="btn graph' + (saved ? '' : ' dis') + '">📎 Обрати файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"' + (saved ? '' : ' disabled') + '></label></div></div></div>';
+    }
+  }
+  if (D.me.isAdmin) h += ovAdminHtml(o);
+  return h;
+}
+function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
+async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
+async function ovPdf() {
+  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; if (u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); toast('Листок відкрито — збережіть його'); } }
+}
+function ovSignHelp() {
+  const u = 'https://id.gov.ua/sign';
+  if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank');
+}
+function ovUploadFile(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { toast('Файл більший за 10 МБ'); return; }
+  const r = new FileReader();
+  r.onload = async () => { const d = String(r.result).split(',')[1] || ''; if (await run('ovUpload', { key: ui.ovK, name: f.name, data: d }, 'Підписаний листок завантажено')) haptic('ok'); };
+  r.onerror = () => toast('Не вдалося прочитати файл');
+  r.readAsDataURL(f);
+}
+// адміністратор: перевірка листків, протокол
+function ovAdminHtml(o) {
+  const L = o.list || [];
+  return '<div class="label">Адміністратор</div><div class="card" style="gap:10px"><div class="sub" style="font-weight:600">Зараховано ' + (o.n || 0) + ' · на перевірці ' + (o.signed || 0) + ' · чернеток ' + (o.drafts || 0) + '</div>' +
+    '<div class="sub" style="font-weight:500">Перевірте підпис на czo.gov.ua/verify: ПІБ у сертифікаті має збігатися з власником.</div>' +
+    L.map(b => '<div class="ovr"><div><b>' + esc(b.obj) + ' · ' + esc(b.name) + '</b><span>' + m2(b.va) + ' · ' + b.a.map(x => (OV_A.find(a => a[0] === x) || ['', '?'])[1]).join(' / ') + ' · <i class="' + (b.st === 'зараховано' ? 'ok' : b.st === 'відхилено' ? 'bad' : '') + '">' + esc(b.st) + '</i></span></div>' +
+      '<div class="chips">' + (b.file ? '<button class="chip" onclick="ovOpenUrl(\'' + esc(b.file) + '\')">Файл</button>' : '') +
+      (b.st !== 'зараховано' ? '<button class="chip on" onclick="run(\'ovCheck\',{row:' + b.row + ',ok:true},\'Зараховано\')">Зарахувати</button>' : '') +
+      (b.st !== 'відхилено' ? '<button class="chip" onclick="ovReject(' + b.row + ')">Відхилити</button>' : '') + '</div></div>').join('') +
+    '<div class="grid2"><button class="btn ghost" onclick="ovProto()">📄 Протокол</button>' + (o.open ? '<button class="btn ghost" style="color:var(--bad)" onclick="ovStopAsk()">Завершити</button>' : '<span></span>') + '</div>' +
+    (D.ovFolder ? '<button class="btn ghost" onclick="ovOpenUrl(\'' + esc(D.ovFolder) + '\')">📁 Папка з листками</button>' : '') + '</div>';
+}
+function ovOpenUrl(u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); }
+function ovReject(row) { const n = prompt('Причина (побачить власник):', 'Підпис не відповідає власнику'); if (n === null) return; run('ovCheck', { row: row, ok: false, note: n }, 'Відхилено'); }
+async function ovProto() { if (await run('ovProtocol', { key: ui.ovK }, 'Протокол сформовано')) { const u = D.ovProto; delete D.ovProto; if (u) ovOpenUrl(u); } }
+function ovStopAsk() { ask('Завершити опитування? Нові голоси прийматися не будуть.', ok => { if (ok) run('ovStop', { key: ui.ovK }, 'Опитування завершено'); }); }
+// адмінка: заявки «я власник» і запуск підготовлених опитувань
+function ovAdminBlock() {
+  const P = D.ownPend || [], R = D.ovPrep || [];
+  if (!P.length && !R.length) return '';
+  return '<div class="label">Власники й офіційні опитування</div><div class="card" style="gap:10px">' +
+    (P.length ? '<b>Підтвердити власників (' + P.length + ')</b>' + P.map(p => '<div class="ovr"><div><b>' + esc(p.obj) + ' · ' + esc(p.owner) + '</b><span>Акаунт: ' + esc(p.tg || '—') + (p.pib ? ' · ПІБ у реєстрації: ' + esc(p.pib) : '') + '</span></div><div class="chips"><button class="chip on" onclick="run(\'ownSet\',{uid:' + p.uid + ',ok:true},\'Підтверджено\')">Так, це він</button><button class="chip" onclick="run(\'ownSet\',{uid:' + p.uid + ',ok:false},\'Відхилено\')">Ні</button></div></div>').join('') : '') +
+    R.map(r => '<div class="ovr"><div><b>⚖️ ' + esc(r.title) + '</b><span>' + r.n + ' ' + plural(r.n, 'питання', 'питання', 'питань') + ' · ' + (r.on ? 'триває' : r.started ? 'завершено' : 'не запущено') + '</span></div><div class="chips">' +
+      (r.started ? '<button class="chip" onclick="ui.ovK=\'' + r.key + '\';ui.ovA=null;go(\'ov\')">Відкрити</button>' : '') +
+      (r.on ? '' : '<button class="chip on" onclick="ovStartAsk(\'' + r.key + '\',' + r.days + ')">' + (r.started ? 'Перезапустити' : 'Запустити') + ' на ' + r.days + ' днів</button>') + '</div></div>').join('') +
+    '<div class="sub" style="font-weight:500">Тексти опитувань готуємо заздалегідь у Code.gs (PREPARED_OV). Реєстр — аркуш «Власники».</div></div>';
+}
+function ovStartAsk(key, days) { ask('Запустити офіційне опитування на ' + days + ' днів? Власники побачать його в застосунку.', ok => { if (ok) run('ovStart', { key: key, days: days }, 'Опитування запущено'); }); }
 // ---------- кабінет квартири з бізнесом: перемикач «Квартира / Бізнес» ----------
 // Бізнес належить квартирі: картку змінюють власник і члени сімʼї. Можна додати до 3 бізнесів на квартиру.
 function cabSwitch() {
@@ -3730,7 +3901,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (onl > 1 ? '<span><i class="dot"></i>Зараз у застосунку ' + onl + ' ' + plural(onl, 'квартира', 'квартири', 'квартир') + '</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    qdayCard() + bizDay() + goodCard() + tipCard(d) + gameOfDay(d) +
+    ovNudge() + qdayCard() + bizDay() + goodCard() + tipCard(d) + gameOfDay(d) +
     '<div class="label">Нове на дошці</div>' + boardFresh() + boardEntry() +
     '<div class="label">Дозвілля</div>' + gamesEntry() +
     (D.polls && D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft);box-shadow:none">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування будинку</span><span class="s" style="display:block">' + (D.polls.some(p => p.open) ? 'Триває голосування' : 'Результати минулих') + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '');
@@ -4600,7 +4771,7 @@ function pollHome() {
 function polls() {
   const list = D.polls;
   const open = list.filter(p => p.open), closed = list.filter(p => !p.open);
-  return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h1" role="heading" aria-level="1">Голосування</div></div>' +
+  return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h1" role="heading" aria-level="1">Голосування</div></div>' + ovList() +
     (open.length ? open.map(pollCard).join('') : '<div class="empty">Активних опитувань немає</div>') +
     (closed.length ? '<div class="label">Завершені</div>' + closed.map(pollCard).join('') : '');
 }
@@ -4755,7 +4926,7 @@ function cabinet() {
   const pollsRow = D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft)">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування</span><span class="s" style="display:block">' +
     (D.polls.some(p => p.open) ? 'Триває голосування' : 'Завершені: ' + closedPolls) + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '';
   // профіль: квартира/секція вже є в картці квартири — тут лише імʼя і підтвердження
-  return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + cabSwitch() + apt +
+  return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + cabSwitch() + apt + ownCard() +
     '<div class="card" style="gap:14px;padding:18px;border-radius:24px"><div style="display:flex;align-items:center;gap:12px">' +
     '<div class="av y" style="width:52px;height:52px;border-radius:26px;font-size:18px">' + esc(initials(me.name)) + '</div>' +
     '<div><div style="font-size:17px;font-weight:700">' + esc(me.name) + '</div><div class="sub" style="font-weight:500">' + (me.username ? '@' + esc(me.username) : '') + '</div></div></div>' +
@@ -5667,7 +5838,7 @@ function admin() {
   const ents = []; for (let i = 1; i <= D.entrances; i++) ents.push(i);
   const chipSel = (on) => on ? 'background:var(--yellow);color:var(--ink);border-color:var(--yellow)' : 'background:transparent;color:#fff;border-color:#6B7079';
   return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Керування</div></div>' +
-    fuelEntry() + osbbEntry() + bizAdminHtml() +
+    fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
     '<div class="grid3"><div class="tile"><span class="v" style="font-size:22px">' + fresh.length + '</span><span class="k">потребують уваги</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.problems.filter(p => p.status === 'В роботі').length + '</span><span class="k">в роботі</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.polls.filter(p => p.open).length + '</span><span class="k">опитування</span></div></div>' +
     '<div class="label">Генератор (якщо бот мовчить)</div><div class="card"><div class="grid2"><button class="btn green" onclick="run(\'genSet\',{on:true},\'Генератор: працює\')">Працює</button><button class="btn graph" onclick="run(\'genSet\',{on:false},\'Генератор: вимкнено\')">Вимкнено</button></div></div>' +
     '<div class="label">Світло (ручне виправлення)</div><div class="card"><div class="chips">' + [0].concat(ents).map(e => '<button class="chip' + (ui.lsec === e ? ' on' : '') + '" style="height:32px;font-size:12px;padding:0 10px" onclick="ui.lsec=' + e + ';render()">' + (e ? 'Секція ' + e : 'Усі секції') + '</button>').join('') + '</div>' +
