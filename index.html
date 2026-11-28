@@ -3205,8 +3205,41 @@ function ovAdminHtml(o) {
       '<div class="chips">' + (b.file ? '<button class="chip" onclick="ovOpenUrl(\'' + esc(b.file) + '\')">Файл</button>' : '') +
       (b.st !== 'зараховано' ? '<button class="chip on" onclick="run(\'ovCheck\',{row:' + b.row + ',ok:true},\'Зараховано\')">Зарахувати</button>' : '') +
       (b.st !== 'відхилено' ? '<button class="chip" onclick="ovReject(' + b.row + ')">Відхилити</button>' : '') + '</div></div>').join('') +
+    '<button class="btn yellow" onclick="paperOpen()">+ Листок вручну (нежитлові, папір)</button>' +
     '<div class="grid2"><button class="btn ghost" onclick="ovProto()">📄 Протокол</button>' + (o.open ? '<button class="btn ghost" style="color:var(--bad)" onclick="ovStopAsk()">Завершити</button>' : '<span></span>') + '</div>' +
     (D.ovFolder ? '<button class="btn ghost" onclick="ovOpenUrl(\'' + esc(D.ovFolder) + '\')">📁 Папка з листками</button>' : '') + '</div>';
+}
+// адміністратор: листок вручну — власники без застосунку (нежитлові приміщення, паперові листки)
+function paperOpen() { ui.pp = { q: '', list: null, sel: null, a: [], file: null, note: '' }; paperPaint(); fsOpen(); }
+function paperPaint() {
+  fsInit();
+  const P = ui.pp, o = (D.ov || []).find(x => x.key === ui.ovK); if (!o) return;
+  let h = '<div class="h2" id="fshT">Листок вручну</div><div class="sub" style="font-weight:500">Для власників без застосунку: нежитлові приміщення, паперові листки. Листок одразу зараховується.</div>';
+  if (!P.sel) {
+    h += '<div class="bzn"><input id="ppQ" class="input" placeholder="Номер (600, 243) або прізвище / назва" value="' + esc(P.q) + '" onkeydown="if(event.key===\'Enter\')paperFind()"><button class="btn yellow" onclick="paperFind()">Знайти</button></div>';
+    if (P.list) h += P.list.length ? '<div class="own-l">' + P.list.map((r, i) => '<button onclick="ui.pp.sel=ui.pp.list[' + i + '];ui.pp.a=[];paperPaint()"><b>' + esc(r.obj) + ' · ' + esc(r.name) + '</b><span>' + esc(r.t) + ' · частка ' + esc(r.shs) + ' · ' + m2(r.va) + '</span></button>').join('') + '</div>' : '<div class="sub">Нічого не знайдено</div>';
+  } else {
+    const r = P.sel;
+    h += '<div class="own-ok"><b>' + esc(r.obj) + ' · ' + esc(r.name) + '</b><span>' + esc(r.t) + ' · голос ' + m2(r.va) + '</span></div><button class="btn ghost" onclick="ui.pp.sel=null;paperPaint()">Інший власник</button>' +
+      o.q.map((q, i) => '<div style="display:grid;gap:6px"><b style="font-size:14px">' + (i + 1) + '. ' + esc(q.t) + '</b><div class="ova">' + OV_A.map(a => '<button class="' + a[0] + (P.a[i] === a[0] ? ' on' : '') + '" onclick="ui.pp.a[' + i + ']=\'' + a[0] + '\';paperPaint()">' + a[1] + '</button>').join('') + '</div></div>').join('') +
+      '<label class="field">Примітка (необовʼязково)<input id="ppN" class="input" maxlength="120" placeholder="Паперовий листок від представника за довіреністю" value="' + esc(P.note) + '" oninput="ui.pp.note=this.value"></label>' +
+      '<label class="btn graph" style="display:flex;align-items:center;justify-content:center;cursor:pointer">' + (P.file ? '✓ ' + esc(P.file.name) : '📎 Файл листка (КЕП або скан)') + '<input type="file" accept=".p7s,.asice,.asics,.pdf,.jpg,.jpeg,.png,.zip" style="display:none" onchange="paperFile(this)"></label>' +
+      '<button class="btn yellow" onclick="paperSave()"' + (P.a.filter(Boolean).length === o.q.length && P.file ? '' : ' disabled') + '>Зарахувати листок</button>';
+  }
+  document.getElementById('fshBody').innerHTML = h;
+}
+async function paperFind() {
+  const q = document.getElementById('ppQ').value.trim(); ui.pp.q = q; if (!q) return;
+  if (await run('ownFind', { q: q })) { ui.pp.list = D.ownFound || []; delete D.ownFound; paperPaint(); }
+}
+function paperFile(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { toast('Файл більший за 10 МБ'); return; }
+  const r = new FileReader(); r.onload = () => { ui.pp.file = { name: f.name, data: String(r.result).split(',')[1] || '' }; paperPaint(); }; r.readAsDataURL(f);
+}
+async function paperSave() {
+  const P = ui.pp; if (!P.sel || !P.file) return;
+  if (await run('ovPaper', { key: ui.ovK, k: P.sel.k, a: P.a, name: P.file.name, data: P.file.data, note: P.note }, 'Листок зараховано')) { ui.pp = null; fsClose(); }
 }
 function ovOpenUrl(u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); }
 function ovReject(row) { const n = prompt('Причина (побачить власник):', 'Підпис не відповідає власнику'); if (n === null) return; run('ovCheck', { row: row, ok: false, note: n }, 'Відхилено'); }
