@@ -3186,13 +3186,24 @@ function ovNudge() {
   const L = D.ov || [], O = D.own;
   const o = L.find(x => x.open && x.me && x.me.st !== 'зараховано' && x.me.st !== 'підписано');
   if (o) return ovCard(o);
-  const w = L.find(x => x.open && !x.me);
+  const w = L.find(x => x.open && !x.me && !ovNoGet(x.key));
   if (w && O && !(O.mine && O.mine.ok)) return '<button class="card ovc ovwake" onclick="ui.ovK=\'' + w.key + '\';ui.ovA=null;go(\'ov\')"><div class="row"><span class="ovl">⚖️ Офіційне опитування</span><span class="tag bad">Крок 1</span></div><b class="ovh">' + esc(w.title) + '</b>' +
     '<div class="ovwake-t"><i>👤</i><span><b>Підтвердіть, що ви власник кв. ' + esc(O.apt) + '</b>Один дотик — і можна голосувати</span><em>›</em></div></button>';
   return '';
 }
+// підказки під платформу: де зберегти файл
+function ovPlat() { const p = (tg && tg.platform) || ''; return /ios|macos/.test(p) ? 'ios' : /android/.test(p) ? 'android' : /tdesktop|web|weba|webk/.test(p) ? 'desk' : (/iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'desk'); }
+function ovSaveHint() { const p = ovPlat(); return p === 'ios' ? '«Поділитися» → «Зберегти у Файли»' : p === 'android' ? '⋮ → «Зберегти в Завантаження»' : '«Зберегти як» на компʼютер'; }
+function ovFindHint() { const p = ovPlat(); return p === 'ios' ? '«Файли» → «Завантаження»' : p === 'android' ? '«Завантаження»' : 'папка «Завантаження»'; }
+// не власник (член сімʼї, орендар): гасимо сирену й пропонуємо переслати власнику
+function ovNoKey(k) { return ST_SEEN.replace('stseen', 'ovno_') + k; }
+function ovNoGet(k) { try { return !!localStorage.getItem(ovNoKey(k)); } catch (e) { return false; } }
+function ovNotOwner(k, on) { try { on ? localStorage.setItem(ovNoKey(k), '1') : localStorage.removeItem(ovNoKey(k)); } catch (e) {} haptic('sel'); render(); }
+function ovShareOwner(k) { linkShare('https://t.me/' + CONFIG.BOT_USERNAME + '/app?startapp=v_' + k, 'Триває офіційне опитування співвласників нашого будинку — проголосуйте, будь ласка (це 3 хвилини, підпис через Дія.Підпис).'); }
+// кілька власників на одному телефоні
+function ovSwitchOwner() { haptic('sel'); ui.ownPick = true; render(); setTimeout(() => { const e = document.querySelector('.ovswitch'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
 // кроки: що зроблено (зелене), що зараз (світиться), що далі (бліде)
-function ovStepKey(k) { return 'b8_ovp_' + k; }
+function ovStepKey(k) { const m = D.own && D.own.mine ? D.own.mine.k : ''; return 'b8_ovp_' + k + '_' + String(m).replace(/[^\wа-яіїєґ]/gi, '').slice(0, 30); }
 function ovStepGet(k) { try { return JSON.parse(localStorage.getItem(ovStepKey(k)) || '{}'); } catch (e) { return {}; } }
 function ovStepSet(k, f) { try { const s = ovStepGet(k); s[f] = Date.now(); localStorage.setItem(ovStepKey(k), JSON.stringify(s)); } catch (e) {} }
 function ovStepRow(n, state, title, sub, body) {
@@ -3208,11 +3219,14 @@ function ovScreen() {
     '<div class="ovlg"><span><i class="z"></i>зараховано (підписані КЕП)</span><span><i class="p"></i>попередньо</span><span><i class="n"></i>потрібно 50%+</span></div>' +
     '<div class="sub" style="font-weight:500">Голос кожного власника = площа × частка. База — ' + m2(o.base) + ' (усі квартири й нежитлові приміщення).</div></div>';
   // крок 1 — хто ви з власників (прямо тут)
-  if (o.open && needOwner) {
+  if (o.open && needOwner && ovNoGet(o.key)) {
+    h += '<div class="card" style="gap:10px"><b>Голосують лише власники</b><div class="sub" style="font-weight:500">Перешліть опитування власнику квартири — він проголосує зі свого Telegram за 3 хвилини.</div>' +
+      '<button class="btn yellow" onclick="ovShareOwner(\'' + o.key + '\')">' + ic('share', '#23262B', 18) + 'Переслати власнику</button><button class="btn ghost" onclick="ovNotOwner(\'' + o.key + '\',false)">Я все-таки власник</button></div>';
+  } else if (o.open && needOwner) {
     h += '<div class="card ovs" style="gap:12px">' + ovStepRow(1, 'cur', 'Підтвердіть, що ви власник', 'Оберіть себе серед власників кв. ' + esc(O.apt) + ' за державним реєстром.',
       '<div class="own-l">' + O.owners.map(x => '<button onclick="ownClaim(\'' + esc(x.k).replace(/'/g, '') + '\')"><b>' + esc(x.n) + ' — це я</b><span>частка ' + esc(x.shs) + ' · голос ' + m2(x.va) + '</span></button>').join('') + '</div>') +
       ovStepRow(2, 'off', 'Оберіть відповіді') + ovStepRow(3, 'off', 'Отримайте листок') + ovStepRow(4, 'off', 'Підпишіть через Дія.Підпис') + ovStepRow(5, 'off', 'Завантажте підписаний файл') + '</div>' +
-      '<div class="sub" style="font-weight:500;text-align:center">Член сімʼї чи орендар? Голосують лише власники (або за довіреністю).</div>';
+      '<button class="btn ghost" onclick="ovNotOwner(\'' + o.key + '\',true)">Я не власник (член сімʼї, орендар)</button>';
   } else if (!me && o.open) h += '<div class="gnote">Голосують власники квартир і приміщень. Вашу квартиру в реєстрі не знайдено — зверніться до адміністратора.</div>';
   h += o.q.map((q, i) => '<div class="card ovq' + (canVote && !A[i] ? ' need' : '') + '" style="gap:10px"><b>' + (i + 1) + '. ' + esc(q.t) + '</b><details><summary>Повний текст пропозиції</summary><div class="ovq-x">' + esc(q.text) + '</div></details>' +
     (canVote ? '<div class="ova">' + OV_A.map(a => '<button class="' + a[0] + (A[i] === a[0] ? ' on' : '') + '" onclick="ovPick(' + i + ',\'' + a[0] + '\')">' + a[1] + '</button>').join('') + '</div>'
@@ -3228,11 +3242,15 @@ function ovScreen() {
         ovStepRow(1, 'done', 'Власника підтверджено', esc(D.own && D.own.mine ? D.own.mine.n : '')) +
         ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді й збережіть', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище.',
           saved ? '' : '<button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>Зберегти відповіді</button>') +
-        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями. Він відкриється і ще прийде файлом у чат з ботом — збережіть його: «Поділитися» → «Зберегти у Файли».', '<button class="btn ' + (got ? 'ghost' : 'yellow') + '" onclick="ovPdf()">⬇ ' + (got ? 'Отримати ще раз' : 'Отримати листок') + '</button>') +
-        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → «Огляд» → оберіть <b>Листок_…pdf</b> (лежить у «Файли» або в чаті з ботом)</li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться у «Файли» → «Завантаження»</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
-        ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у «Файли» → «Завантаження» файл, що закінчується на .asice або .p7s.',
+        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями. Він відкриється і ще прийде файлом у чат з ботом — збережіть його: ' + ovSaveHint() + '.', '<button class="btn ' + (got ? 'ghost' : 'yellow') + '" onclick="ovPdf()">⬇ ' + (got ? 'Отримати ще раз' : 'Отримати листок') + '</button>') +
+        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → «Огляд» → оберіть <b>Листок_…pdf</b> (лежить у «Файли» або в чаті з ботом)</li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
+        ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у ' + ovFindHint() + ' файл, що закінчується на .asice або .p7s.',
           '<label class="btn graph"' + (signed ? '' : ' style="opacity:.85"') + '>📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div>';
     }
+  }
+  if (me && (st === 'підписано' || st === 'зараховано') && O && O.owners && O.owners.length > 1) {
+    h += ui.ownPick ? '<div class="card ovswitch" style="gap:10px"><b>Хто голосує зараз?</b><div class="own-l">' + O.owners.filter(x => !O.mine || x.k !== O.mine.k).map(x => '<button onclick="ui.ownPick=false;ui.ovA=null;ownClaim(\'' + esc(x.k).replace(/'/g, '') + '\')"><b>' + esc(x.n) + '</b><span>частка ' + esc(x.shs) + ' · голос ' + m2(x.va) + '</span></button>').join('') + '</div><div class="sub" style="font-weight:500">Кожен співвласник підписує свій листок своїм КЕП.</div></div>'
+      : '<button class="btn ghost" onclick="ovSwitchOwner()">👥 Голосує інший співвласник з цього телефону</button>';
   }
   if (D.me.isAdmin) h += ovAdminHtml(o);
   return h;
@@ -3243,7 +3261,7 @@ function ovMyState() {
   const L = (D.ov || []).filter(o => o.open); if (!L.length) return null;
   const O = D.own;
   for (const o of L) {
-    if (!o.me) { if (O && !(O.mine && O.mine.ok)) return { o: o, k: 'owner', need: true, t: '⚖️ Офіційне: підтвердіть, що ви власник' }; continue; }
+    if (!o.me) { if (O && !(O.mine && O.mine.ok) && !ovNoGet(o.key)) return { o: o, k: 'owner', need: true, t: '⚖️ Офіційне: підтвердіть, що ви власник' }; continue; }
     const st = o.me.st;
     if (st === 'зараховано') continue;
     if (st === 'підписано') return { o: o, k: 'check', need: false, t: '⏳ Офіційне: листок на перевірці' };
@@ -3298,6 +3316,7 @@ function ovSignHelp() {
 }
 function ovUploadFile(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
+  if (/\.pdf$/i.test(f.name) && !inp._ok) { ask('Це файл .pdf. Підписаний у Дії файл зазвичай закінчується на .asice або .p7s. Точно завантажити саме його?', ok => { if (ok) { inp._ok = 1; ovUploadFile(inp); } else inp.value = ''; }); return; }
   if (f.size > 10 * 1024 * 1024) { toast('Файл більший за 10 МБ'); return; }
   const r = new FileReader();
   r.onload = async () => { const d = String(r.result).split(',')[1] || ''; if (await run('ovUpload', { key: ui.ovK, name: f.name, data: d }, 'Підписаний листок завантажено')) haptic('ok'); };
