@@ -1671,6 +1671,21 @@ body.st-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gent.alarm,.beacon::before{animation:none}}
 .ovhow{margin:2px 0 4px;padding-left:20px;display:grid;gap:5px;font-size:12.5px;line-height:1.4;color:var(--muted);font-weight:500}
 .ovhow b{color:var(--ink)}
+/* «Листок готовий»: макет чату з ботом */
+.gotchat{border-radius:18px;background:linear-gradient(160deg,#9FC3E7,#C7DDF1);padding:10px 10px 12px;display:grid;gap:8px}
+.gc-h{display:flex;align-items:center;gap:8px;font-size:13px;color:#16324F}
+.gc-h i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff}
+.gc-m{justify-self:start;max-width:92%;background:#fff;color:#1b1b1b;border-radius:16px 16px 16px 4px;padding:9px 10px;display:grid;gap:6px;box-shadow:0 2px 6px rgba(0,0,0,.08);animation:gcIn .5s cubic-bezier(.2,.8,.2,1) both .15s}
+@keyframes gcIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.gc-f{display:flex;align-items:center;gap:9px;position:relative}
+.gc-f::after{content:"";position:absolute;inset:-4px;border-radius:12px;box-shadow:0 0 0 2px #F2C12E;animation:ovGlow 2s ease-in-out infinite}
+.gc-pdf{width:38px;height:38px;flex:none;border-radius:10px;background:#E5484D;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+.gc-f span:last-child{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.gc-f b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc-f em{font-style:normal;font-size:11px;color:#6b7280}
+.gc-t{font-size:12px;font-weight:600}
+.gc-b{font-size:12px;font-weight:700;text-align:center;color:#2481CC;background:#EEF5FC;border-radius:9px;padding:7px}
+.gotpdf{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;padding:6px;cursor:pointer;justify-self:center}
 /* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
 .ovs{position:relative}
 .ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
@@ -3242,8 +3257,8 @@ function ovScreen() {
         ovStepRow(1, 'done', 'Власника підтверджено', esc(D.own && D.own.mine ? D.own.mine.n : '')) +
         ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді й збережіть', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище.',
           saved ? '' : '<button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>Зберегти відповіді</button>') +
-        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями. Він відкриється і ще прийде файлом у чат з ботом — збережіть його: ' + ovSaveHint() + '.', '<button class="btn ' + (got ? 'ghost' : 'yellow') + '" onclick="ovPdf()">⬇ ' + (got ? 'Отримати ще раз' : 'Отримати листок') + '</button>') +
-        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → «Огляд» → оберіть <b>Листок_…pdf</b> (лежить у «Файли» або в чаті з ботом)</li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
+        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями прийде <b>у чат з ботом</b> — збережіть його: ' + ovSaveHint() + '.', (got ? '<div class="grid2"><button class="btn ghost" onclick="ovOpenBot()">💬 Бот</button><button class="btn ghost" onclick="ovPdf()">⬇ Ще раз</button></div>' : '<button class="btn yellow" onclick="ovPdf()">⬇ Отримати листок</button>')) +
+        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → оберіть збережений <b>Листок_…pdf</b></li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
         ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у ' + ovFindHint() + ' файл, що закінчується на .asice або .p7s.',
           '<label class="btn graph"' + (signed ? '' : ' style="opacity:.85"') + '>📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div>';
     }
@@ -3307,8 +3322,24 @@ async function ovRemindAsk() {
 function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
 async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
 async function ovPdf() {
-  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); if (u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); toast('Листок також надіслано в чат з ботом'); } render(); }
+  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); ui.ovPdfUrl = u || ''; render(); ovGotOpen(); }
 }
+// листок готовий: показуємо, що він у чаті з ботом і що з ним робити (PDF сам не відкриваємо — це плутало)
+function ovGotOpen() {
+  fsInit();
+  const p = ovPlat(), bot = CONFIG.BOT_USERNAME, nm = 'Листок_' + ui.ovK + '_' + String((D.own && D.own.apt) || '').replace(/[^\w\-]/g, '_') + '.pdf';
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">📄 Листок готовий</div>' +
+    '<div class="sub" style="font-weight:600;margin-top:-4px">Ми надіслали його вам у чат з ботом</div>' +
+    '<div class="gotchat" aria-hidden="true"><div class="gc-h"><i>🏠</i><b>@' + esc(bot) + '</b></div>' +
+      '<div class="gc-m"><div class="gc-f"><span class="gc-pdf">PDF</span><span><b>' + esc(nm) + '</b><em>Листок опитування</em></span></div><div class="gc-t">📄 Це ваш листок опитування — для підпису</div>' +
+      '<div class="gc-b">✍️ Підписати в Дія.Підпис</div><div class="gc-b">↩️ Повернутися до опитування</div></div></div>' +
+    '<ol class="ovhow" style="font-size:13.5px"><li>Відкрийте чат з ботом і натисніть на файл</li><li>Збережіть його: <b>' + ovSaveHint() + '</b></li><li>Натисніть під файлом «<b>✍️ Підписати в Дія.Підпис</b>»</li></ol>' +
+    '<button class="btn yellow" style="width:100%" onclick="ovOpenBot()">💬 Відкрити чат з ботом</button>' +
+    '<button class="btn ghost" style="width:100%" onclick="fsClose();setTimeout(()=>{const e=document.querySelector(\'.ovst.cur\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'center\'})},300)">Вже зберіг — далі</button>' +
+    (ui.ovPdfUrl ? '<button class="gotpdf" onclick="ovOpenUrl(ui.ovPdfUrl)">або відкрити PDF тут</button>' : '');
+  haptic('ok'); fsOpen();
+}
+function ovOpenBot() { const u = 'https://t.me/' + CONFIG.BOT_USERNAME; if (tg && tg.openTelegramLink && tg.initData) tg.openTelegramLink(u); else window.open(u, '_blank'); }
 function ovSignHelp() {
   ovStepSet(ui.ovK, 'sign'); setTimeout(render, 600);
   const u = 'https://id.gov.ua/sign';
