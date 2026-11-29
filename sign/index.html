@@ -52,9 +52,10 @@ button:disabled{opacity:.5}
 <div id="who" class="card hide"></div>
 <div id="steps" class="hide" style="display:grid;gap:10px">
   <div class="step cur" id="s1"><i>1</i><div><b>Завантажте листок</b><span>Файл збережеться в телефон — нічого шукати не треба.</span><button class="y" id="b1">⬇ Завантажити листок</button></div></div>
-  <div class="step off" id="s2"><i>2</i><div><b>Підпишіть у Дії</b><span>Відкриється id.gov.ua: «завантажте зі свого носія» → оберіть <b>Lystok…pdf</b> (зверху в «Нещодавні») → «Продовжити» → «Дія.Підпис» → підтвердіть у застосунку Дія → «<b>Завантажити файли</b>».</span><div class="tip">📲 <b>На iPhone після «Завантажити файли» нічого не відкриється</b> — це нормально: файл тихо збережеться в «Завантаження». Поверніться на цю вкладку: кнопка вкладок <b>⧉</b> унизу праворуч → «Підпис листка».</div><button class="k" id="b2"><span class="dm">Дія</span>Підписати в Дія.Підпис</button></div></div>
+  <div class="step off" id="s2"><i>2</i><div><b>Підпишіть у Дії</b><span>Відкриється id.gov.ua: «завантажте зі свого носія» → оберіть <b>Lystok…pdf</b> (зверху в «Нещодавні») → «Продовжити» → «Дія.Підпис» → підтвердіть у застосунку Дія → «<b>Завантажити файли</b>».</span><div class="tip">📲 <b>На iPhone після «Завантажити файли» нічого не відкриється</b> — це нормально: файл тихо збережеться. Перевірити: зліва в адресному рядку Safari зʼявиться <b>⬇</b> (список завантажень), або «Файли» → «Огляд» → «<b>Завантаження</b>». Потім поверніться на цю вкладку: кнопка вкладок <b>⧉</b> унизу праворуч.</div><button class="k" id="b2"><span class="dm">Дія</span>Підписати в Дія.Підпис</button></div></div>
   <div class="step off" id="s3"><i>3</i><div><b>Надішліть підписаний файл</b><span>Натисніть кнопку → «Нещодавні» → <b>найновіший файл .p7s</b> (зверху). Не бачите — «Огляд» → «Завантаження».</span><label class="btn g" id="b3">📎 Обрати підписаний файл<input type="file" id="f3" class="hide"></label></div></div>
 </div>
+<div id="pc" class="card hide" style="gap:8px"><b>💻 Не виходить на телефоні?</b><span class="sub">Відкрийте цю сторінку на компʼютері — там завантаження працює завжди. Підпис через Дію: на компʼютері зʼявиться QR-код, скануєте його телефоном у застосунку Дія.</span><button class="g" id="bpc">📋 Скопіювати посилання для компʼютера</button></div>
 <div id="fin" class="finbox hide"><div class="ic">✅</div><b style="font-size:20px">Ваш голос зараховано</b><span id="finT">Дякуємо! Можна повертатися в Telegram.</span></div>
 <div id="wait" class="card hide"><b>⏳ Листок на перевірці</b><span class="sub">Підпис отримано. Адміністратор звірить його — бот напише, коли голос зарахується.</span></div>
 </main>
@@ -74,7 +75,7 @@ async function call(d) {
   const j = await r.json(); if (j.error) throw new Error(j.error); return j;
 }
 function err(m) { const e = $('err'); e.textContent = m; e.classList.remove('hide'); e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-function finish(auto) { $('steps').classList.add('hide'); $(auto ? 'fin' : 'wait').classList.remove('hide'); window.scrollTo(0, 0); }
+function finish(auto) { $('steps').classList.add('hide'); $('pc').classList.add('hide'); $(auto ? 'fin' : 'wait').classList.remove('hide'); window.scrollTo(0, 0); }
 async function load() {
   try {
     const x = await call({ a: 'info' });
@@ -83,7 +84,7 @@ async function load() {
     $('who').classList.remove('hide');
     if (x.st === 'зараховано') return finish(true);
     if (x.st === 'підписано') return finish(false);
-    $('steps').classList.remove('hide'); setStep(st);
+    $('steps').classList.remove('hide'); $('pc').classList.remove('hide'); setStep(st);
   } catch (e) { $('title').textContent = 'Підпис листка'; err(e.message); }
 }
 $('b1').onclick = async () => {
@@ -111,6 +112,7 @@ $('f3').onchange = () => {
   };
   r.readAsDataURL(f);
 };
+$('bpc').onclick = async () => { const u = location.href; try { await navigator.clipboard.writeText(u); $('bpc').textContent = '✓ Скопійовано — надішліть собі й відкрийте на ПК'; } catch (e) { prompt('Скопіюйте посилання:', u); } };
 if (!tok) { $('title').textContent = 'Підпис листка'; err('Відкрийте цю сторінку з застосунку будинку: «Голосування» → «Підписати через Дію».'); } else load();
 </script>
 </body>
