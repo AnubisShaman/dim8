@@ -40,6 +40,7 @@ button:disabled{opacity:.5}
 .done{background:var(--okbg);color:var(--ok);border-radius:20px;padding:22px 16px;text-align:center;display:grid;gap:6px}
 .done .ic{font-size:44px;line-height:1}
 .err{background:var(--badbg);color:var(--bad);border-radius:16px;padding:14px;font-weight:600}
+.tip{background:#FFF3C4;color:#5A4500;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4}
 .hide{display:none!important}
 </style>
 </head>
@@ -51,8 +52,8 @@ button:disabled{opacity:.5}
 <div id="who" class="card hide"></div>
 <div id="steps" class="hide" style="display:grid;gap:10px">
   <div class="step cur" id="s1"><i>1</i><div><b>Завантажте листок</b><span>Файл збережеться в телефон — нічого шукати не треба.</span><button class="y" id="b1">⬇ Завантажити листок</button></div></div>
-  <div class="step off" id="s2"><i>2</i><div><b>Підпишіть у Дії</b><span>Відкриється id.gov.ua: «завантажте зі свого носія» → оберіть <b>Lystok…pdf</b> (зверху в «Нещодавні») → «Продовжити» → «Дія.Підпис» → підтвердіть у застосунку Дія → «<b>Завантажити файли</b>» → поверніться на цю вкладку.</span><button class="k" id="b2"><span class="dm">Дія</span>Підписати в Дія.Підпис</button></div></div>
-  <div class="step off" id="s3"><i>3</i><div><b>Надішліть підписаний файл</b><span>Оберіть файл, що закінчується на <b>.p7s</b> (зверху в «Нещодавні»).</span><label class="btn g" id="b3">📎 Обрати підписаний файл<input type="file" id="f3" class="hide"></label></div></div>
+  <div class="step off" id="s2"><i>2</i><div><b>Підпишіть у Дії</b><span>Відкриється id.gov.ua: «завантажте зі свого носія» → оберіть <b>Lystok…pdf</b> (зверху в «Нещодавні») → «Продовжити» → «Дія.Підпис» → підтвердіть у застосунку Дія → «<b>Завантажити файли</b>».</span><div class="tip">📲 <b>На iPhone після «Завантажити файли» нічого не відкриється</b> — це нормально: файл тихо збережеться в «Завантаження». Поверніться на цю вкладку: кнопка вкладок <b>⧉</b> унизу праворуч → «Підпис листка».</div><button class="k" id="b2"><span class="dm">Дія</span>Підписати в Дія.Підпис</button></div></div>
+  <div class="step off" id="s3"><i>3</i><div><b>Надішліть підписаний файл</b><span>Натисніть кнопку → «Нещодавні» → <b>найновіший файл .p7s</b> (зверху). Не бачите — «Огляд» → «Завантаження».</span><label class="btn g" id="b3">📎 Обрати підписаний файл<input type="file" id="f3" class="hide"></label></div></div>
 </div>
 <div id="fin" class="done hide"><div class="ic">✅</div><b style="font-size:20px">Ваш голос зараховано</b><span id="finT">Дякуємо! Можна повертатися в Telegram.</span></div>
 <div id="wait" class="card hide"><b>⏳ Листок на перевірці</b><span class="sub">Підпис отримано. Адміністратор звірить його — бот напише, коли голос зарахується.</span></div>
@@ -98,6 +99,7 @@ $('b1').onclick = async () => {
   b.disabled = false;
 };
 $('b2').onclick = () => { setStep(2); window.open('https://id.gov.ua/sign', '_blank'); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st >= 2) { const e = $('s3'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 $('f3').onchange = () => {
   const f = $('f3').files[0]; $('f3').value = ''; if (!f) return;
   if (f.size > 10 * 1024 * 1024) return err('Файл більший за 10 МБ');
