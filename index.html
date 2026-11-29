@@ -1669,6 +1669,8 @@ body.st-on{overflow:hidden}
 .ovstg b{font-size:18px}
 .ovstg span{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
 @media (prefers-reduced-motion:reduce){.gent.alarm,.beacon::before{animation:none}}
+.ovhow{margin:2px 0 4px;padding-left:20px;display:grid;gap:5px;font-size:12.5px;line-height:1.4;color:var(--muted);font-weight:500}
+.ovhow b{color:var(--ink)}
 /* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
 .ovs{position:relative}
 .ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
@@ -3226,9 +3228,9 @@ function ovScreen() {
         ovStepRow(1, 'done', 'Власника підтверджено', esc(D.own && D.own.mine ? D.own.mine.n : '')) +
         ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді й збережіть', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище.',
           saved ? '' : '<button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>Зберегти відповіді</button>') +
-        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою, часткою і відповідями. Збережіть його у «Файли».', '<button class="btn ' + (got ? 'ghost' : 'yellow') + '" onclick="ovPdf()">⬇ ' + (got ? 'Отримати ще раз' : 'Отримати листок') + '</button>') +
-        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', 'Відкриється офіційний сервіс підпису: «Дія.Підпис» → завантажте листок → підтвердіть у застосунку Дія → збережіть підписаний файл.', '<button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
-        ovStepRow(5, s5, 'Завантажте підписаний файл', 'Файл .asice, .p7s або .pdf після підпису.',
+        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями. Він відкриється і ще прийде файлом у чат з ботом — збережіть його: «Поділитися» → «Зберегти у Файли».', '<button class="btn ' + (got ? 'ghost' : 'yellow') + '" onclick="ovPdf()">⬇ ' + (got ? 'Отримати ще раз' : 'Отримати листок') + '</button>') +
+        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → «Огляд» → оберіть <b>Листок_…pdf</b> (лежить у «Файли» або в чаті з ботом)</li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться у «Файли» → «Завантаження»</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
+        ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у «Файли» → «Завантаження» файл, що закінчується на .asice або .p7s.',
           '<label class="btn graph"' + (signed ? '' : ' style="opacity:.85"') + '>📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div>';
     }
   }
@@ -3287,7 +3289,7 @@ async function ovRemindAsk() {
 function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
 async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
 async function ovPdf() {
-  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); if (u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); toast('Листок відкрито — збережіть його'); } render(); }
+  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); if (u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); toast('Листок також надіслано в чат з ботом'); } render(); }
 }
 function ovSignHelp() {
   ovStepSet(ui.ovK, 'sign'); setTimeout(render, 600);
