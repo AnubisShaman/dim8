@@ -1695,6 +1695,7 @@ body.st-on{overflow:hidden}
 .sf-bar b{flex:1;text-align:center;background:#2C2C2E;border-radius:13px;padding:5px;font-weight:600}
 .sf-bar i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2C2C2E;box-shadow:0 0 0 2px #F2C12E;animation:ovPulse 1.6s ease-out infinite}
 .sf-menu{justify-self:end;background:#2C2C2E;color:#fff;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:600;box-shadow:0 0 0 2px #F2C12E;animation:gcIn .5s cubic-bezier(.2,.8,.2,1) both .4s}
+.ovalt summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);padding:6px 2px}
 /* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
 .ovs{position:relative}
 .ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
@@ -3264,12 +3265,15 @@ function ovScreen() {
       const s2 = saved ? 'done' : 'cur', s3 = !saved ? 'off' : got ? 'done' : 'cur', s4 = !got ? 'off' : signed ? 'done' : 'cur', s5 = !got ? 'off' : signed ? 'cur' : 'next';
       h += '<div class="card ovs" style="gap:12px"><b>Як проголосувати офіційно</b>' +
         ovStepRow(1, 'done', 'Власника підтверджено', esc(D.own && D.own.mine ? D.own.mine.n : '')) +
-        ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище — і «Далі».',
-          saved ? '' : '<button class="btn yellow" onclick="ovSaveGo()"' + (A.every(Boolean) ? '' : ' disabled') + '>Далі → отримати листок</button>') +
-        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями прийде <b>у чат з ботом</b> — збережіть його: ' + ovSaveHint() + '.', (got ? '<div class="grid2"><button class="btn ghost" onclick="ovOpenBot()">💬 Бот</button><button class="btn ghost" onclick="ovPdf()">⬇ Ще раз</button></div>' : '<button class="btn yellow" onclick="ovPdf()">⬇ Отримати листок</button>')) +
-        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua' + (ovPlat() === 'ios' ? ' (iPhone: ⋯ → «Відкрити в Safari»)' : '') + '</li><li>«<b>завантажте його зі свого носія</b>» → оберіть збережений <b>Lystok_…pdf</b></li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
-        ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у ' + ovFindHint() + ' файл, що закінчується на .asice або .p7s.',
-          '<label class="btn graph"' + (signed ? '' : ' style="opacity:.85"') + '>📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div>';
+        ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище.',
+          saved ? '' : '<button class="btn yellow" onclick="ovSaveGo()"' + (A.every(Boolean) ? '' : ' disabled') + '>Далі → підписати</button>') +
+        ovStepRow(3, saved ? 'cur' : 'off', 'Підпишіть через Дію', 'Відкриється сторінка підпису з трьома кнопками: завантажити листок → підписати в Дії → надіслати. Займає 2 хвилини.',
+          '<button class="btn diia" onclick="ovSignGo()"><span class="diia-m">Дія</span>Підписати через Дію</button>') + '</div>' +
+        (saved ? '<details class="ovalt"><summary>Інший спосіб — через чат з ботом</summary><div class="card ovs" style="gap:12px;margin-top:8px">' +
+        ovStepRow(1, s3, 'Отримайте листок опитування', 'PDF прийде <b>у чат з ботом</b> — збережіть його: ' + ovSaveHint() + '.', (got ? '<div class="grid2"><button class="btn ghost" onclick="ovOpenBot()">💬 Бот</button><button class="btn ghost" onclick="ovPdf()">⬇ Ще раз</button></div>' : '<button class="btn ghost" onclick="ovPdf()">⬇ Отримати листок</button>')) +
+        ovStepRow(2, s4, 'Підпишіть через Дія.Підпис', 'id.gov.ua → оберіть листок → «Дія.Підпис» → «Завантажити».', '<button class="btn ghost" onclick="ovSignHelp()">Відкрити id.gov.ua</button>') +
+        ovStepRow(3, s5, 'Завантажте підписаний файл', 'Файл .p7s або .asice з ' + ovFindHint() + '.',
+          '<label class="btn graph">📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div></details>' : '');
     }
   }
   if (me && (st === 'підписано' || st === 'зараховано') && O && O.owners && O.owners.length > 1) {
@@ -3329,7 +3333,23 @@ async function ovRemindAsk() {
   });
 }
 function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
-async function ovSaveGo() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA })) { ui.ovA = null; await ovPdf(); } }
+// головний шлях: одноразова сторінка підпису (усе в одному браузері, без бота й «Файлів»)
+async function ovSignGo(go) {
+  if (ovPlat() === 'ios' && !go) {
+    fsInit();
+    document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Один крок перед підписом</div>' +
+      '<div class="sub" style="font-weight:600">Відкриється сторінка підпису. Якщо вгорі буде <b>⋯</b> — відкрийте її в Safari, бо в Telegram файли не зберігаються:</div>' +
+      '<div class="safari"><div class="sf-bar"><span>✕</span><b>сторінка підпису</b><i>⋯</i></div><div class="sf-menu"><span>Відкрити в Safari</span></div></div>' +
+      '<div class="sub" style="font-weight:500">Далі все на одній сторінці: 1 — завантажити листок, 2 — підписати в Дії, 3 — надіслати. Повертатися сюди не треба.</div>' +
+      '<button class="btn diia" style="width:100%" onclick="fsClose();ovSignGo(1)"><span class="diia-m">Дія</span>Зрозуміло, відкрити</button>';
+    haptic(); fsOpen(); return;
+  }
+  if (await run('ovSignLink', { key: ui.ovK })) { const u = D.ovSign; delete D.ovSign; if (u) ovOpenUrl(u); }
+}
+async function ovSaveGo() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA })) { ui.ovA = null; ovSignGo(); } }
+// повернулись зі сторінки підпису — оновлюємо статус
+document.addEventListener('visibilitychange', () => { if (!document.hidden && route === 'ov' && !busy && D && !DEMO) run('load'); });
+
 async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
 async function ovPdf() {
   if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); ui.ovPdfUrl = u || ''; render(); ovGotOpen(); }
