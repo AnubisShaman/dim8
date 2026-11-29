@@ -1689,6 +1689,12 @@ body.st-on{overflow:hidden}
 .ovdone{display:grid;justify-items:center;gap:8px;text-align:center;padding:6px 0}
 .ovdone-i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#fff;background:#1E9E5E;box-shadow:0 0 0 0 rgba(30,158,94,.5);animation:ovPulseG 1.6s ease-out 3}
 @keyframes ovPulseG{0%{box-shadow:0 0 0 0 rgba(30,158,94,.55)}100%{box-shadow:0 0 0 22px rgba(30,158,94,0)}}
+.safari{border-radius:16px;background:#1C1C1E;padding:10px;display:grid;gap:8px;position:relative}
+.sf-bar{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px}
+.sf-bar span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2C2C2E;font-size:12px}
+.sf-bar b{flex:1;text-align:center;background:#2C2C2E;border-radius:13px;padding:5px;font-weight:600}
+.sf-bar i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2C2C2E;box-shadow:0 0 0 2px #F2C12E;animation:ovPulse 1.6s ease-out infinite}
+.sf-menu{justify-self:end;background:#2C2C2E;color:#fff;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:600;box-shadow:0 0 0 2px #F2C12E;animation:gcIn .5s cubic-bezier(.2,.8,.2,1) both .4s}
 /* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
 .ovs{position:relative}
 .ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
@@ -3261,7 +3267,7 @@ function ovScreen() {
         ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище — і «Далі».',
           saved ? '' : '<button class="btn yellow" onclick="ovSaveGo()"' + (A.every(Boolean) ? '' : ' disabled') + '>Далі → отримати листок</button>') +
         ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями прийде <b>у чат з ботом</b> — збережіть його: ' + ovSaveHint() + '.', (got ? '<div class="grid2"><button class="btn ghost" onclick="ovOpenBot()">💬 Бот</button><button class="btn ghost" onclick="ovPdf()">⬇ Ще раз</button></div>' : '<button class="btn yellow" onclick="ovPdf()">⬇ Отримати листок</button>')) +
-        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → оберіть збережений <b>Листок_…pdf</b></li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
+        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua' + (ovPlat() === 'ios' ? ' (iPhone: ⋯ → «Відкрити в Safari»)' : '') + '</li><li>«<b>завантажте його зі свого носія</b>» → оберіть збережений <b>Lystok_…pdf</b></li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
         ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у ' + ovFindHint() + ' файл, що закінчується на .asice або .p7s.',
           '<label class="btn graph"' + (signed ? '' : ' style="opacity:.85"') + '>📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div>';
     }
@@ -3331,7 +3337,7 @@ async function ovPdf() {
 // листок готовий: показуємо, що він у чаті з ботом і що з ним робити (PDF сам не відкриваємо — це плутало)
 function ovGotOpen() {
   fsInit();
-  const p = ovPlat(), bot = CONFIG.BOT_USERNAME, nm = 'Листок_' + ui.ovK + '_' + String((D.own && D.own.apt) || '').replace(/[^\w\-]/g, '_') + '.pdf';
+  const p = ovPlat(), bot = CONFIG.BOT_USERNAME, nm = 'Lystok_' + ui.ovK + '_' + String((D.own && D.own.apt) || '').replace(/[^\w\-]/g, '_') + '.pdf';
   document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">📄 Листок готовий</div>' +
     '<div class="sub" style="font-weight:600;margin-top:-4px">Ми надіслали його вам у чат з ботом</div>' +
     '<div class="gotchat" aria-hidden="true"><div class="gc-h"><i>🏠</i><b>@' + esc(bot) + '</b></div>' +
@@ -3344,7 +3350,17 @@ function ovGotOpen() {
   haptic('ok'); fsOpen();
 }
 function ovOpenBot() { const u = 'https://t.me/' + CONFIG.BOT_USERNAME; if (tg && tg.openTelegramLink && tg.initData) tg.openTelegramLink(u); else window.open(u, '_blank'); }
-function ovSignHelp() {
+function ovSignHelp(go) {
+  // iPhone: у вбудованому браузері Telegram файли не завантажуються — спершу показуємо, як відкрити в Safari
+  if (ovPlat() === 'ios' && !go) {
+    fsInit();
+    document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Важливо для iPhone</div>' +
+      '<div class="sub" style="font-weight:600">У браузері Telegram підписаний файл не завантажиться. Відкрийте сторінку в Safari:</div>' +
+      '<div class="safari"><div class="sf-bar"><span>✕</span><b>id.gov.ua</b><i>⋯</i></div><div class="sf-menu"><span>Відкрити в Safari</span></div></div>' +
+      '<ol class="ovhow" style="font-size:13.5px"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>Угорі праворуч <b>⋯</b> → «<b>Відкрити в Safari</b>»</li><li>Там: оберіть <b>Lystok_…pdf</b> → «Дія.Підпис» → підтвердіть у Дії → «<b>Завантажити файли</b>»</li><li>Поверніться в Telegram і завантажте файл <b>.p7s</b> з «Файли» → «Завантаження»</li></ol>' +
+      '<button class="btn diia" style="width:100%" onclick="fsClose();ovSignHelp(1)"><span class="diia-m">Дія</span>Зрозуміло, відкрити id.gov.ua</button>';
+    haptic(); fsOpen(); return;
+  }
   ovStepSet(ui.ovK, 'sign'); setTimeout(render, 600);
   const u = 'https://id.gov.ua/sign';
   if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank');
