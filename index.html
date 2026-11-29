@@ -1651,6 +1651,24 @@ body.st-on{overflow:hidden}
 .bzad-r i{font-style:normal;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;flex:none}
 .bzad-r i.on{background:var(--ok-bg);color:var(--ok)}
 .bzad-r i.off{background:var(--soft);color:var(--muted)}
+/* «Голосування»: маячок-сирена, поки офіційний голос не зарахований */
+.gent.alarm{position:relative;box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.65);animation:ovAlarm 1.8s ease-in-out infinite}
+.gent.alarm .s{color:#E5484D!important;font-weight:700}
+.gent.okv .s{color:var(--ok)!important;font-weight:700}
+@keyframes ovAlarm{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.5),0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.95),0 0 22px 0 rgba(229,72,77,.3)}}
+.beacon{position:absolute;top:9px;right:12px;width:12px;height:12px;border-radius:50%;background:#E5484D;box-shadow:0 0 10px 2px rgba(229,72,77,.8);z-index:1}
+.beacon::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:conic-gradient(from 0deg,rgba(229,72,77,.55),rgba(229,72,77,0) 22%,rgba(229,72,77,0) 50%,rgba(229,72,77,.55) 52%,rgba(229,72,77,0) 74%);animation:ovSpin 1.1s linear infinite;pointer-events:none}
+@keyframes ovSpin{to{transform:rotate(360deg)}}
+.ovban{display:flex;flex-direction:column;gap:3px;border-radius:18px;padding:13px 15px;font-size:14.5px}
+.ovban span{font-size:12.5px;font-weight:600;opacity:.85;line-height:1.4}
+.ovban.ok{background:var(--ok-bg);color:var(--ok)}
+.ovban.wait{background:rgba(242,193,46,.16);color:#8A6A00}
+.ovban.warn{background:rgba(229,72,77,.12);color:#C8343A;box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.4)}
+.ovstg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ovstg div{background:var(--soft);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.ovstg b{font-size:18px}
+.ovstg span{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.2}
+@media (prefers-reduced-motion:reduce){.gent.alarm,.beacon::before{animation:none}}
 /* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
 .ovs{position:relative}
 .ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
@@ -3183,7 +3201,7 @@ function ovScreen() {
   const o = (D.ov || []).find(x => x.key === ui.ovK); if (!o) return '<div class="empty">Опитування не знайдено</div>';
   const me = o.me, st = me ? me.st : '', A = ui.ovA || (me && me.a ? me.a.slice() : o.q.map(() => '')); ui.ovA = A;
   const O = D.own, needOwner = !me && O && !(O.mine && O.mine.ok), canVote = o.open && me && st !== 'підписано' && st !== 'зараховано';
-  let h = '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Офіційне опитування</div></div>' +
+  let h = '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Офіційне опитування</div></div>' + ovStatusBanner(o) +
     '<div class="card" style="gap:10px"><b style="font-size:18px">' + esc(o.title) + '</b><div class="sub" style="font-weight:600">' + esc(o.date) + (o.open ? ' · триває до ' + dmy(o.until) : ' · завершено') + '</div>' + ovBars(o) +
     '<div class="ovlg"><span><i class="z"></i>зараховано (підписані КЕП)</span><span><i class="p"></i>попередньо</span><span><i class="n"></i>потрібно 50%+</span></div>' +
     '<div class="sub" style="font-weight:500">Голос кожного власника = площа × частка. База — ' + m2(o.base) + ' (усі квартири й нежитлові приміщення).</div></div>';
@@ -3217,6 +3235,55 @@ function ovScreen() {
   if (D.me.isAdmin) h += ovAdminHtml(o);
   return h;
 }
+// ---------- «Голосування» як важливий розділ: маячок, доки офіційний голос не зарахований ----------
+// Статуси для людини: потрібно підтвердити власника → потрібен голос → чернетка (ще НЕ враховано) → на перевірці → зараховано.
+function ovMyState() {
+  const L = (D.ov || []).filter(o => o.open); if (!L.length) return null;
+  const O = D.own;
+  for (const o of L) {
+    if (!o.me) { if (O && !(O.mine && O.mine.ok)) return { o: o, k: 'owner', need: true, t: '⚖️ Офіційне: підтвердіть, що ви власник' }; continue; }
+    const st = o.me.st;
+    if (st === 'зараховано') continue;
+    if (st === 'підписано') return { o: o, k: 'check', need: false, t: '⏳ Офіційне: листок на перевірці' };
+    if (st === 'чернетка') return { o: o, k: 'draft', need: true, t: '⚠️ Офіційне: голос ще не враховано — підпишіть' };
+    if (st === 'відхилено') return { o: o, k: 'bad', need: true, t: '⚠️ Офіційне: листок відхилено — підпишіть ще раз' };
+    return { o: o, k: 'vote', need: true, t: '⚖️ Офіційне: потрібен ваш голос' };
+  }
+  const done = L.find(o => o.me && o.me.st === 'зараховано');
+  return done ? { o: done, k: 'ok', need: false, t: '✓ Офіційне: ваш голос зараховано' } : null;
+}
+function pollsEntry() {
+  const S = ovMyState(), np = (D.polls || []).length;
+  if (!S && !np) return '';
+  const sub = S ? S.t : (D.polls.some(p => p.open) ? 'Триває голосування' : 'Завершені: ' + D.polls.filter(p => !p.open).length);
+  return '<button class="gent' + (S && S.need ? ' alarm' : S && S.k === 'ok' ? ' okv' : '') + '" onclick="' + (S && S.need ? 'ui.ovK=\'' + S.o.key + '\';ui.ovA=null;go(\'ov\')' : 'go(\'polls\')') + '">' +
+    (S && S.need ? '<i class="beacon" aria-hidden="true"></i>' : '') +
+    '<span class="ic" style="background:var(--soft)">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування</span><span class="s" style="display:block">' + esc(sub) + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>';
+}
+// зверху екрана опитування — чесний статус голосу
+function ovStatusBanner(o) {
+  const me = o.me; if (!me || !o.open) return '';
+  const st = me.st;
+  if (st === 'зараховано') return '<div class="ovban ok"><b>✓ Ваш голос зараховано</b><span>' + m2(me.va) + ' враховано в підсумку. Квитанцію надіслав бот.</span></div>';
+  if (st === 'підписано') return '<div class="ovban wait"><b>⏳ Листок на перевірці</b><span>Підпис отримано. Бот напише, щойно голос зарахується.</span></div>';
+  if (st === 'чернетка') return '<div class="ovban warn"><b>⚠️ Голос ще НЕ враховано</b><span>Відповіді збережено, але без підпису в Дії вони не рахуються. Залишилось 3 кроки нижче.</span></div>';
+  if (st === 'відхилено') return '<div class="ovban warn"><b>⚠️ Листок відхилено</b><span>' + esc(me.note || 'Підпишіть ще раз') + '</span></div>';
+  return '<div class="ovban warn"><b>⚖️ Потрібен ваш голос</b><span>Ваш голос — ' + m2(me.va) + '. Це займе 3 хвилини.</span></div>';
+}
+// відкрили з повідомлення бота (startapp=v_<key>) — одразу екран опитування
+function ovDeep() {
+  if (ovDeep.done) return;
+  let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) {}
+  if (!/^v_\w+$/.test(sp)) { ovDeep.done = 1; return; }
+  if (!D || !D.ov || document.body.classList.contains('spl-on')) return;
+  ovDeep.done = 1; ui.ovK = sp.slice(2); ui.ovA = null; go('ov');
+}
+setInterval(() => { if (!ovDeep.done) ovDeep(); }, 500);
+async function ovRemindAsk() {
+  ask('Надіслати в особисті нагадування всім власникам, у кого голос ще не зарахований? (не частіше разу на добу)', async ok => {
+    if (ok && await run('ovRemind', { key: ui.ovK })) { const n = D.ovReminded; delete D.ovReminded; toast('Надіслано нагадувань: ' + (n || 0)); }
+  });
+}
 function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
 async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
 async function ovPdf() {
@@ -3238,7 +3305,9 @@ function ovUploadFile(inp) {
 // адміністратор: перевірка листків, протокол
 function ovAdminHtml(o) {
   const L = o.list || [];
-  return '<div class="label">Адміністратор</div><div class="card" style="gap:10px"><div class="sub" style="font-weight:600">Зараховано ' + (o.n || 0) + ' · на перевірці ' + (o.signed || 0) + ' · чернеток ' + (o.drafts || 0) + '</div>' +
+  const S = o.stages || {};
+  return '<div class="label">Адміністратор</div><div class="card" style="gap:10px"><b>Хто де зараз</b><div class="ovstg"><div><b>' + (S.none || 0) + '</b><span>підтвердили власність, не почали</span></div><div><b>' + (S.draft || 0) + '</b><span>чернетка (не підписали)</span></div><div><b>' + (S.signed || 0) + '</b><span>на перевірці</span></div><div><b>' + (S.ok || 0) + '</b><span>зараховано</span></div></div>' +
+    (o.open ? '<button class="btn ghost" onclick="ovRemindAsk()">🔔 Нагадати тим, хто не завершив</button>' : '') +
     '<div class="sub" style="font-weight:500">Перевірте підпис на czo.gov.ua/verify: ПІБ у сертифікаті має збігатися з власником.</div>' +
     L.map(b => '<div class="ovr"><div><b>' + esc(b.obj) + ' · ' + esc(b.name) + '</b><span>' + m2(b.va) + ' · ' + b.a.map(x => (OV_A.find(a => a[0] === x) || ['', '?'])[1]).join(' / ') + ' · <i class="' + (b.st === 'зараховано' ? 'ok' : b.st === 'відхилено' ? 'bad' : '') + '">' + esc(b.st) + '</i></span></div>' +
       '<div class="chips">' + (b.file ? '<button class="chip" onclick="ovOpenUrl(\'' + esc(b.file) + '\')">Файл</button>' : '') +
@@ -5010,7 +5079,7 @@ function cabinet() {
     flatCard() +
     '<div class="label">Мої заявки</div>' +
     (mine.length ? mine.map(p => '<div class="card" role="button" tabindex="0" onclick="ui.ptab=\'' + (p.status === 'Вирішено' ? 'done' : 'open') + '\';go(\'problems\')"><div class="row"><div><div style="font-weight:700">' + esc(p.category) + '</div><div class="sub" style="font-weight:500">№ ' + p.id + ' · ' + ago(p.created) + '</div></div><span class="tag ' + (p.status === 'Вирішено' ? 'ok' : p.status === 'В роботі' ? 'yel' : 'bad') + '">' + esc(p.status) + '</span></div></div>').join('') : '<div class="empty">Заявок ще немає</div>') +
-    '<div class="label">Ще</div>' + boardEntry() + bizEntry() + guestEntry() + codeEntry() + usefulEntry() + pollsRow + gamesEntry() + homeRow() + atmRow() +
+    '<div class="label">Ще</div>' + boardEntry() + bizEntry() + guestEntry() + codeEntry() + usefulEntry() + pollsEntry() + gamesEntry() + homeRow() + atmRow() +
     '<div class="chips">' + chatBtn('general', 'Чат будинку') + '</div>' +
     '<div style="font-size:12px;color:var(--muted);line-height:1.5">Телефон і ПІБ бачить лише адміністратор. Змінити квартиру чи статус можна через адміністратора. Сповіщення про ваші заявки приходять у чат із ботом.</div>';
 }
