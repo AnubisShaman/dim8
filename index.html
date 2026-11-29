@@ -1686,6 +1686,9 @@ body.st-on{overflow:hidden}
 .gc-t{font-size:12px;font-weight:600}
 .gc-b{font-size:12px;font-weight:700;text-align:center;color:#2481CC;background:#EEF5FC;border-radius:9px;padding:7px}
 .gotpdf{border:0;background:none;color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;padding:6px;cursor:pointer;justify-self:center}
+.ovdone{display:grid;justify-items:center;gap:8px;text-align:center;padding:6px 0}
+.ovdone-i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#fff;background:#1E9E5E;box-shadow:0 0 0 0 rgba(30,158,94,.5);animation:ovPulseG 1.6s ease-out 3}
+@keyframes ovPulseG{0%{box-shadow:0 0 0 0 rgba(30,158,94,.55)}100%{box-shadow:0 0 0 22px rgba(30,158,94,0)}}
 /* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
 .ovs{position:relative}
 .ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
@@ -3255,8 +3258,8 @@ function ovScreen() {
       const s2 = saved ? 'done' : 'cur', s3 = !saved ? 'off' : got ? 'done' : 'cur', s4 = !got ? 'off' : signed ? 'done' : 'cur', s5 = !got ? 'off' : signed ? 'cur' : 'next';
       h += '<div class="card ovs" style="gap:12px"><b>Як проголосувати офіційно</b>' +
         ovStepRow(1, 'done', 'Власника підтверджено', esc(D.own && D.own.mine ? D.own.mine.n : '')) +
-        ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді й збережіть', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище.',
-          saved ? '' : '<button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>Зберегти відповіді</button>') +
+        ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище — і «Далі».',
+          saved ? '' : '<button class="btn yellow" onclick="ovSaveGo()"' + (A.every(Boolean) ? '' : ' disabled') + '>Далі → отримати листок</button>') +
         ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою і відповідями прийде <b>у чат з ботом</b> — збережіть його: ' + ovSaveHint() + '.', (got ? '<div class="grid2"><button class="btn ghost" onclick="ovOpenBot()">💬 Бот</button><button class="btn ghost" onclick="ovPdf()">⬇ Ще раз</button></div>' : '<button class="btn yellow" onclick="ovPdf()">⬇ Отримати листок</button>')) +
         ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', '', '<ol class="ovhow"><li>Натисніть кнопку нижче — відкриється id.gov.ua</li><li>«<b>завантажте його зі свого носія</b>» → оберіть збережений <b>Листок_…pdf</b></li><li>«Продовжити» → «<b>Дія.Підпис</b>» → підтвердіть у застосунку Дія</li><li>Натисніть «<b>Завантажити</b>» — підписаний файл збережеться в ' + ovFindHint() + (ovPlat() === 'ios' ? '. Якщо файл відкрився переглядом — ' + ovSaveHint() : '') + '</li></ol><button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
         ovStepRow(5, s5, 'Завантажте підписаний файл', 'Оберіть у ' + ovFindHint() + ' файл, що закінчується на .asice або .p7s.',
@@ -3320,6 +3323,7 @@ async function ovRemindAsk() {
   });
 }
 function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
+async function ovSaveGo() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA })) { ui.ovA = null; await ovPdf(); } }
 async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
 async function ovPdf() {
   if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); ui.ovPdfUrl = u || ''; render(); ovGotOpen(); }
@@ -3353,12 +3357,22 @@ function ovUploadFile(inp) {
   r.onload = async () => {
     const d = String(r.result).split(',')[1] || ''; if (busy) return;
     busy = true; $app.classList.add('is-busy');
-    try { D = await api('ovUpload', { key: ui.ovK, name: f.name, data: d }); save(); render(); haptic('ok'); toast('Підписаний листок прийнято ✓'); }
+    try { D = await api('ovUpload', { key: ui.ovK, name: f.name, data: d }); const au = D.ovAuto; delete D.ovAuto; save(); render(); haptic('ok'); window.scrollTo(0, 0); if (au) { ovDoneOpen(); } else toast('Підписаний листок прийнято — адміністратор звірить підпис'); }
     catch (e) { haptic('err'); ovUploadFail(f.name, e.message || 'Не вдалося завантажити'); }
     finally { busy = false; $app.classList.remove('is-busy'); }
   };
   r.onerror = () => toast('Не вдалося прочитати файл');
   r.readAsDataURL(f);
+}
+// фініш: голос зараховано одразу
+function ovDoneOpen() {
+  fsInit();
+  const o = (D.ov || []).find(x => x.key === ui.ovK), me = o && o.me;
+  document.getElementById('fshBody').innerHTML = '<div class="ovdone"><div class="ovdone-i">✓</div><div class="h2" id="fshT">Ваш голос зараховано</div>' +
+    '<div class="sub" style="font-weight:600">' + (me ? m2(me.va) + ' враховано в офіційному підсумку' : '') + '</div><div class="sub" style="font-weight:500">Підпис Дії перевірено — ПІБ збігся з реєстром. Більше нічого робити не потрібно. Дякуємо!</div>' +
+    '<button class="btn yellow" style="width:100%" onclick="fsClose()">Готово</button></div>';
+  try { xburst(innerWidth / 2, innerHeight * .55, 34); } catch (e) {}
+  haptic('ok'); fsOpen();
 }
 // файл не прийнято (найчастіше — завантажили листок без підпису): пояснюємо й ведемо до підпису
 function ovUploadFail(name, msg) {
