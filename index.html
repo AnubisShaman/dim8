@@ -3347,12 +3347,31 @@ function ovSignHelp() {
 }
 function ovUploadFile(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
-  if (/\.pdf$/i.test(f.name) && !inp._ok) { ask('Це файл .pdf. Підписаний у Дії файл зазвичай закінчується на .asice або .p7s. Точно завантажити саме його?', ok => { if (ok) { inp._ok = 1; ovUploadFile(inp); } else inp.value = ''; }); return; }
+  inp.value = '';
   if (f.size > 10 * 1024 * 1024) { toast('Файл більший за 10 МБ'); return; }
   const r = new FileReader();
-  r.onload = async () => { const d = String(r.result).split(',')[1] || ''; if (await run('ovUpload', { key: ui.ovK, name: f.name, data: d }, 'Підписаний листок завантажено')) haptic('ok'); };
+  r.onload = async () => {
+    const d = String(r.result).split(',')[1] || ''; if (busy) return;
+    busy = true; $app.classList.add('is-busy');
+    try { D = await api('ovUpload', { key: ui.ovK, name: f.name, data: d }); save(); render(); haptic('ok'); toast('Підписаний листок прийнято ✓'); }
+    catch (e) { haptic('err'); ovUploadFail(f.name, e.message || 'Не вдалося завантажити'); }
+    finally { busy = false; $app.classList.remove('is-busy'); }
+  };
   r.onerror = () => toast('Не вдалося прочитати файл');
   r.readAsDataURL(f);
+}
+// файл не прийнято (найчастіше — завантажили листок без підпису): пояснюємо й ведемо до підпису
+function ovUploadFail(name, msg) {
+  fsInit();
+  const nosig = /немає електронного підпису/.test(msg);
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">' + (nosig ? '✋ Файл без підпису' : 'Файл не прийнято') + '</div>' +
+    '<div class="gnote" style="color:var(--bad)">' + esc(name) + '</div>' +
+    (nosig ? '<div class="sub" style="font-weight:500">Ви завантажили листок, але ще не підписали його. Голос рахується лише з підписом Дії.</div>' +
+      '<ol class="ovhow" style="font-size:13.5px"><li>Натисніть «<b>Підписати в Дія.Підпис</b>»</li><li>Оберіть листок → «Продовжити» → «<b>Дія.Підпис</b>»</li><li><b>Застосунок Дія попросить підтвердити</b> — підтвердіть</li><li>«Завантажити» — збережеться новий файл <b>.asice</b> або <b>.p7s</b>. Його й завантажте сюди</li></ol>' +
+      '<button class="btn diia" style="width:100%" onclick="fsClose();ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>'
+      : '<div class="sub" style="font-weight:500">' + esc(msg) + '</div>') +
+    '<button class="btn ghost" style="width:100%" onclick="fsClose()">Зрозуміло</button>';
+  fsOpen();
 }
 // адміністратор: перевірка листків, протокол
 function ovAdminHtml(o) {
