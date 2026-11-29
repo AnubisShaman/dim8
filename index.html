@@ -1651,6 +1651,26 @@ body.st-on{overflow:hidden}
 .bzad-r i{font-style:normal;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;flex:none}
 .bzad-r i.on{background:var(--ok-bg);color:var(--ok)}
 .bzad-r i.off{background:var(--soft);color:var(--muted)}
+/* кроки офіційного опитування: зроблене — зелене, поточне — світиться */
+.ovs{position:relative}
+.ovst{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:16px;transition:background .3s,opacity .3s}
+.ovst.off{opacity:.38}
+.ovst.done{opacity:.9}
+.ovst.done>i{background:#1E9E5E;color:#fff}
+.ovst.cur{background:linear-gradient(135deg,rgba(242,193,46,.16),rgba(242,193,46,.05));box-shadow:inset 0 0 0 1.5px rgba(242,193,46,.7);animation:ovGlow 2.2s ease-in-out infinite}
+.ovst.cur>i{animation:ovPulse 1.6s ease-out infinite}
+@keyframes ovGlow{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(242,193,46,.55),0 0 0 0 rgba(242,193,46,0)}50%{box-shadow:inset 0 0 0 1.5px rgba(242,193,46,.95),0 0 22px 2px rgba(242,193,46,.28)}}
+@keyframes ovPulse{0%{box-shadow:0 0 0 0 rgba(242,193,46,.7)}100%{box-shadow:0 0 0 12px rgba(242,193,46,0)}}
+.ovq.need{box-shadow:inset 0 0 0 1.5px rgba(242,193,46,.55)}
+.btn.diia{background:#000;color:#fff;border-color:#000;gap:10px;height:50px;white-space:nowrap;font-size:15px}
+.diia-m{display:inline-grid;place-items:center;height:26px;padding:0 8px;border-radius:7px;background:#fff;color:#000;font-weight:900;font-size:13px;letter-spacing:.02em}
+.ovwake{box-shadow:inset 0 0 0 1.5px rgba(242,193,46,.7);animation:ovGlow 2.2s ease-in-out infinite}
+.ovwake-t{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:11px 12px}
+.ovwake-t i{font-style:normal;width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:#F2C12E;font-size:18px;animation:ovPulse 1.6s ease-out infinite}
+.ovwake-t span{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35;flex:1}
+.ovwake-t span b{font-size:14.5px;color:var(--ink)}
+.ovwake-t em{font-style:normal;font-size:22px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.ovst.cur,.ovst.cur>i,.ovwake,.ovwake-t i{animation:none}}
 /* власність і офіційні опитування */
 .own-l{display:grid;gap:8px}
 .own-l button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:14px;padding:11px 13px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer}
@@ -1683,10 +1703,7 @@ body.st-on{overflow:hidden}
 .ova button.za.on{background:#1E9E5E;color:#fff}
 .ova button.proty.on{background:#D64545;color:#fff}
 .ova button.utr.on{background:#5F6670;color:#fff}
-.ovst{display:flex;gap:12px;align-items:flex-start}
 .ovst>i{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:var(--yellow);color:#23262B}
-.ovst.done>i{background:#1E9E5E;color:#fff}
-.ovst.off{opacity:.45}
 .ovst>div{display:grid;gap:6px;flex:1;min-width:0}
 .ovst span{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.4}
 .ovst .btn{height:44px}
@@ -3144,36 +3161,57 @@ function ovCard(o) {
     ovBars(o) + '<div class="sub" style="font-weight:600">' + (o.open ? 'До ' + dmy(o.until) + ' · ' : '') + 'рахуємо за площею, потрібно більше 50% від ' + m2(o.base) + '</div></button>';
 }
 function ovList() { return (D.ov || []).length ? '<div class="label">Офіційні опитування співвласників</div>' + D.ov.map(ovCard).join('') : ''; }
-// на «Сьогодні»: нагадування власнику, якщо його голос ще не поданий
+// на «Сьогодні»: нагадування — або підтвердити власника, або проголосувати
 function ovNudge() {
-  const o = (D.ov || []).find(x => x.open && x.me && x.me.st !== 'зараховано' && x.me.st !== 'підписано');
-  return o ? ovCard(o) : '';
+  const L = D.ov || [], O = D.own;
+  const o = L.find(x => x.open && x.me && x.me.st !== 'зараховано' && x.me.st !== 'підписано');
+  if (o) return ovCard(o);
+  const w = L.find(x => x.open && !x.me);
+  if (w && O && !(O.mine && O.mine.ok)) return '<button class="card ovc ovwake" onclick="ui.ovK=\'' + w.key + '\';ui.ovA=null;go(\'ov\')"><div class="row"><span class="ovl">⚖️ Офіційне опитування</span><span class="tag bad">Крок 1</span></div><b class="ovh">' + esc(w.title) + '</b>' +
+    '<div class="ovwake-t"><i>👤</i><span><b>Підтвердіть, що ви власник кв. ' + esc(O.apt) + '</b>Один дотик — і можна голосувати</span><em>›</em></div></button>';
+  return '';
+}
+// кроки: що зроблено (зелене), що зараз (світиться), що далі (бліде)
+function ovStepKey(k) { return 'b8_ovp_' + k; }
+function ovStepGet(k) { try { return JSON.parse(localStorage.getItem(ovStepKey(k)) || '{}'); } catch (e) { return {}; } }
+function ovStepSet(k, f) { try { const s = ovStepGet(k); s[f] = Date.now(); localStorage.setItem(ovStepKey(k), JSON.stringify(s)); } catch (e) {} }
+function ovStepRow(n, state, title, sub, body) {
+  return '<div class="ovst ' + state + '"><i>' + (state === 'done' ? '✓' : n) + '</i><div><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (state === 'off' ? '' : body || '') + '</div></div>';
 }
 // екран опитування
 function ovScreen() {
   const o = (D.ov || []).find(x => x.key === ui.ovK); if (!o) return '<div class="empty">Опитування не знайдено</div>';
   const me = o.me, st = me ? me.st : '', A = ui.ovA || (me && me.a ? me.a.slice() : o.q.map(() => '')); ui.ovA = A;
-  const canVote = o.open && me && st !== 'підписано' && st !== 'зараховано';
+  const O = D.own, needOwner = !me && O && !(O.mine && O.mine.ok), canVote = o.open && me && st !== 'підписано' && st !== 'зараховано';
   let h = '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Офіційне опитування</div></div>' +
     '<div class="card" style="gap:10px"><b style="font-size:18px">' + esc(o.title) + '</b><div class="sub" style="font-weight:600">' + esc(o.date) + (o.open ? ' · триває до ' + dmy(o.until) : ' · завершено') + '</div>' + ovBars(o) +
     '<div class="ovlg"><span><i class="z"></i>зараховано (підписані КЕП)</span><span><i class="p"></i>попередньо</span><span><i class="n"></i>потрібно 50%+</span></div>' +
-    '<div class="sub" style="font-weight:500">Голос кожного власника = площа × частка. База — ' + m2(o.base) + ' (усі квартири й нежитлові приміщення). Машиномісця не враховуються.</div></div>';
-  if (!me && D.own && !(D.own.mine && D.own.mine.ok)) h += '<div class="gnote">Щоб проголосувати, підтвердіть у кабінеті, хто ви з власників квартири («Моя власність»).</div>';
-  else if (!me) h += '<div class="gnote">Голосують власники квартир і приміщень. Ваша квартира в реєстрі не знайдена — зверніться до адміністратора.</div>';
-  h += o.q.map((q, i) => '<div class="card ovq" style="gap:10px"><b>' + (i + 1) + '. ' + esc(q.t) + '</b><details><summary>Повний текст пропозиції</summary><div class="ovq-x">' + esc(q.text) + '</div></details>' +
+    '<div class="sub" style="font-weight:500">Голос кожного власника = площа × частка. База — ' + m2(o.base) + ' (усі квартири й нежитлові приміщення).</div></div>';
+  // крок 1 — хто ви з власників (прямо тут)
+  if (o.open && needOwner) {
+    h += '<div class="card ovs" style="gap:12px">' + ovStepRow(1, 'cur', 'Підтвердіть, що ви власник', 'Оберіть себе серед власників кв. ' + esc(O.apt) + ' за державним реєстром.',
+      '<div class="own-l">' + O.owners.map(x => '<button onclick="ownClaim(\'' + esc(x.k).replace(/'/g, '') + '\')"><b>' + esc(x.n) + ' — це я</b><span>частка ' + esc(x.shs) + ' · голос ' + m2(x.va) + '</span></button>').join('') + '</div>') +
+      ovStepRow(2, 'off', 'Оберіть відповіді') + ovStepRow(3, 'off', 'Отримайте листок') + ovStepRow(4, 'off', 'Підпишіть через Дія.Підпис') + ovStepRow(5, 'off', 'Завантажте підписаний файл') + '</div>' +
+      '<div class="sub" style="font-weight:500;text-align:center">Член сімʼї чи орендар? Голосують лише власники (або за довіреністю).</div>';
+  } else if (!me && o.open) h += '<div class="gnote">Голосують власники квартир і приміщень. Вашу квартиру в реєстрі не знайдено — зверніться до адміністратора.</div>';
+  h += o.q.map((q, i) => '<div class="card ovq' + (canVote && !A[i] ? ' need' : '') + '" style="gap:10px"><b>' + (i + 1) + '. ' + esc(q.t) + '</b><details><summary>Повний текст пропозиції</summary><div class="ovq-x">' + esc(q.text) + '</div></details>' +
     (canVote ? '<div class="ova">' + OV_A.map(a => '<button class="' + a[0] + (A[i] === a[0] ? ' on' : '') + '" onclick="ovPick(' + i + ',\'' + a[0] + '\')">' + a[1] + '</button>').join('') + '</div>'
       : me && me.a ? '<div class="sub" style="font-weight:700">Ваша відповідь: ' + (OV_A.find(a => a[0] === me.a[i]) || ['', '—'])[1] + '</div>' : '') + '</div>').join('');
   if (me && o.open) {
     if (st === 'зараховано') h += '<div class="card own-ok" style="gap:6px">✓ Ваш листок підписано й зараховано<span>Голос: ' + m2(me.va) + '</span></div>';
-    else if (st === 'підписано') h += '<div class="gnote">Підписаний листок отримано. Адміністратор перевіряє підпис — після цього голос зарахується.</div>';
+    else if (st === 'підписано') h += '<div class="card ovs" style="gap:12px">' + ovStepRow(1, 'done', 'Власника підтверджено') + ovStepRow(2, 'done', 'Відповіді збережено') + ovStepRow(3, 'done', 'Листок отримано') + ovStepRow(4, 'done', 'Підписано') + ovStepRow(5, 'done', 'Файл завантажено', 'Адміністратор перевіряє підпис — після цього голос зарахується.') + '</div>';
     else {
       if (st === 'відхилено') h += '<div class="gnote" style="color:var(--bad)">Листок відхилено' + (me.note ? ': ' + esc(me.note) : '') + '. Оберіть відповіді й підпишіть ще раз.</div>';
-      const saved = st === 'чернетка' && me.a && me.a.join() === A.join();
+      const saved = st === 'чернетка' && me.a && me.a.join() === A.join(), P = saved ? ovStepGet(o.key) : {}, got = !!P.pdf, signed = !!P.sign;
+      const s2 = saved ? 'done' : 'cur', s3 = !saved ? 'off' : got ? 'done' : 'cur', s4 = !got ? 'off' : signed ? 'done' : 'cur', s5 = !got ? 'off' : signed ? 'cur' : 'next';
       h += '<div class="card ovs" style="gap:12px"><b>Як проголосувати офіційно</b>' +
-        '<div class="ovst' + (saved ? ' done' : '') + '"><i>1</i><div><b>Оберіть відповіді й збережіть</b><button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>' + (saved ? '✓ Збережено' : 'Зберегти відповіді') + '</button></div></div>' +
-        '<div class="ovst' + (saved ? '' : ' off') + '"><i>2</i><div><b>Отримайте листок опитування (PDF)</b><span>Ваші ПІБ, квартира, частка і відповіді вже вписані.</span><button class="btn ghost" onclick="ovPdf()"' + (saved ? '' : ' disabled') + '>⬇ Отримати листок</button></div></div>' +
-        '<div class="ovst' + (saved ? '' : ' off') + '"><i>3</i><div><b>Підпишіть у Дії</b><span>Відкрийте сервіс підпису, оберіть «Дія.Підпис», завантажте листок і збережіть підписаний файл.</span><button class="btn ghost" onclick="ovSignHelp()">✍️ Підписати в Дії</button></div></div>' +
-        '<div class="ovst' + (saved ? '' : ' off') + '"><i>4</i><div><b>Завантажте підписаний файл</b><span>Файл .p7s, .asice або .pdf.</span><label class="btn graph' + (saved ? '' : ' dis') + '">📎 Обрати файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"' + (saved ? '' : ' disabled') + '></label></div></div></div>';
+        ovStepRow(1, 'done', 'Власника підтверджено', esc(D.own && D.own.mine ? D.own.mine.n : '')) +
+        ovStepRow(2, s2, saved ? 'Відповіді збережено' : 'Оберіть відповіді й збережіть', saved ? '' : 'Натисніть «За», «Проти» або «Утримався» в кожному питанні вище.',
+          saved ? '' : '<button class="btn yellow" onclick="ovSave()"' + (A.every(Boolean) ? '' : ' disabled') + '>Зберегти відповіді</button>') +
+        ovStepRow(3, s3, 'Отримайте листок опитування', 'PDF з вашими ПІБ, квартирою, часткою і відповідями. Збережіть його у «Файли».', '<button class="btn ' + (got ? 'ghost' : 'yellow') + '" onclick="ovPdf()">⬇ ' + (got ? 'Отримати ще раз' : 'Отримати листок') + '</button>') +
+        ovStepRow(4, s4, 'Підпишіть через Дія.Підпис', 'Відкриється офіційний сервіс підпису: «Дія.Підпис» → завантажте листок → підтвердіть у застосунку Дія → збережіть підписаний файл.', '<button class="btn diia" onclick="ovSignHelp()"><span class="diia-m">Дія</span>Підписати в Дія.Підпис</button>') +
+        ovStepRow(5, s5, 'Завантажте підписаний файл', 'Файл .asice, .p7s або .pdf після підпису.',
+          '<label class="btn graph"' + (signed ? '' : ' style="opacity:.85"') + '>📎 Обрати підписаний файл<input type="file" accept=".p7s,.asice,.asics,.pdf,.zip" style="display:none" onchange="ovUploadFile(this)"></label>') + '</div>';
     }
   }
   if (D.me.isAdmin) h += ovAdminHtml(o);
@@ -3182,9 +3220,10 @@ function ovScreen() {
 function ovPick(i, a) { haptic('sel'); ui.ovA[i] = a; render(); }
 async function ovSave() { if (await run('ovVote', { key: ui.ovK, a: ui.ovA }, 'Відповіді збережено')) ui.ovA = null; }
 async function ovPdf() {
-  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; if (u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); toast('Листок відкрито — збережіть його'); } }
+  if (await run('ovSheet', { key: ui.ovK })) { const u = D.ovPdf; delete D.ovPdf; ovStepSet(ui.ovK, 'pdf'); if (u) { if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); toast('Листок відкрито — збережіть його'); } render(); }
 }
 function ovSignHelp() {
+  ovStepSet(ui.ovK, 'sign'); setTimeout(render, 600);
   const u = 'https://id.gov.ua/sign';
   if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank');
 }
