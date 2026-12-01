@@ -5599,10 +5599,14 @@ function genFundScreen() {
     '<input class="input" type="search" aria-label="Знайти квартиру" autocomplete="off" placeholder="Знайти квартиру…" value="' + esc(ui.gQ || '') + '" oninput="ui.gQ=this.value;clearTimeout(ui.gT);ui.gT=setTimeout(()=>{render();const i=document.querySelector(\'input[type=search]\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">';
   let list = tab === 'less' ? less : tab === 'dep' ? dep : A;
   if (q) list = A.filter(a => a[0].toLowerCase() === q || a[0].toLowerCase().startsWith(q));
+  const qn = q.replace(/\s+/g, '');
+  if (qn && /^\d/.test(qn) && !A.some(a => a[0].toLowerCase() === qn)) h += '<div class="card" style="gap:8px"><b>Кв. ' + esc(qn) + ' — немає в таблиці</b>' + genEditor(qn, 0) + '</div>';
   list = list.slice().sort((x, y) => parseInt(x[0], 10) - parseInt(y[0], 10) || x[0].localeCompare(y[0]));
   h += '<div class="card" style="gap:0;padding:4px 14px">' + (list.length ? list.slice(0, 200).map(a => {
     const st = a[1] < T - 0.01 ? '<span class="tag bad">ще ' + fmtMoney(T - a[1]) + '</span>' : a[2] > 0.009 ? '<span class="tag ok">депозит ' + fmtMoney(a[2]) + '</span>' : '<span class="tag soft">✓</span>';
     let r = '<div style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px"><div class="row"><div><b>Кв. ' + esc(a[0]) + '</b><div class="sub" style="font-weight:500">внесено ' + fmtMoney(a[1]) + ' грн' + (a[3] ? ' · на пальне вже ' + fmtMoney(a[3]) : '') + '</div></div>' + st + '</div>';
+    if (ui.gEd === a[0]) r += genEditor(a[0], a[1]);
+    else r += '<button class="btn sm ghost" style="align-self:flex-start" data-a="' + esc(a[0]) + '" onclick="ui.gEd=this.dataset.a;ui.gV=\'\';render()">✏️ Змінити суму</button>';
     if (a[2] > 0.009) {
       if (ui.gSel === a[0]) {
         const ms = G.months || [], m = ui.gMon && ms.indexOf(ui.gMon) >= 0 ? ui.gMon : ms[ms.length - 1];
@@ -5615,6 +5619,19 @@ function genFundScreen() {
     return r + '</div>';
   }).join('') : '<div class="empty">Нічого не знайдено</div>') + '</div>';
   return h + '<div class="label">Дані</div><div class="card" style="gap:10px">' + up + '</div>';
+}
+function genEditor(apt, cur) {
+  const v = ui.gEd === apt && ui.gV !== '' && ui.gV !== undefined ? ui.gV : String(cur || '');
+  return '<div class="osed" style="gap:8px"><div class="field">Фактично внесено всього, грн<div class="row" style="gap:8px"><input class="input" id="gEdV" style="flex:1;min-width:0" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v) + '" oninput="ui.gEd=\'' + esc(apt) + '\';ui.gV=this.value">' +
+    '<button class="btn sm graph" style="height:48px" data-a="' + esc(apt) + '" onclick="genSave(this.dataset.a)">Зберегти</button></div></div>' +
+    '<div class="chips">' + [[0, 'Обнулити'], [(D.genFund && D.genFund.target) || 10500, fmtMoney((D.genFund && D.genFund.target) || 10500) + ' грн']].map(x => '<button class="chip" style="height:32px;font-size:12px;padding:0 12px" onclick="ui.gEd=\'' + esc(apt) + '\';ui.gV=\'' + x[0] + '\';render()">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="sub" style="font-weight:500">Сума замінює те, що було в таблиці для кв. ' + esc(apt) + '. Нова завантажена таблиця знову все перезапише.</div>' +
+    (cur || ui.gEd === apt ? '<button class="cmtlink" onclick="ui.gEd=\'\';ui.gV=\'\';render()">Закрити</button>' : '') + '</div>';
+}
+async function genSave(apt) {
+  const el = document.getElementById('gEdV'), sum = cellMoney(el ? el.value : '');
+  if (!(sum >= 0) || isNaN(sum)) { toast('Вкажіть суму'); return; }
+  if (await run('genFundSet', { apt: apt, sum: sum }, 'Кв. ' + apt + ': ' + fmtMoney(sum) + ' грн')) { ui.gEd = ''; ui.gV = ''; render(); }
 }
 async function genMove(apt, m) {
   const el = document.getElementById('gSum'), sum = cellMoney(el ? el.value : '');
