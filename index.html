@@ -1036,6 +1036,24 @@ body.gamemode .edge{display:none}
 .lq .cx{border:none;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--muted);padding:8px 16px;cursor:pointer}
 @keyframes lqf{from{opacity:0}} @keyframes lqs{from{opacity:0;transform:translateY(12px) scale(.96)}}
 
+.vis-r{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:14px;background:var(--bg2,rgba(0,0,0,.04))}
+.vis-r b{font-size:20px;text-align:right}.vis-r i{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--muted);font-weight:600}
+.vis-ch{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:110px;align-items:end;margin-top:4px}
+.vis-ch div{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:3px}
+.vis-ch span{width:100%;min-height:2px;border-radius:5px 5px 2px 2px;background:#F2B705;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.vis-ch em{display:block;background:#4C8DF6;width:100%}.vis-ch small{font-size:10px;color:var(--muted);font-weight:600}
+.vis-lg{display:flex;gap:14px;font-size:12.5px;font-weight:600;color:var(--muted)}.vis-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#F2B705;margin-right:5px;vertical-align:-1px}.vis-lg i.b{background:#4C8DF6}
+button.onl{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.wtr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:18px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow-1);font:inherit;color:inherit;cursor:pointer}
+.wtr .wi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(76,141,246,.14);flex:none}
+.wtr b{display:block;font-size:15.5px}.wtr span{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}.wtr .wa{margin-left:auto;font-size:22px;color:var(--muted)}
+.wtr.on{border-color:#4C8DF6}
+.wst{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0}
+.wst button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);background:var(--card);font-size:26px;font-weight:700;color:inherit;cursor:pointer}
+.wst button:disabled{opacity:.35}
+.wst b{font-size:40px;min-width:60px;text-align:center;line-height:1}.wst small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}
+.wadm{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg2,rgba(0,0,0,.04))}
+.wadm div{flex:1;min-width:0}.wadm b{display:block}.wadm span{font-size:12.5px;color:var(--muted);font-weight:600}
 .onl{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;font-weight:600;color:var(--muted);opacity:.85;white-space:nowrap}
 .onl i{width:6px;height:6px;border-radius:50%;background:#4CAF7D;box-shadow:0 0 0 0 rgba(76,175,125,.5);animation:onlp 2.6s ease-out infinite}
 @keyframes onlp{0%{box-shadow:0 0 0 0 rgba(76,175,125,.45)}70%,100%{box-shadow:0 0 0 5px rgba(76,175,125,0)}}
@@ -2321,6 +2339,7 @@ function splBack() {
   if (typeof atmClose === 'function') atmClose();
   try { wxLoad(); } catch (e) {}
   splShow();
+  if (!DEMO) api('load', { visit: 1 }).then(function (d) { D = d; save(); render(); }).catch(function () {});
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) splAway(); else splBack(); });
 try { if (tg && tg.onEvent) { tg.onEvent('deactivated', splAway); tg.onEvent('activated', splBack); } } catch (e) {}
@@ -3785,9 +3804,60 @@ function problems() {
 }
 
 function newProblem() {
-  if (ui.nmode !== 'ticket') return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Щось не так?</div></div>' + modeSeg() + sigForm();
-  return ticketForm().replace('Нова заявка</div></div>', 'Щось не так?</div></div>' + modeSeg());
+  if (ui.nmode !== 'ticket') return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Щось не так?</div></div>' + waterTile() + modeSeg() + sigForm();
+  return ticketForm().replace('Нова заявка</div></div>', 'Щось не так?</div></div>' + waterTile() + modeSeg());
 }
+// ---------- ДОСТАВКА ВОДИ: лише «скільки» і «коли» — квартиру, поверх, секцію й телефон знаємо з реєстрації ----------
+function waterOk() { return D.water && D.me.apt && D.me.state === 'accepted'; }
+function waterWhere() { const W = D.water; return 'кв.\u00a0' + esc(D.me.apt) + (W.fl ? ', ' + W.fl + '\u00a0поверх' : '') + (W.sec ? ', секція ' + W.sec : ''); }
+function waterMy() { const m = D.water && D.water.my; if (!m) return ''; return m.st === 'доставлено' ? 'Доставлено ' + m.n + ' × ' + esc(D.water.vol) : m.n + ' × ' + esc(D.water.vol) + ' · ' + esc(m.when).toLowerCase() + ' · замовлено о ' + new Date(m.at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); }
+function waterTile() {
+  if (!waterOk()) return '';
+  const m = D.water.my;
+  return '<button class="wtr' + (m && m.st === 'нове' ? ' on' : '') + '" onclick="waterOpen()"><span class="wi">💧</span><div><b>' + (m && m.st === 'нове' ? 'Воду замовлено' : 'Замовити воду') + '</b><span>' + (m && m.st === 'нове' ? waterMy() : 'До дверей · ' + waterWhere()) + '</span></div><span class="wa">›</span></button>';
+}
+function waterDay() {
+  let h = '';
+  if (waterOk() && D.water.my) h += waterTile();
+  const L = D.me.isAdmin && D.water && D.water.list;
+  if (L && L.length) h += '<button class="wtr on" onclick="waterAdmin()"><span class="wi">📦</span><div><b>Замовлення води · ' + L.length + '</b><span>Позначте «Доставлено», коли привезуть</span></div><span class="wa">›</span></button>';
+  return h;
+}
+function waterOpen() {
+  const W = D.water; if (!W) return;
+  if (ui.wN === undefined) { let l = 0; try { l = Number(localStorage.getItem('b8_wn')) || 0; } catch (e) {} ui.wN = Math.min(W.max || 6, Math.max(1, l || W.last || 2)); }
+  if (!ui.wW) ui.wW = 'asap';
+  const m = W.my;
+  let b = '<div class="gsheet"><div class="h2" id="fshT">💧 Вода до дверей</div><div class="sub" style="font-weight:600">' + waterWhere() + '</div>';
+  if (m && m.st === 'нове') {
+    b += '<div class="wadm"><div><b>Замовлено: ' + m.n + ' × ' + esc(W.vol) + '</b><span>' + esc(m.when) + ' · о ' + new Date(m.at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }) + '</span></div></div>' +
+      '<div class="sub" style="font-weight:500">Постачальник уже отримав замовлення з вашою квартирою, поверхом і телефоном. Коли привезуть — прийде повідомлення.</div>' +
+      '<button class="btn ghost" style="width:100%" onclick="waterCancel()">Скасувати замовлення</button>';
+  } else {
+    const mx = W.max || 6;
+    b += '<div class="label" style="margin:4px 0 0">Скільки бутлів по ' + esc(W.vol) + '?</div>' +
+      '<div class="wst"><button aria-label="Менше" ' + (ui.wN <= 1 ? 'disabled' : '') + ' onclick="ui.wN--;haptic(\'sel\');waterOpen()">−</button><div><b>' + ui.wN + '</b><small>' + plural(ui.wN, 'бутель', 'бутлі', 'бутлів') + '</small></div><button aria-label="Більше" ' + (ui.wN >= mx ? 'disabled' : '') + ' onclick="ui.wN++;haptic(\'sel\');waterOpen()">+</button></div>' +
+      '<div class="label" style="margin:0">Коли?</div><div class="chips">' + Object.keys(W.when).map(k => '<button class="chip' + (ui.wW === k ? ' on' : '') + '" onclick="ui.wW=\'' + k + '\';haptic(\'sel\');waterOpen()">' + esc(W.when[k]) + '</button>').join('') + '</div>' +
+      '<button class="btn" style="width:100%;height:54px;font-size:16px" onclick="waterGo()">Замовити · ' + ui.wN + ' ' + plural(ui.wN, 'бутель', 'бутлі', 'бутлів') + (W.price ? ' · ' + fmtMoney(W.price * ui.wN) + ' грн' : '') + '</button>' +
+      (W.pay ? '<div class="sub" style="font-weight:500;text-align:center">' + esc(W.pay) + '</div>' : '');
+  }
+  fsInit();
+  document.getElementById('fshBody').innerHTML = b + '</div>';
+  if (!document.getElementById('scrim2').classList.contains('show')) { haptic(); fsOpen(); }
+}
+async function waterGo() {
+  try { localStorage.setItem('b8_wn', String(ui.wN)); } catch (e) {}
+  if (await run('water', { n: ui.wN, when: ui.wW }, '💧 Замовлено — постачальник отримав повідомлення')) { haptic('ok'); fsClose(); }
+}
+function waterCancel() { ask('Скасувати замовлення води?', ok => { if (ok) run('waterCancel', {}, 'Замовлення скасовано').then(r => { if (r) fsClose(); }); }); }
+function waterAdmin() {
+  const L = (D.water && D.water.list) || [];
+  fsInit();
+  document.getElementById('fshBody').innerHTML = '<div class="gsheet"><div class="h2" id="fshT">📦 Замовлення води</div>' +
+    (L.length ? L.map(w => '<div class="wadm"><div><b>Кв. ' + esc(w.apt) + ' · ' + w.n + ' × ' + esc(D.water.vol) + '</b><span>Секція ' + w.sec + ', ' + w.fl + ' поверх · ' + esc(w.when).toLowerCase() + ' · ' + new Date(w.at).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (w.tel ? ' · <a href="tel:' + esc(w.tel) + '">' + esc(w.tel) + '</a>' : '') + '</span></div><button class="btn sm" data-id="' + esc(w.id) + '" onclick="waterDone(this.dataset.id)">✓ Доставлено</button></div>').join('') : '<div class="empty">Нових замовлень немає</div>') + '</div>';
+  haptic(); fsOpen();
+}
+async function waterDone(id) { if (await run('waterDone', { id: id }, 'Позначено: доставлено')) { if ((D.water.list || []).length) waterAdmin(); else fsClose(); } }
 function ticketForm() {
   const f = ui.form;
   const cats = ['Ліфт', 'Двері / доводчик', 'Світло в секції', 'Вода', 'Опалення', 'Прибирання', 'Шум', 'Інше'];
@@ -3930,23 +4000,26 @@ function liftAns(ok) {
 
 
 // ---------- онлайн: скільки квартир зараз у застосунку (тихо, раз на 2 хв) ----------
+// ---------- заходи (лише адміністраторам): кожне відкриття застосунку з будь-якого акаунта, 10 і 8 будинок разом ----------
+function visT() { const V = D && D.visits && D.visits.days; if (!V || !V.length) return null; const L = V[V.length - 1]; return { a: L[1], b: L[2], t: L[1] + L[2] }; }
 function onlChip() {
-  const n = D && D.online;
-  if (!n || n < 2) return '';
-  return '<span class="onl" id="onl" title="Квартир зараз у застосунку"><i></i>' + n + ' онлайн</span>';
+  if (!D || !D.me || !D.me.isAdmin) return '';
+  const v = visT(); if (!v) return '';
+  return '<button class="onl" id="onl" onclick="visOpen()" title="Заходів сьогодні (10 і 8 будинок)"><i></i>' + v.t + ' ' + plural(v.t, 'захід', 'заходи', 'заходів') + '</button>';
 }
-async function onlPing() {
-  if (document.hidden || !D || !D.me) return;
-  try {
-    const j = DEMO ? { online: Math.max(2, (D.online || 14) + Math.round(Math.random() * 4 - 2)) } : await api('ping');
-    if (!j || typeof j.online !== 'number') return;
-    D.online = j.online;
-    const el = document.getElementById('onl'), h = onlChip();
-    if (el && h) el.outerHTML = h; else if (!el && h && route === 'home') render();
-  } catch (e) {}
+function visOpen() {
+  const V = (D.visits && D.visits.days) || []; if (!V.length) return;
+  const sum = (k) => V.slice(-k).reduce((t, x) => [t[0] + x[1], t[1] + x[2]], [0, 0]);
+  const row = (t, x) => '<div class="vis-r"><span>' + t + '</span><b>' + (x[0] + x[1]) + '</b><i>10 буд. ' + x[0] + ' · 8 буд. ' + x[1] + '</i></div>';
+  const L = V[V.length - 1], Y = V[V.length - 2] || [0, 0, 0], last = V.slice(-14), mx = Math.max(1, ...last.map(x => x[1] + x[2]));
+  fsInit();
+  document.getElementById('fshBody').innerHTML = '<div class="gsheet"><div class="h2" id="fshT">Заходи в застосунок</div>' +
+    '<div class="sub" style="font-weight:600">Кожне відкриття й повернення в застосунок, навіть повторне, з будь-якого акаунта. 10 і 8 будинок разом. Бачать лише адміністратори.</div>' +
+    row('Сьогодні', [L[1], L[2]]) + row('Учора', [Y[1], Y[2]]) + row('7 днів', sum(7)) + row('30 днів', sum(30)) +
+    '<div class="vis-ch" aria-label="Заходи за 14 днів">' + last.map(x => '<div title="' + x[0] + ': ' + (x[1] + x[2]) + '"><span style="height:' + Math.round((x[1] + x[2]) / mx * 100) + '%"><em style="height:' + ((x[1] + x[2]) ? Math.round(x[2] / (x[1] + x[2]) * 100) : 0) + '%"></em></span><small>' + Number(x[0].slice(8)) + '</small></div>').join('') + '</div>' +
+    '<div class="vis-lg"><span><i></i>10 будинок</span><span><i class="b"></i>8 будинок</span></div></div>';
+  haptic(); fsOpen();
 }
-setInterval(onlPing, 120000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) onlPing(); });
 
 // =====================================================================
 //  «СЬОГОДНІ» — розділ, щоб заходити не лише через проблеми і світло:
@@ -4161,9 +4234,9 @@ function dayScreen() {
   if (!wx) wxLoad();
   return '<div class="dhero"><div class="sub" style="font-weight:600">' + cap(WDAY[now.getDay()]) + ', ' + now.getDate() + ' ' + MONTH_GEN[now.getMonth()] + (wx ? ' · ' + (wx.t > 0 ? '+' : '') + wx.t + '°, ' + (WX_TXT[wx.k] || '') : '') + '</div>' +
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
-    '<div class="dchips">' + (onl > 1 ? '<span><i class="dot"></i>Зараз у застосунку ' + onl + ' ' + plural(onl, 'квартира', 'квартири', 'квартир') + '</span>' : '') +
+    '<div class="dchips">' + (D.me.isAdmin && visT() ? '<span onclick="visOpen()" style="cursor:pointer"><i class="dot"></i>Сьогодні ' + visT().t + ' ' + plural(visT().t, 'захід', 'заходи', 'заходів') + ' ›</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    ovNudge() + qdayCard() + bizDay() + tipCard(d) + gameOfDay(d) +
+    ovNudge() + waterDay() + qdayCard() + bizDay() + tipCard(d) + gameOfDay(d) +
     '<div class="label">Нове на дошці</div>' + boardFresh() + boardEntry() +
     '<div class="label">Дозвілля</div>' + gamesEntry() +
     (D.polls && D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft);box-shadow:none">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування будинку</span><span class="s" style="display:block">' + (D.polls.some(p => p.open) ? 'Триває голосування' : 'Результати минулих') + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '');
@@ -6186,7 +6259,7 @@ async function start() {
   ui.stale = !DEMO && !!D && Date.now() - (D._t || 0) > 60000;
   if (ui.stale) document.body.classList.add('loading');
   render();
-  try { D = await api('load'); save(); ui.stale = false; document.body.classList.remove('loading'); render(); homeOffer(); if (typeof splPaint === 'function') splPaint(); }
+  try { D = await api('load', { visit: 1 }); save(); ui.stale = false; document.body.classList.remove('loading'); render(); homeOffer(); if (typeof splPaint === 'function') splPaint(); }
   catch (e) {
     if (!D) $app.innerHTML = '<div class="center"><div class="h2" role="heading" aria-level="2">Не вдалося завантажити</div><div style="color:var(--muted)">' + esc(e.message) + '</div><button class="btn" onclick="location.reload()">Спробувати ще</button></div>';
     else { ui.stale = false; document.body.classList.remove('loading'); render(); toast('Немає звʼязку, показую збережене'); }
@@ -6309,6 +6382,9 @@ function demoApi(action, d) {
         return { row: 10 + e * 3 + k, name: 'Ліфт ' + n, value: bad ? 'Не працює' : 'Працює', tone: bad ? 'bad' : 'ok', entrance: e, options: [{ value: 'Працює', tone: 'ok' }, { value: 'Не працює', tone: 'bad' }] };
       })), [])),
       online: 14,
+      visits: { days: Array.from({ length: 30 }, (_, k) => { const d = new Date(now - (29 - k) * 864e5); return [d.toISOString().slice(0, 10), 40 + ((k * 37) % 50), 15 + ((k * 23) % 30)]; }) },
+      water: { vol: '19 л', price: 0, pay: 'Оплата — при доставці', max: 6, when: { asap: 'Якнайшвидше', eve: 'Сьогодні ввечері', tom: 'Завтра' }, my: null, last: 2, fl: 26, sec: 2,
+        list: [{ id: 'w1', at: now - 40 * 60000, apt: '145', sec: 1, fl: 21, n: 2, when: 'Якнайшвидше', st: 'нове', tel: '+380671234567' }] },
       heat: { lo: { state: 'cold', since: now - 3 * H, cold: 4, warm: 0, floors: [4, 6, 9, 11] }, hi: { state: 'ok', since: 0, cold: 1, warm: 0, floors: [19] }, split: 14, need: 3, needWarm: 2, my: 'hi', mine: null },
       light: { sections: { 1: { status: 'on', since: now - 26 * H, at: now - 6 * 60000, by: 'neighbors' }, 2: { status: 'on', since: now - 3 * H, at: now - 4 * 60000, by: 'neighbors' }, 3: { status: 'off', since: now - 2 * H, at: now - 40 * 60000, by: 'neighbors', pending: { dir: 'on', at: now - 3 * 60000 } }, 4: { status: 'unknown', since: 0, at: 0 } }, mine: null, votes: { 1: [[12, 1, now - 6 * 60000], [7, 1, now - 38 * 60000], [21, 0, now - 3 * H]], 2: [[18, 1, now - 4 * 60000]], 3: [[9, 1, now - 3 * 60000], [16, 0, now - 40 * 60000], [5, 0, now - 2 * H]] } },
       signals: [
@@ -6373,6 +6449,9 @@ function demoApi(action, d) {
   }
   delete db.invite; delete db.importResult; delete db.osbbImportResult; delete db.tableResult; delete db.osbbTableResult;
   const L = db.light.sections;
+  if (action === 'water' && db.water) { if (db.water.my && db.water.my.st === 'нове') throw new Error('Замовлення вже є'); db.water.my = { id: 'm' + now, at: now, apt: db.me.apt, sec: 2, fl: 26, n: d.n, when: db.water.when[d.when], st: 'нове', upd: now }; db.water.last = d.n; }
+  if (action === 'waterCancel' && db.water) db.water.my = null;
+  if (action === 'waterDone' && db.water) db.water.list = db.water.list.filter(w => w.id !== d.id);
   if (action === 'qset' && db.qday) db.qday = d.q ? { k: db.qday.k + 1, c: [0, 0, 0, 0], q: d.q, o: d.o, mine: -1 } : { k: d.k, c: [0, 0, 0, 0], mine: -1 };
   if (action === 'quoteSet') db.quote = d.clear ? null : { t: d.t, a: d.a, x: d.x };
   if (action === 'gnr' && db.good) { const g = db.good; if ((g.mine || '').indexOf(d.k[0]) < 0) { g.mine = (g.mine || '') + d.k[0]; g.r[d.k] = (g.r[d.k] || 0) + 1; } }
