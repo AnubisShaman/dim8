@@ -2251,8 +2251,8 @@ function splPaint() {
   set('[data-spl-date]', cap(now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' })) + ' · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'));
   set('[data-spl-temp]', wx ? (wx.t > 0 ? '+' : wx.t < 0 ? '−' : '') + Math.abs(wx.t) + '°' : '');
   set('[data-spl-cond]', wx ? SPL_WX[k] || '' : '');
-  const me = D && D.me, nm = me && me.name ? String(me.name).split(' ')[0] : '';
-  const h = now.getHours(), hi = h < 5 ? 'Доброї ночі' : h < 12 ? 'Доброго ранку' : h < 18 ? 'Доброго дня' : 'Доброго вечора';
+  const me = D && D.me, nm = me && me.name ? vocative(me.name) || String(me.name).split(' ')[0] : '';
+  const hi = greet(now);
   set('[data-spl-greet]', el.dataset.season === 'ny' ? 'З наступаючим' + (nm ? ', ' + nm : '') + '!' : hi + (nm ? ', ' + nm : ''));
   set('[data-spl-who]', me && me.apt ? 'Кв. ' + me.apt + (me.entrance ? ' · секція ' + me.entrance : '') : '');
   splFx(k, el.dataset.season);
@@ -2968,7 +2968,7 @@ async function guestMake() {
 function linkShare(u, text) { haptic(); const s = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(text); if (tg && tg.openTelegramLink && tg.initData) tg.openTelegramLink(s); else window.open(s, '_blank'); }
 // гість: «Сьогодні» без даних мешканців
 function gDayScreen() {
-  const d = D.qday && D.qday.d, now = new Date(), wx = ui.wx, hol = nextHoliday(), nm = String(D.me.name || '').split(' ')[0];
+  const d = D.qday && D.qday.d, now = new Date(), wx = ui.wx, hol = nextHoliday(), nm = vocative(D.me.name) || String(D.me.name || '').split(' ')[0];
   if (!wx) wxLoad();
   return '<div class="dhero"><div class="sub" style="font-weight:600">' + cap(WDAY[now.getDay()]) + ', ' + now.getDate() + ' ' + MONTH_GEN[now.getMonth()] + (wx ? ' · ' + (wx.t > 0 ? '+' : '') + wx.t + '°, ' + (WX_TXT[wx.k] || '') : '') + '</div>' +
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
@@ -3677,7 +3677,7 @@ function utilHtml(list) {
 function utilTap(n, v, t) { if (/опален|тепл/i.test(n) && heatOpen()) return; haptic('soft'); toast(n + ': ' + String(v).toLowerCase() + (t ? ' · оновлено ' + ago(t) : '')); }
 function greeting() {
   const h = new Date().getHours(), me = D.me;
-  const hi = h >= 5 && h < 11 ? 'Доброго ранку' : h >= 11 && h < 17 ? 'Добрий день' : h >= 17 && h < 23 ? 'Добрий вечір' : 'Доброї ночі';
+  const hi = greet();
   const v = vocative(me.name);
   const g = D.light && D.light.gen, k = typeof lightCounts === 'function' ? lightCounts() : null;
   const today = new Date().toDateString();
@@ -4118,7 +4118,7 @@ function nextHoliday() {
   HOLI.forEach(h => [0, 1].forEach(y => { const n = Math.round((new Date(now.getFullYear() + y, h[0] - 1, h[1]).getTime() - t0) / 864e5); if (n >= 0 && (!best || n < best.n)) best = { n: n, h: h }; }));
   return best;
 }
-function greet() { const h = new Date().getHours(); return h < 5 ? 'Доброї ночі' : h < 12 ? 'Доброго ранку' : h < 18 ? 'Доброго дня' : 'Доброго вечора'; }
+function greet(d) { const h = (d || new Date()).getHours(); return h >= 5 && h < 11 ? 'Доброго ранку' : h >= 11 && h < 17 ? 'Добрий день' : h >= 17 && h < 23 ? 'Добрий вечір' : 'Доброї ночі'; }
 function qdayCard() {
   const Q = D.qday; if (!Q) return '';
   const q = Q.q ? [Q.q, Q.o || []] : QD[((Q.k || 0) % QD.length + QD.length) % QD.length], opts = q[1], c = Q.c || [], tot = opts.reduce((t, _, i) => t + (c[i] || 0), 0), voted = Q.mine >= 0 || isGuest();
@@ -4157,7 +4157,7 @@ function boardFresh() {
   return '<div class="dads">' + l.map(a => '<button onclick="ui.adCat=\'all\';go(\'board\')"><span class="e" aria-hidden="true">' + ((AD_C[a.cat] || [])[1] || '📌') + '</span><span class="m"><b>' + esc(a.title) + '</b><span>' + esc(((AD_C[a.cat] || [])[0] || 'Оголошення') + (a.price ? ' · ' + a.price : '') + ' · ' + ago(a.t)) + '</span></span></button>').join('') + '</div>';
 }
 function dayScreen() {
-  const d = D.qday && D.qday.d, now = new Date(), wx = ui.wx, hol = nextHoliday(), nm = String(D.me.name || '').split(' ')[0], onl = D.online || 0;
+  const d = D.qday && D.qday.d, now = new Date(), wx = ui.wx, hol = nextHoliday(), nm = vocative(D.me.name) || String(D.me.name || '').split(' ')[0], onl = D.online || 0;
   if (!wx) wxLoad();
   return '<div class="dhero"><div class="sub" style="font-weight:600">' + cap(WDAY[now.getDay()]) + ', ' + now.getDate() + ' ' + MONTH_GEN[now.getMonth()] + (wx ? ' · ' + (wx.t > 0 ? '+' : '') + wx.t + '°, ' + (WX_TXT[wx.k] || '') : '') + '</div>' +
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
