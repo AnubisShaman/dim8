@@ -3125,7 +3125,7 @@ function storyBind(el) {
 // відкрили за кнопкою з групи (startapp=s_<id>) — показуємо презентацію одразу після заставки
 function storyDeep() {
   if (storyDeep.done) return;
-  let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) {}
+  let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('sp') || ''; } catch (e) {}
   if (DEMO) { const m = location.search.match(/story=([\w]+)/); if (m) sp = 's_' + m[1]; }
   if (!/^s_\w+$/.test(sp)) { storyDeep.done = 1; return; }
   if (!D || !D.biz || document.body.classList.contains('spl-on')) return;
@@ -3340,7 +3340,7 @@ function ovStatusBanner(o) {
 // відкрили з повідомлення бота (startapp=v_<key>) — одразу екран опитування
 function ovDeep() {
   if (ovDeep.done) return;
-  let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) {}
+  let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('sp') || ''; } catch (e) {}
   if (!/^v_\w+$/.test(sp)) { ovDeep.done = 1; return; }
   if (!D || !D.ov || document.body.classList.contains('spl-on')) return;
   ovDeep.done = 1; ui.ovK = sp.slice(2); ui.ovA = null; go('ov');
@@ -5338,9 +5338,10 @@ function keyTxt(i) {
   if (k === 'on' && i && sk[f.keyMonth]) return f.keyMonth === f.month ? 'За ' + mn(f.month) + ' вносити не потрібно — коштів вистачає' : 'Діє до ' + f.until + ' · за ' + mn(f.keyMonth) + ' внесок не потрібен';
   if (k === 'on') return i ? (f.keyMonth === f.month ? 'Внесок за ' + mn(f.month) + ' зараховано' : 'Діє до ' + f.until + ' · внесок за ' + mn(f.keyMonth) + ' зараховано') : 'Ключ від ліфта активний';
   if (k === 'grace') return i ? 'Внесок за ' + mn(f.need) + ' ще не надійшов' : 'Ключ працює до ' + f.until;
+  if (k === 'gen' && f.tenant) return i ? 'Власнику квартири треба довнести внесок на генератор' : 'Ключ від ліфта заблоковано';
   if (k === 'gen') return i ? 'Не довнесено ' + fmtMoney(f.genDebt) + ' грн на генератор' : 'Ключ від ліфта заблоковано';
   if (k === 'claimed') return i ? 'Ключ працює. Чекаємо звірки оплати' : 'Оплату заявлено';
-  if (k === 'part' && payOn()) return i ? 'Внесок за ' + mn(f.need) + ' ще не зараховано' : 'Ключ від ліфта неактивний';
+  if (k === 'part' && (payOn() || f.tenant)) return i ? 'Внесок за ' + mn(f.need) + ' ще не зараховано' : 'Ключ від ліфта неактивний';
   if (k === 'part') return i ? 'Внесено ' + fmtMoney(f.sum) + ' з ' + fmtMoney(f.needAmount) + ' грн за ' + mn(f.need) : 'Ключ від ліфта неактивний';
   return i ? 'Внесок за ' + mn(f.need) + ' ще не надійшов' : 'Ключ від ліфта неактивний';
 }
@@ -5360,11 +5361,12 @@ function fuelCard() {
   let h = '<div class="label">Пальне для генератора · кв.\u00a0' + esc(D.me.apt) + '</div><div class="fuel ' + cls + '">' +
     '<div class="keyrow"><div class="keyic">' + ic('key', cls === 'on' ? '#1E6B4A' : cls === 'off' ? '#8A2E12' : '#23262B', 24) + '</div>' +
     '<div><div style="font-size:17px;font-weight:800">' + esc(keyTxt(0)) + '</div><div class="sub" style="font-weight:500;color:' + (cls === 'off' ? 'var(--bad)' : 'var(--muted)') + '">' + esc(keyTxt(1)) + '</div></div></div>';
-  if (k === 'part' && !payOn()) h += '<div class="bar" style="height:8px;background:#fff"><i style="width:' + Math.min(100, Math.round(f.sum / amt * 100)) + '%;background:var(--yellow-d)"></i></div>';
+  if (k === 'part' && !payOn() && !f.tenant) h += '<div class="bar" style="height:8px;background:#fff"><i style="width:' + Math.min(100, Math.round(f.sum / amt * 100)) + '%;background:var(--yellow-d)"></i></div>';
   // активний за минулий місяць — нагадати про поточний
   if (k === 'on' && f.keyMonth !== f.month && !payOn()) h += '<div style="font-size:13px;line-height:1.45;color:var(--graph)">Щоб ключ працював і далі, внесіть <b>' + fmtMoney(f.amount) + ' грн</b> за ' + monthName(f.month) + ' до ' + esc(f.dueCur) + '.</div>' +
     (f.link ? '<button class="btn ghost" onclick="payFuel()">Внести за ' + monthName(f.month) + '</button>' : '');
-  if (k === 'gen') h += '<div style="font-size:13px;line-height:1.45;color:var(--graph)">За рішенням більшості мешканців, які проголосували в застосунку, ключ блокується, доки квартира не внесе <b>' + fmtMoney((D.genFund && D.genFund.target) || 10500) + ' грн</b> на генератор. Після внесення та оновлення таблиці ключ запрацює.</div>';
+  if (k === 'gen' && f.tenant) h += '<div style="font-size:13px;line-height:1.45;color:var(--graph)">За рішенням більшості мешканців ключ блокується, доки квартира не довнесе внесок на генератор. Зверніться до власника квартири.</div>';
+  else if (k === 'gen') h += '<div style="font-size:13px;line-height:1.45;color:var(--graph)">За рішенням більшості мешканців, які проголосували в застосунку, ключ блокується, доки квартира не внесе <b>' + fmtMoney((D.genFund && D.genFund.target) || 10500) + ' грн</b> на генератор. Після внесення та оновлення таблиці ключ запрацює.</div>';
   else if (k !== 'on' && payOn()) {
     // кнопка «Внести» вже є в картці генератора, доки квартира не вирівняла внесок до 10 500 — тут не дублюємо
     if (!(D.genFund && D.genFund.paid !== undefined && D.genFund.left > 0)) h += '<button class="btn yellow" onclick="paySheet()">Внести внесок</button>';
