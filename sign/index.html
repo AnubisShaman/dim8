@@ -93,7 +93,7 @@ $('b1').onclick = async () => {
     const x = await call({ a: 'pdf' }), bin = atob(x.b64), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const url = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })), a = document.createElement('a');
-    a.href = url; a.download = x.name; document.body.appendChild(a); a.click(); a.remove();
+    a.href = url; a.download = 'Lystok_' + String(x.name).replace(/[^A-Za-z0-9_.-]/g, '').replace(/^(Lystok)?_*/, ''); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     b.textContent = '✓ Листок завантажено — ще раз'; setStep(1);
   } catch (e) { err(e.message); b.textContent = '⬇ Завантажити листок'; }
