@@ -2974,7 +2974,7 @@ function gDayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips"><span>' + (D.me.state === 'biz' ? '🏪 Бізнес-акаунт' : '👋 Ви в гостях у Русанівській гавані') + '</span>' +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    bizDay() + qdayCard() + goodCard() + tipCard(d) + gameOfDay(d) +
+    bizDay() + qdayCard() + tipCard(d) + gameOfDay(d) +
     '<div class="label">Дозвілля</div>' + gamesEntry();
 }
 // гість / бізнес: кабінет
@@ -4122,7 +4122,7 @@ function greet() { const h = new Date().getHours(); return h < 5 ? 'Доброї
 function qdayCard() {
   const Q = D.qday; if (!Q) return '';
   const q = Q.q ? [Q.q, Q.o || []] : QD[((Q.k || 0) % QD.length + QD.length) % QD.length], opts = q[1], c = Q.c || [], tot = opts.reduce((t, _, i) => t + (c[i] || 0), 0), voted = Q.mine >= 0 || isGuest();
-  let h = '<div class="qd"><div class="qdh"><span class="qdb">Питання тижня</span><span class="sub">' + (tot ? tot + ' ' + plural(tot, 'відповідь', 'відповіді', 'відповідей') : 'будьте першим') + '</span></div><div class="qdt">' + esc(q[0]) + '</div>';
+  let h = '<div class="qd"><div class="qdh"><span class="qdb">Питання тижня</span><span class="sub">' + (tot ? '' : 'будьте першим') + '</span></div><div class="qdt">' + esc(q[0]) + '</div>';
   if (!voted) h += '<div class="qdo">' + opts.map((o, i) => '<button onclick="qdayVote(' + i + ')">' + esc(o) + '</button>').join('') + '</div>';
   else {
     const mx = Math.max(...opts.map((_, i) => c[i] || 0));
@@ -4163,7 +4163,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (onl > 1 ? '<span><i class="dot"></i>Зараз у застосунку ' + onl + ' ' + plural(onl, 'квартира', 'квартири', 'квартир') + '</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    ovNudge() + qdayCard() + bizDay() + goodCard() + tipCard(d) + gameOfDay(d) +
+    ovNudge() + qdayCard() + bizDay() + tipCard(d) + gameOfDay(d) +
     '<div class="label">Нове на дошці</div>' + boardFresh() + boardEntry() +
     '<div class="label">Дозвілля</div>' + gamesEntry() +
     (D.polls && D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft);box-shadow:none">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування будинку</span><span class="s" style="display:block">' + (D.polls.some(p => p.open) ? 'Триває голосування' : 'Результати минулих') + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '');
@@ -5596,7 +5596,7 @@ function genFundScreen() {
     ' · на депозитах ' + fmtMoney(dep.reduce((t, a) => t + a[2], 0)) + ' грн' + (G.at ? '<br>Таблиця від ' + esc(ago(G.at)) : '') + '</div></div>';
   const tab = ui.gTab || 'less';
   h += '<div class="chips">' + [['less', 'Менше ' + fmtMoney(T) + ' · ' + less.length], ['dep', 'Депозит · ' + dep.length], ['all', 'Усі · ' + A.length]].map(x => '<button class="chip' + (tab === x[0] ? ' on' : '') + '" onclick="ui.gTab=\'' + x[0] + '\';ui.gSel=\'\';render()">' + x[1] + '</button>').join('') + '</div>' +
-    '<input class="input" type="search" aria-label="Знайти квартиру" autocomplete="off" placeholder="Знайти квартиру…" value="' + esc(ui.gQ || '') + '" oninput="ui.gQ=this.value;clearTimeout(ui.gT);ui.gT=setTimeout(()=>{render();const i=document.querySelector(\'input[type=search]\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">';
+    '<input class="input" id="gQin" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="search" aria-label="Знайти квартиру" autocomplete="off" placeholder="Номер квартири…" value="' + esc(ui.gQ || '') + '" oninput="ui.gQ=this.value;clearTimeout(ui.gT);ui.gT=setTimeout(()=>{render();const i=document.getElementById(\'gQin\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)">';
   let list = tab === 'less' ? less : tab === 'dep' ? dep : A;
   if (q) list = A.filter(a => a[0].toLowerCase() === q || a[0].toLowerCase().startsWith(q));
   const qn = q.replace(/\s+/g, '');
