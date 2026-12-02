@@ -60,7 +60,7 @@ button:disabled{opacity:.5}
 <div id="wait" class="card hide"><b>⏳ Листок на перевірці</b><span class="sub">Підпис отримано. Адміністратор звірить його — бот напише, коли голос зарахується.</span></div>
 </main>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbwZusNukQJGfcCYb0bNezcIblO2jTyeeixw_vY1DfL0Q0Dyq79y_-4UGUJPuOYzasYW/exec', tok = new URLSearchParams(location.search).get('t') || '';
+const API = 'https://gavan-api.gavanka.workers.dev/h8', tok = new URLSearchParams(location.search).get('t') || '';
 const $ = id => document.getElementById(id);
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), inApp = ios && !/Safari\//.test(navigator.userAgent);
 if (inApp) $('safari').classList.remove('hide');
