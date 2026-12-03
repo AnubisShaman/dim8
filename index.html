@@ -1881,6 +1881,27 @@ body.gamemode .peek,body.spl-on .peek{display:none}
 #scr>.off,#scr>.off *,#scr>.off *::before,#scr>.off *::after{animation-play-state:paused!important}
 .edge{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (prefers-reduced-motion:reduce){.pod.k-lift.ok .orb::before,.pod.info .orb::before,.sighd .live::after,.gent.alarm::after{animation:none}}
+/* гра «Гірлянда» */
+.zmw{position:relative;margin:0 auto;border-radius:24px;overflow:hidden;background:#0E1020;box-shadow:var(--shadow-2)}
+.zmw canvas{display:block;width:100%;height:100%;touch-action:none}
+.zmov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,10,22,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;text-align:center;padding:24px}
+.zmov.on{display:flex;animation:enter-f .3s ease-out}
+.zmov b{font-size:26px;font-weight:900;letter-spacing:-.01em}
+.zmov span{font-size:14px;opacity:.8;font-weight:600;line-height:1.4}
+.zmov .btn{margin-top:8px;min-width:170px}
+/* «Сьогодні»: чемпіон секцій */
+.zmd{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:24px;background:var(--card);box-shadow:var(--shadow-1);cursor:pointer;border:0;font:inherit;color:inherit;text-align:left;width:100%}
+.zmd .zh{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.zmd .zh b{letter-spacing:0;text-transform:none;font-size:13px;color:var(--ink);background:var(--yellow);color:#23262B;padding:5px 12px;border-radius:999px}
+.zmd .zr{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.zmd .zc b{display:block;font-size:24px;font-weight:900;letter-spacing:-.02em}
+.zmd .zc span{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.zbars{display:flex;gap:6px;align-items:flex-end;height:58px}
+.zbars div{display:flex;flex-direction:column;align-items:center;gap:4px;width:22px;height:100%;justify-content:flex-end}
+.zbars i{width:100%;border-radius:6px;background:var(--soft);display:block}
+.zbars div.top i{background:linear-gradient(#FFD75A,#F2C12E);box-shadow:0 0 12px rgba(242,193,46,.5)}
+.zbars div.me span{color:var(--ink);font-weight:900}
+.zbars span{font-size:10.5px;font-weight:700;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4643,9 +4664,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (D.me.isAdmin && visT() ? '<span onclick="visOpen()" style="cursor:pointer"><i class="dot"></i>Сьогодні ' + visT().t + ' ' + plural(visT().t, 'захід', 'заходи', 'заходів') + ' ›</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + gameOfDay(d) +
-    '<div class="label">Дозвілля</div>' + gamesEntry() +
-    (D.polls && D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft);box-shadow:none">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування будинку</span><span class="s" style="display:block">' + (D.polls.some(p => p.open) ? 'Триває голосування' : 'Результати минулих') + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '');
+    ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
 }
 
 // ---------- «Додати на головний екран» (Telegram addToHomeScreen, Bot API 8.0+) ----------
@@ -4813,7 +4832,8 @@ const GAMES = [
   ['sol', 'Косинка', 'Класичний пасьянс', '♠', 'linear-gradient(145deg,#2E9B5F,#1E7A4C)'],
   ['g48', '2048', 'Зʼєднуйте плитки', '2048', 'linear-gradient(145deg,#F7D35A,#E9AE2A)'],
   ['mines', 'Сапер', 'Знайдіть усі міни', '✹', 'linear-gradient(145deg,#6C7A89,#3F4A57)'],
-  ['ttt', 'Хрестики-нулики', 'Проти телефона', '✕○', 'linear-gradient(145deg,#5B9BFF,#2F6FD8)']
+  ['ttt', 'Хрестики-нулики', 'Проти телефона', '✕○', 'linear-gradient(145deg,#5B9BFF,#2F6FD8)'],
+  ['zm', 'Гірлянда', 'Збирайте 3 однакові вогники', '✺', 'linear-gradient(145deg,#3A4170,#141831)']
 ];
 const GAME_IC = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.5" fill="#fff"/><path d="M7 10.5v4M5 12.5h4" stroke="#7A4CE8" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="11.3" r="1.3" fill="#FF5A4F"/><circle cx="18" cy="13.7" r="1.3" fill="#F4C542"/></svg>';
 function gamesEntry() {
@@ -4823,6 +4843,7 @@ const PARTY_META = { alias: ['Аа', 'tx', '2–4 команди'], croc: ['🐊
 function gRecord(k) {
   if (k === 'tet') { const b = gLoad('tetbest'); return b ? [fmtMoney(b), 'рекорд'] : null; }
   if (k === 'sol') { const b = gLoad('solbest'); return b ? [b, 'ходів, рекорд'] : null; }
+  if (k === 'zm') { const b = gLoad('zmbest'); return b ? [fmtMoney(b), 'рекорд'] : null; }
   if (k === 'g48') { const b = gLoad('g48best'); return b ? [fmtMoney(b), 'рекорд'] : null; }
   if (k === 'mines') { const b = gLoad('mswins'); return b ? [b, plural(b, 'перемога', 'перемоги', 'перемог')] : null; }
   if (k === 'ttt') { const b = gLoad('ttt'); return b && (b.you + b.bot + b.draw) ? [b.you + ' : ' + b.bot, 'ви : телефон'] : null; }
@@ -4845,7 +4866,225 @@ function gameScreen() {
   return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">' + g[1] + '</div></div>' +
     '<div class="gbar" id="gbar"></div><div id="gm"></div><div class="gmsg" id="gmsg"></div>';
 }
-function gameMount() { const el = document.getElementById('gm'); if (!el) return; ({ tet: tetMount, sol: solMount, g48: g48Mount, mines: msMount, ttt: tttMount, alias: alMount, croc: crMount, spy: spMount, tod: tdMount }[ui.game] || solMount)(el); }
+function gameMount() { const el = document.getElementById('gm'); if (!el) return; ({ tet: tetMount, sol: solMount, g48: g48Mount, zm: zmMount, mines: msMount, ttt: tttMount, alias: alMount, croc: crMount, spy: spMount, tod: tdMount }[ui.game] || solMount)(el); }
+// =====================================================================
+//  «ГІРЛЯНДА» — ланцюжок вогників котиться спіраллю до розетки.
+//  Стріляйте вогником з центру: 3+ однакових поруч згорають. Тап по центру — поміняти вогник.
+// =====================================================================
+const ZM_COL = ['#FF4D5E', '#FFC93C', '#3DDC84', '#4EA8FF', '#C77DFF', '#FF8A3D'];
+let ZM = null;
+function zmMount(el) {
+  const W = Math.max(280, Math.min(el.clientWidth || 340, 460)), H = Math.max(320, Math.min(Math.round(W * 1.12), innerHeight - 210));
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  el.innerHTML = '<div class="zmw" style="width:' + W + 'px;height:' + H + 'px"><canvas id="zmc" width="' + Math.round(W * dpr) + '" height="' + Math.round(H * dpr) + '"></canvas><div class="zmov" id="zmov"></div></div>';
+  const cv = document.getElementById('zmc'), g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // спіраль
+  const cx = W / 2, cy = H / 2 + 6, Rm = Math.min(W, H) / 2 - 18, rEnd = Rm * .36, turns = 2.15, sp = (Rm - rEnd) / turns;
+  const rad = Math.max(9, Math.min(14, sp * .36)), D = rad * 2;
+  const pts = [], N = 1400, a0 = -Math.PI * .75;
+  for (let i = 0; i <= N; i++) { const t = i / N, th = a0 + t * turns * Math.PI * 2, r = Rm - (Rm - rEnd) * t; pts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]); }
+  const len = [0]; for (let i = 1; i <= N; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = len[N];
+  // спрайти вогників (малюємо один раз — щоб телефон не грівся)
+  const spr = ZM_COL.map(c => { const s = document.createElement('canvas'), z = Math.ceil(D * 2 * dpr); s.width = s.height = z; const q = s.getContext('2d'), m = z / 2, r = rad * dpr;
+    let gr = q.createRadialGradient(m, m, r * .6, m, m, m); gr.addColorStop(0, c + '66'); gr.addColorStop(1, c + '00'); q.fillStyle = gr; q.fillRect(0, 0, z, z);
+    gr = q.createRadialGradient(m - r * .35, m - r * .4, r * .1, m, m, r); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, c); gr.addColorStop(1, zmShade(c)); q.fillStyle = gr; q.beginPath(); q.arc(m, m, r, 0, 6.29); q.fill();
+    q.fillStyle = 'rgba(255,255,255,.55)'; q.beginPath(); q.ellipse(m - r * .32, m - r * .42, r * .28, r * .17, -.6, 0, 6.29); q.fill(); return s; });
+  // фон із дротом і розеткою
+  const bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const b = bg.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let gr = b.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * .75); gr.addColorStop(0, '#1E2244'); gr.addColorStop(1, '#0A0C18'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) { b.fillStyle = 'rgba(255,255,255,' + (.15 + Math.random() * .35).toFixed(2) + ')'; b.beginPath(); b.arc(Math.random() * W, Math.random() * H, Math.random() * 1.2 + .3, 0, 6.29); b.fill(); }
+  b.lineCap = 'round'; b.lineJoin = 'round';
+  b.strokeStyle = 'rgba(0,0,0,.45)'; b.lineWidth = D + 6; zmPath(b, pts); b.stroke();
+  b.strokeStyle = 'rgba(255,255,255,.05)'; b.lineWidth = D + 2; zmPath(b, pts); b.stroke();
+  b.strokeStyle = '#2C6B45'; b.lineWidth = 2.2; zmPath(b, pts); b.stroke();
+  const pe = pts[N];
+  ZM = { W, H, dpr, cv, g, bg, spr, pts, len, L, N, D, rad, cx, cy, pe, aim: -Math.PI / 2, best: gLoad('zmbest') || 0, raf: 0, last: 0 };
+  zmNew();
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  let down = null;
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = pt(e); down = [x, y]; if (Math.hypot(x - cx, y - cy) > D * 1.3) ZM.aim = Math.atan2(y - cy, x - cx); });
+  cv.addEventListener('pointermove', e => { if (!down && e.pointerType !== 'mouse') return; const [x, y] = pt(e); if (Math.hypot(x - cx, y - cy) > D * 1.3) ZM.aim = Math.atan2(y - cy, x - cx); });
+  cv.addEventListener('pointerup', e => { if (!down) return; const [x, y] = pt(e); const near = Math.hypot(down[0] - cx, down[1] - cy) <= D * 1.3 && Math.hypot(x - cx, y - cy) <= D * 1.3; down = null; if (near) zmSwap(); else zmFire(); });
+  cv.addEventListener('pointercancel', () => { down = null; });
+  document.getElementById('gbar').innerHTML = '<button onclick="zmNew()">Нова гра</button><span class="sc" id="zmsc">0<span>рекорд ' + fmtMoney(ZM.best) + '</span></span>';
+  gMsg('<span style="font-size:13px;font-weight:600;color:var(--muted)">Цільтеся пальцем, відпустіть — постріл. Тап у центр — інший колір</span>');
+  cancelAnimationFrame(ZM.raf); ZM.raf = requestAnimationFrame(zmLoop);
+}
+function zmShade(c) { const n = parseInt(c.slice(1), 16), f = x => Math.round(x * .45); return 'rgb(' + f(n >> 16) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')'; }
+function zmPath(b, pts) { b.beginPath(); b.moveTo(pts[0][0], pts[0][1]); for (let i = 4; i < pts.length; i += 4) b.lineTo(pts[i][0], pts[i][1]); b.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); }
+function zmPos(s) {
+  const Z = ZM, len = Z.len; if (s <= 0) return Z.pts[0]; if (s >= Z.L) return Z.pe;
+  let lo = 0, hi = Z.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (len[m] < s) lo = m; else hi = m; }
+  const k = (s - len[lo]) / (len[hi] - len[lo] || 1), a = Z.pts[lo], b = Z.pts[hi]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+}
+function zmNew(lv, keep) {
+  const Z = ZM; if (!Z) return;
+  Z.lv = lv || 1; if (!keep) Z.score = 0;
+  Z.nc = Math.min(6, 3 + Z.lv); Z.left = 36 + Z.lv * 10; Z.v = 26 + Z.lv * 5; Z.rush = Z.L * .22;
+  Z.chain = []; Z.shot = null; Z.fx = []; Z.pop = []; Z.combo = 1; Z.over = 0; Z.win = 0; Z.warn = 0; Z.t = 0; Z.banner = { t: 0, txt: 'Рівень ' + Z.lv };
+  Z.cur = Math.random() * Z.nc | 0; Z.next = Math.random() * Z.nc | 0;
+  const o = document.getElementById('zmov'); if (o) o.className = 'zmov';
+  zmHud();
+}
+function zmHud() { const e = document.getElementById('zmsc'); if (e && ZM) e.innerHTML = fmtMoney(ZM.score) + '<span>рекорд ' + fmtMoney(Math.max(ZM.best, ZM.score)) + '</span>'; }
+function zmColors() { const s = {}; ZM.chain.forEach(b => { if (b.s > 0) s[b.c] = 1; }); const k = Object.keys(s).map(Number); return k.length ? k : null; }
+function zmPick() { const k = zmColors(); return k ? k[Math.random() * k.length | 0] : Math.random() * ZM.nc | 0; }
+function zmSwap() { const Z = ZM; if (Z.over || Z.win) return; const t = Z.cur; Z.cur = Z.next; Z.next = t; haptic('sel'); Z.swapT = 1; }
+function zmFire() {
+  const Z = ZM; if (Z.over || Z.win || Z.shot) return;
+  const a = Z.aim, sp = 820; Z.shot = { x: Z.cx + Math.cos(a) * Z.D, y: Z.cy + Math.sin(a) * Z.D, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: Z.cur };
+  Z.cur = Z.next; const k = zmColors(); Z.next = k && k.indexOf(Z.next) < 0 ? zmPick() : zmPick(); if (k && k.indexOf(Z.cur) < 0) Z.cur = zmPick();
+  haptic('soft'); Z.kick = 1;
+}
+function zmLoop(t) {
+  const Z = ZM; if (!Z || !Z.cv.isConnected) { if (Z) cancelAnimationFrame(Z.raf); return; }
+  Z.raf = requestAnimationFrame(zmLoop);
+  if (document.hidden) { Z.last = 0; return; }
+  const dt = Math.min(.034, Z.last ? (t - Z.last) / 1000 : .016); Z.last = t; Z.t += dt;
+  zmStep(dt); zmDraw();
+}
+function zmStep(dt) {
+  const Z = ZM, C = Z.chain, D = Z.D;
+  if (Z.win) return;
+  // рух: задній вогник штовхає ланцюжок
+  if (C.length) {
+    const front = C[C.length - 1].s, sp = Z.over ? 700 : (front < Z.rush ? 210 : Z.v * (front > Z.L * .8 ? .6 : 1));
+    C[0].s += sp * dt;
+    for (let i = 1; i < C.length; i++) if (C[i].s < C[i - 1].s + D) C[i].s = C[i - 1].s + D;
+    // притягування: якщо по краях розриву однаковий колір — передня частина відкочується назад
+    for (let i = 1; i < C.length; i++) {
+      const gap = C[i].s - C[i - 1].s;
+      if (gap > D + .5 && C[i].c === C[i - 1].c && !Z.over) {
+        const mv = Math.min(gap - D, 420 * dt); let j = i; do { C[j].s -= mv; j++; } while (j < C.length && C[j].s - C[j - 1].s <= D + mv + .5);
+        if (C[i].s - C[i - 1].s <= D + .5) { C[i].s = C[i - 1].s + D; Z.combo++; zmMatch(i, true); }
+        break;
+      }
+    }
+  }
+  // нові вогники заходять ззаду
+  while (Z.left > 0 && (!C.length || C[0].s > 0)) { const pc = C.length ? C[0].c : -1; C.unshift({ c: pc >= 0 && Math.random() < .35 ? pc : Math.random() * Z.nc | 0, s: C.length ? C[0].s - D : 0, o: 0 }); Z.left--; }
+  C.forEach(b => { if (b.o) { b.o *= Math.exp(-dt * 16); if (Math.abs(b.o) < .3) b.o = 0; } if (b.in !== undefined) { b.in += dt * 7; if (b.in >= 1) { delete b.in; if (b.chk) { b.chk = 0; const i = C.indexOf(b); if (!zmMatch(i)) Z.combo = 1; } } } });
+  // небезпека і програш
+  const front = C.length ? C[C.length - 1].s : 0;
+  if (!Z.over && front > Z.L * .85 && !Z.warn) { Z.warn = 1; haptic('err'); }
+  if (front < Z.L * .8) Z.warn = 0;
+  if (!Z.over && front >= Z.L) { Z.over = 1; haptic('err'); setTimeout(zmLose, 900); }
+  if (Z.over) { for (let i = C.length - 1; i >= 0; i--) if (C[i].s >= Z.L) C.splice(i, 1); }
+  // постріл
+  const s = Z.shot;
+  if (s) {
+    const steps = 3;
+    for (let k = 0; k < steps && Z.shot; k++) {
+      s.x += s.vx * dt / steps; s.y += s.vy * dt / steps;
+      if (s.x < -D || s.y < -D || s.x > Z.W + D || s.y > Z.H + D) { Z.shot = null; Z.combo = 1; break; }
+      for (let i = 0; i < C.length; i++) {
+        const b = C[i]; if (b.s < 0) continue; const p = zmPos(b.s);
+        if ((p[0] - s.x) * (p[0] - s.x) + (p[1] - s.y) * (p[1] - s.y) < D * D * .85) { zmInsert(i, s); Z.shot = null; break; }
+      }
+    }
+  }
+  // іскри
+  Z.fx = Z.fx.filter(f => (f.l -= dt) > 0); Z.fx.forEach(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .96; f.vy = f.vy * .96 + 40 * dt; });
+  Z.pop = Z.pop.filter(p => (p.l -= dt) > 0);
+  if (Z.banner) { Z.banner.t += dt; if (Z.banner.t > 1.6) Z.banner = null; }
+  if (!Z.over && !Z.left && !C.length && !Z.win) { Z.win = 1; Z.score += 500 * Z.lv; zmHud(); haptic('ok'); setTimeout(zmWin, 500); }
+}
+function zmInsert(i, s) {
+  const Z = ZM, C = Z.chain, D = Z.D, b = C[i];
+  const pf = zmPos(b.s + D / 2), pb = zmPos(b.s - D / 2);
+  const front = (pf[0] - s.x) ** 2 + (pf[1] - s.y) ** 2 < (pb[0] - s.x) ** 2 + (pb[1] - s.y) ** 2;
+  const idx = front ? i + 1 : i, ns = front ? b.s + D : b.s;
+  const nb = { c: s.c, s: ns, o: 0, in: 0, fx: s.x, fy: s.y, chk: 1 };
+  C.splice(idx, 0, nb);
+  for (let j = idx + 1; j < C.length && C[j].s < C[j - 1].s + D; j++) { const old = C[j].s; C[j].s = C[j - 1].s + D; C[j].o += old - C[j].s; }
+}
+function zmMatch(i, chain) {
+  const Z = ZM, C = Z.chain, D = Z.D; if (i < 0 || i >= C.length) return false;
+  const c = C[i].c; let a = i, z = i;
+  while (a > 0 && C[a - 1].c === c && C[a].s - C[a - 1].s <= D + 1) a--;
+  while (z < C.length - 1 && C[z + 1].c === c && C[z + 1].s - C[z].s <= D + 1) z++;
+  const n = z - a + 1; if (n < 3) return false;
+  const pts = []; for (let k = a; k <= z; k++) pts.push(zmPos(C[k].s));
+  C.splice(a, n);
+  const add = n * 10 * Z.combo; Z.score += add; zmHud();
+  const m = pts[pts.length >> 1];
+  Z.pop.push({ x: m[0], y: m[1] - 10, l: 1, txt: '+' + add + (Z.combo > 1 ? ' ×' + Z.combo : '') });
+  if (Z.combo > 1) Z.banner = { t: 0, txt: Z.combo > 3 ? 'Феєрверк ×' + Z.combo + '!' : 'Комбо ×' + Z.combo + '!' };
+  if (Z.fx.length < 160) pts.forEach(p => { for (let k = 0; k < 7; k++) { const a2 = Math.random() * 6.28, v = 60 + Math.random() * 160; Z.fx.push({ x: p[0], y: p[1], vx: Math.cos(a2) * v, vy: Math.sin(a2) * v, l: .5 + Math.random() * .4, c: ZM_COL[c] }); } });
+  haptic(Z.combo > 1 ? 'ok' : 'mid');
+  return true;
+}
+function zmDraw() {
+  const Z = ZM, g = Z.g, D = Z.D, r = Z.rad;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(Z.bg, 0, 0); g.setTransform(Z.dpr, 0, 0, Z.dpr, 0, 0);
+  // розетка в кінці (червоніє, коли небезпечно)
+  const C = Z.chain, front = C.length ? C[C.length - 1].s / Z.L : 0, dz = Math.max(0, (front - .7) / .3);
+  g.save(); g.translate(Z.pe[0], Z.pe[1]);
+  g.fillStyle = dz > 0 ? 'rgba(255,77,94,' + (.25 + .35 * dz * (.6 + .4 * Math.sin(Z.t * 10))).toFixed(2) + ')' : 'rgba(255,255,255,.06)'; g.beginPath(); g.arc(0, 0, D * 1.05, 0, 6.29); g.fill();
+  g.fillStyle = '#E9ECF2'; g.beginPath(); g.arc(0, 0, D * .62, 0, 6.29); g.fill();
+  g.fillStyle = '#2B2F37'; g.beginPath(); g.arc(-D * .2, 0, D * .1, 0, 6.29); g.arc(D * .2, 0, D * .1, 0, 6.29); g.fill(); g.restore();
+  // ланцюжок
+  for (let i = 0; i < C.length; i++) {
+    const b = C[i]; if (b.s < 0) continue;
+    let p = zmPos(b.s + (b.o || 0)), sc = Math.min(1, b.s / D + .2);
+    if (b.in !== undefined) { const k = b.in; p = [b.fx + (p[0] - b.fx) * k, b.fy + (p[1] - b.fy) * k]; }
+    const tw = .82 + .18 * Math.sin(Z.t * 3 + i * 1.7);
+    g.globalAlpha = tw; const w = D * 2 * sc; g.drawImage(Z.spr[b.c], p[0] - w / 2, p[1] - w / 2, w, w);
+  }
+  g.globalAlpha = 1;
+  // іскри
+  if (Z.fx.length) { g.globalCompositeOperation = 'lighter'; Z.fx.forEach(f => { g.globalAlpha = Math.min(1, f.l * 2); g.fillStyle = f.c; g.beginPath(); g.arc(f.x, f.y, 2.2, 0, 6.29); g.fill(); }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  // постріл
+  if (Z.shot) { const s = Z.shot; g.drawImage(Z.spr[s.c], s.x - D, s.y - D, D * 2, D * 2); }
+  // стрілець: ліхтарик у центрі
+  const a = Z.aim; Z.kick = (Z.kick || 0) * .85; Z.swapT = (Z.swapT || 0) * .85;
+  g.save(); g.translate(Z.cx, Z.cy);
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.setLineDash([3, 7]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(Math.cos(a) * D * 1.6, Math.sin(a) * D * 1.6); g.lineTo(Math.cos(a) * Z.W, Math.sin(a) * Z.W); g.stroke(); g.setLineDash([]);
+  let gr = g.createRadialGradient(0, 0, 4, 0, 0, D * 1.5); gr.addColorStop(0, '#3A4170'); gr.addColorStop(1, '#1A1E38'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, D * 1.15, 0, 6.29); g.fill();
+  g.strokeStyle = 'rgba(255,215,90,.5)'; g.lineWidth = 2; g.stroke();
+  g.rotate(a); g.fillStyle = '#F2C12E'; g.beginPath(); g.moveTo(D * 1.5, 0); g.lineTo(D * 1.05, -5); g.lineTo(D * 1.05, 5); g.closePath(); g.fill();
+  const k = D * (.95 - Z.kick * .5); g.drawImage(Z.spr[Z.cur], k - D, -D, D * 2, D * 2); g.rotate(-a);
+  const ns = D * (.9 + Z.swapT * .4); g.drawImage(Z.spr[Z.next], -ns / 2, -ns / 2, ns, ns);
+  g.restore();
+  // підписи
+  g.textAlign = 'center'; g.font = '800 15px system-ui,-apple-system,sans-serif';
+  Z.pop.forEach(p => { g.globalAlpha = Math.min(1, p.l * 1.5); g.fillStyle = '#FFE58A'; g.fillText(p.txt, p.x, p.y - (1 - p.l) * 26); });
+  g.globalAlpha = 1;
+  if (Z.banner) { const t = Z.banner.t, al = t < .2 ? t / .2 : t > 1.2 ? Math.max(0, (1.6 - t) / .4) : 1; g.globalAlpha = al; g.font = '900 ' + Math.round(24 + 6 * Math.min(1, t * 5)) + 'px system-ui,-apple-system,sans-serif'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(242,193,46,.8)'; g.shadowBlur = 16; g.fillText(Z.banner.txt, Z.W / 2, 42); g.shadowBlur = 0; g.globalAlpha = 1; }
+  g.textAlign = 'left'; g.font = '700 12px system-ui,-apple-system,sans-serif'; g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('Рівень ' + Z.lv + (Z.left ? ' · ще ' + Z.left : ''), 14, Z.H - 14);
+}
+function zmLose() {
+  const Z = ZM; if (!Z) return;
+  const sc = Z.score, rec = sc > Z.best; if (rec) { Z.best = sc; gSave('zmbest', sc); }
+  zmSend(sc);
+  const o = document.getElementById('zmov'); if (!o) return;
+  o.innerHTML = '<b>' + (rec && sc ? 'Новий рекорд!' : 'Гірлянда догоріла') + '</b><span>' + fmtMoney(sc) + ' ' + plural(sc, 'очко', 'очки', 'очок') + (D.me.entrance ? ' — за секцію ' + D.me.entrance : '') + '</span><button class="btn yellow" onclick="zmNew()">Ще раз</button>';
+  o.className = 'zmov on';
+  if (rec && sc) { try { xburst(innerWidth / 2, innerHeight * .4, 50); } catch (e) {} }
+}
+function zmWin() {
+  const Z = ZM, o = document.getElementById('zmov'); if (!o) return;
+  o.innerHTML = '<b>Рівень ' + Z.lv + ' пройдено ✨</b><span>' + fmtMoney(Z.score) + ' очок. Далі — швидше і більше кольорів</span><button class="btn yellow" onclick="zmNew(' + (Z.lv + 1) + ',1)">Далі</button>';
+  o.className = 'zmov on';
+  try { xburst(innerWidth / 2, innerHeight * .4, 40); } catch (e) {}
+}
+// результат — у рекорди секції (тихо, без перемальовки екрана)
+function zmSend(sc) {
+  if (!sc || isGuest() || !D.me.apt) return;
+  api('zm', { s: sc }).then(j => { if (j && j.me) { D = j; save(); } }).catch(() => {});
+}
+// «Сьогодні»: хто з секцій лідирує цього тижня
+function zmDay() {
+  if (isGuest()) return '';
+  const z = D.zm || { sec: {} }, n = D.entrances || 4, me = D.me;
+  const L = Array.from({ length: n }, (_, i) => { const x = (z.sec || {})[i + 1] || {}; return { n: i + 1, b: x.b || 0, nm: x.nm || '' }; });
+  const top = L.slice().sort((a, b) => b.b - a.b)[0], mx = top.b || 1, my = gLoad('zmbest') || 0;
+  return '<button class="zmd" onclick="ui.game=\'zm\';go(\'game\')"><div class="zh"><span>✺ Гірлянда · чемпіон тижня</span><b>Грати</b></div><div class="zr"><div class="zc">' +
+    (top.b ? '<b>Секція ' + top.n + '</b><span>' + fmtMoney(top.b) + ' · ' + esc(top.nm) + (my ? ' · ваш рекорд ' + fmtMoney(my) : '') + '</span>' : '<b>Хто перший?</b><span>Зіграйте за свою секцію</span>') + '</div>' +
+    '<div class="zbars" aria-hidden="true">' + L.map(x => '<div class="' + (x.n === top.n && top.b ? 'top' : '') + (x.n === me.entrance ? ' me' : '') + '"><i style="height:' + Math.max(8, Math.round(x.b / mx * 100)) + '%"></i><span>С' + x.n + '</span></div>').join('') + '</div></div></button>';
+}
+
 function gLoad(k) { try { return JSON.parse(localStorage.getItem('b8_g_' + k) || 'null'); } catch (e) { return null; } }
 function gSave(k, v) { try { localStorage.setItem('b8_g_' + k, JSON.stringify(v)); } catch (e) {} }
 function gMsg(t) { const m = document.getElementById('gmsg'); if (m) m.innerHTML = t || ''; }
@@ -6824,6 +7063,7 @@ function demoApi(action, d) {
         { id: 2, t: now - 14 * 60000, act: now - 5 * 60000, sec: 2, type: 'lift', det: 'вантажний', n: 4, ok: 0, own: false, too: false, myOk: false, reply: 'Генератор запускається, хвилин 10', replyAt: now - 6 * 60000, closed: '', ticket: 0, apt: '320' },
         { id: 1, t: now - 40 * 60000, act: now - 30 * 60000, sec: 0, type: 'water', det: 'гаряча', n: 7, ok: 1, own: false, too: true, myOk: false, reply: '', replyAt: 0, closed: '', ticket: 0, apt: '45' }
       ],
+      zm: { wk: 0, sec: { 1: { b: 8450, nm: 'Марина', n: 14 }, 2: { b: 12300, nm: 'Ігор', n: 22 }, 3: { b: 5600, nm: 'Оксана', n: 6 }, 4: { b: 9900, nm: 'Андрій', n: 11 } } },
       ads: [
         { id: 6, t: now - 3 * H, cat: 'news', title: 'У суботу ліпимо сніговика', text: 'У суботу о 12:00 ліпимо сніговика у дворі біля 2 секції — приходьте з дітьми! Беру термос з какао ☕', price: '', contact: '', name: 'Оксана', sec: 2, own: false, apt: '' },
         { id: 5, t: now - 26 * H, cat: 'news', title: 'Знайшли ключі', text: 'Знайшли ключі з брелоком-ведмедиком біля ліфта 3 секції. Віддали консьєржу.', price: '', contact: '', name: 'Ігор', sec: 3, own: false, apt: '' },
@@ -6889,6 +7129,7 @@ function demoApi(action, d) {
   if (action === 'waterDone' && db.water) db.water.list = db.water.list.filter(w => w.id !== d.id);
   if (action === 'qset' && db.qday) db.qday = d.q ? { k: db.qday.k + 1, c: [0, 0, 0, 0], q: d.q, o: d.o, mine: -1 } : { k: d.k, c: [0, 0, 0, 0], mine: -1 };
   if (action === 'quoteSet') db.quote = d.clear ? null : { t: d.t, a: d.a, x: d.x };
+  if (action === 'zm') { db.zm = db.zm || { sec: {} }; const sn = db.me.entrance, x = db.zm.sec[sn] || { b: 0, nm: '', n: 0 }; x.n++; if (d.s > x.b) { x.b = d.s; x.nm = String(db.me.name).split(' ')[0]; } db.zm.sec[sn] = x; }
   if (action === 'gnr' && db.good) { const g = db.good; if ((g.mine || '').indexOf(d.k[0]) < 0) { g.mine = (g.mine || '') + d.k[0]; g.r[d.k] = (g.r[d.k] || 0) + 1; } }
   if (action === 'qday' && db.qday) { if (db.qday.mine >= 0) throw new Error('Ви вже відповіли сьогодні'); db.qday.c[d.i]++; db.qday.mine = d.i; }
   if (action === 'genSet') { db.light.gen = { state: d.on ? 'on' : 'off', at: now }; db.light.hist.push(['gen', d.on ? 'on' : 'off', now]); }
