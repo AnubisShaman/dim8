@@ -1793,6 +1793,26 @@ body.st-on{overflow:hidden}
 .ovr i{font-style:normal;font-weight:800}
 .ovr i.ok{color:var(--ok)}.ovr i.bad{color:var(--bad)}
 .ovr .chip{height:30px;font-size:12px;padding:0 10px}
+/* жести: свайп вкладок, міні-шапка, плаваюча кнопка */
+.app{overflow-x:clip}
+nav.tabs.drag .pill{transition:none}
+.mini{position:fixed;left:0;right:0;top:0;z-index:30;max-width:520px;margin:0 auto;padding:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 16px 8px;display:flex;align-items:center;gap:6px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 1px 0 var(--line);border-radius:0 0 18px 18px;transform:translateY(-110%);opacity:0;transition:transform .28s var(--spring),opacity .2s;pointer-events:none;cursor:pointer}
+.mini.show{transform:none;opacity:1;pointer-events:auto}
+.mini b{font-size:16px;font-weight:800;margin-right:auto;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.mini span.on{background:#FFF3C4;color:#6B5300} .mini span.off{background:#4A4F57;color:#F2F3F5}
+.fab{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));z-index:6;transform:translate(-50%,24px) scale(.9);opacity:0;pointer-events:none;transition:transform .32s var(--spring),opacity .2s;border:0;border-radius:999px;padding:11px 18px;background:var(--yellow);color:#23262B;font:inherit;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(242,193,46,.45),0 2px 6px rgba(0,0,0,.12);white-space:nowrap;cursor:pointer}
+.fab.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.fab:active{transform:translate(-50%,0) scale(.95)}
+.fab i{min-width:20px;height:20px;border-radius:10px;background:#23262B;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center;padding:0 6px}
+body.gamemode .mini,body.gamemode .fab,body.spl-on .mini,body.spl-on .fab{display:none}
+@media (prefers-reduced-motion:reduce){.mini,.fab{transition:opacity .2s}}
+/* «вжух»: підказка-ярлик сусідньої вкладки під час свайпу */
+.peek{position:fixed;top:44%;z-index:7;display:flex;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;background:var(--card);color:var(--ink);font-size:14px;font-weight:800;box-shadow:0 10px 28px rgba(0,0,0,.16);opacity:0;pointer-events:none;transition:background .18s,color .18s,box-shadow .18s;will-change:transform,opacity}
+.peek.r{right:14px} .peek.l{left:14px}
+.peek.ready{background:var(--yellow);color:#23262B;box-shadow:0 10px 30px rgba(242,193,46,.55)}
+.peek svg{stroke:currentColor}
+body.gamemode .peek,body.spl-on .peek{display:none}
 </style>
 </head>
 <body>
@@ -2615,13 +2635,191 @@ function go(r) {
   if (r !== route) haptic('sel');
   if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'ov'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
   else { stack = []; ui.anim = r === route ? '' : 'tab'; }
-  route = r; render(); window.scrollTo(0, 0);
+  const wz = !stack.length && wzDir(route, r); if (wz) ui.anim = '';
+  route = r; render(); window.scrollTo(0, 0); if (wz) wzIn(wz);
 }
 function back() { route = stack.pop() || 'home'; ui.anim = 'pop'; render(); window.scrollTo(0, 0); }
 function syncBack() {
   if (!tg || !tg.BackButton) return;
   if (stack.length) tg.BackButton.show(); else tg.BackButton.hide();
 }
+
+// ---------- жести (як у Київ Цифровому, дизайн наш) ----------
+// 1) свайп вбік між вкладками (капсула меню йде за пальцем), на внутрішніх екранах свайп вправо = «назад»
+// 2) при прокрутці «Будинок»/«Сьогодні» зверху зʼявляється тонка шапка: температура і світло
+// 3) коли блок голосувань прокручено — над меню плаваюча кнопка «Голосування · N»
+const SW = { on: 0 };
+function swTabs() { return TAB_KEYS.filter(k => k !== 'new'); }
+function swMode() {
+  const b = document.body.classList;
+  if (b.contains('gamemode') || b.contains('spl-on') || !D) return '';
+  if (stack.length) return 'back';
+  return swTabs().indexOf(route) >= 0 ? 'tab' : '';
+}
+function swBlocked(t) {
+  if (!t || !t.closest || !t.closest('#scr')) return true;
+  if (t.closest('input,textarea,select,canvas,[contenteditable],[data-noswipe]')) return true;
+  const s = document.getElementById('scrim2'); if (s && s.classList.contains('show')) return true;
+  for (let e = t; e && e.id !== 'scr'; e = e.parentElement) {
+    if (e.scrollWidth > e.clientWidth + 2) { const o = getComputedStyle(e).overflowX; if (o === 'auto' || o === 'scroll') return true; }
+  }
+  return false;
+}
+document.addEventListener('touchstart', e => {
+  SW.on = 0;
+  if (e.touches.length !== 1) return;
+  const m = swMode(); if (!m || swBlocked(e.target)) return;
+  const t = e.touches[0];
+  Object.assign(SW, { on: 1, m: m, x: t.clientX, y: t.clientY, t0: Date.now(), dx: 0, lock: 0, W: innerWidth });
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!SW.on) return;
+  const t = e.touches[0], dx = t.clientX - SW.x, dy = t.clientY - SW.y;
+  if (!SW.lock) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dx) > Math.abs(dy) * 1.5 && (SW.m === 'tab' || dx > 0)) swBegin(); else { SW.on = 0; return; }
+  }
+  if (e.cancelable) e.preventDefault();
+  swMove(dx);
+}, { passive: false });
+document.addEventListener('touchend', e => swEnd(false), { passive: true });
+document.addEventListener('touchcancel', e => swEnd(true), { passive: true });
+function swBegin() {
+  SW.lock = 1; SW.scr = document.getElementById('scr'); SW.nav = document.getElementById('nav'); SW.ready = 0;
+  if (!SW.scr) { SW.on = 0; return; }
+  SW.scr.style.transition = 'none'; SW.scr.style.willChange = 'transform'; SW.scr.style.transformOrigin = '50% ' + (window.scrollY + innerHeight / 2) + 'px';
+  if (SW.m === 'tab') {
+    const L = swTabs(), i = L.indexOf(route);
+    SW.prev = L[i - 1]; SW.next = L[i + 1]; SW.i0 = TAB_KEYS.indexOf(route);
+    if (SW.nav) SW.nav.classList.add('drag');
+  }
+  SW.pk = swEl('peek', 'peek'); SW.pkFor = '';
+}
+// ярлик сусідньої вкладки: іконка + назва з меню; жовтіє, коли відпустити — і буде перехід
+function swPeek(nb, side, p) {
+  const pk = SW.pk; if (!pk) return;
+  if (!nb) { pk.style.opacity = '0'; return; }
+  if (SW.pkFor !== nb) {
+    SW.pkFor = nb;
+    const b = nb === 'back' ? null : SW.nav && SW.nav.querySelectorAll('button')[TAB_KEYS.indexOf(nb)];
+    pk.innerHTML = nb === 'back' ? ic('back', null, 18) + 'Назад' : b ? b.innerHTML : '';
+    pk.className = 'peek ' + side;
+  }
+  const rd = p >= 1;
+  if (rd !== !!SW.ready) { SW.ready = rd; pk.classList.toggle('ready', rd); if (rd) haptic('sel'); }
+  const k = Math.min(1, p);
+  pk.style.opacity = String(Math.min(1, k * 1.6));
+  pk.style.transform = 'translateX(' + ((side === 'r' ? 1 : -1) * (1 - k) * 48) + 'px) scale(' + (0.82 + 0.18 * k + (rd ? 0.06 : 0)) + ')';
+}
+function swMove(dx) {
+  if (!SW.scr) return;
+  SW.dx = dx;
+  let x = dx;
+  if (SW.m === 'back') x = Math.max(0, dx);
+  else if ((dx > 0 && !SW.prev) || (dx < 0 && !SW.next)) x = dx / 4;   // край: пружинить
+  const p = Math.min(1, Math.abs(x) / (SW.W * .28));
+  SW.scr.style.transform = 'translateX(' + x + 'px) scale(' + (1 - 0.05 * p) + ')';
+  SW.scr.style.opacity = String(1 - 0.35 * p);
+  const nb = SW.m === 'back' ? (dx > 0 ? 'back' : '') : dx < 0 ? SW.next : SW.prev;
+  swPeek(nb, dx < 0 ? 'r' : 'l', Math.abs(x) / (SW.W * .28));
+  if (SW.m === 'tab' && SW.nav) {
+    const j = nb ? TAB_KEYS.indexOf(nb) : SW.i0;
+    SW.nav.style.setProperty('--i', SW.i0 + (j - SW.i0) * Math.min(1, Math.abs(dx) / (SW.W * .6)));
+  }
+}
+function swEnd(cancel) {
+  if (!SW.on) return; SW.on = 0;
+  if (!SW.lock || !SW.scr) return;
+  const dx = SW.dx, scr = SW.scr, pk = SW.pk, v = Math.abs(dx) / Math.max(1, Date.now() - SW.t0);
+  const far = Math.abs(dx) > SW.W * .28 || (v > .45 && Math.abs(dx) > 40);
+  const nb = SW.m === 'back' ? (dx > 0 ? 'back' : '') : dx < 0 ? SW.next : SW.prev;
+  if (SW.nav) SW.nav.classList.remove('drag');
+  if (cancel || !far || !nb) {
+    scr.style.transition = 'transform .34s var(--spring),opacity .22s'; scr.style.transform = ''; scr.style.opacity = '';
+    if (pk) { pk.style.transition = 'transform .25s,opacity .2s'; pk.style.opacity = '0'; setTimeout(() => { pk.style.transition = ''; }, 260); }
+    setNav(); setTimeout(() => swClear(scr), 360); return;
+  }
+  if (!SW.ready) haptic('sel');
+  const dir = dx < 0 ? 1 : -1;
+  // вжух: сторінка відлітає (трохи зменшується й розмивається), ярлик злітає слідом
+  scr.style.transition = 'transform .16s cubic-bezier(.55,0,1,.45),opacity .16s,filter .16s';
+  scr.style.transform = 'translateX(' + (-dir * SW.W * .45) + 'px) scale(.92)'; scr.style.opacity = '0'; scr.style.filter = 'blur(3px)';
+  if (pk) { pk.style.transition = 'transform .22s cubic-bezier(.55,0,1,.45),opacity .22s'; pk.style.transform = 'translateX(' + (-dir * SW.W * .35) + 'px) scale(1.1)'; pk.style.opacity = '0'; setTimeout(() => { pk.style.transition = ''; }, 240); }
+  setTimeout(() => {
+    swClear(scr);
+    if (nb === 'back') back();
+    else { stack = []; route = nb; ui.anim = ''; render(); window.scrollTo(0, 0); wzIn(dir); }
+  }, 150);
+}
+function swClear(s) { s.style.transition = ''; s.style.transform = ''; s.style.opacity = ''; s.style.willChange = ''; s.style.filter = ''; s.style.transformOrigin = ''; }
+// вхід нової вкладки: сторінка влітає з боку й «доводиться» пружиною, картки — легким каскадом, іконка в меню підстрибує
+function wzIn(dir) {
+  const scr = document.getElementById('scr'); if (!scr || !scr.animate) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { scr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 }); return; }
+  const E = 'cubic-bezier(.22,1,.36,1)';
+  scr.animate([{ transform: 'translateX(' + dir * 22 + '%) scale(.97)', opacity: 0, filter: 'blur(5px)' }, { filter: 'blur(0)', offset: .5 }, { transform: 'none', opacity: 1, filter: 'none' }], { duration: 440, easing: E });
+  Array.prototype.slice.call(scr.children, 0, 8).forEach((c, i) => c.animate([{ transform: 'translateX(' + dir * (26 + i * 7) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 30 + i * 32, easing: E, fill: 'backwards' }));
+  const nav = document.getElementById('nav'), b = nav && nav.querySelector('button.on svg');
+  if (b) b.animate([{ transform: 'scale(.6) rotate(' + (-dir * 12) + 'deg)' }, { transform: 'scale(1.22)', offset: .55 }, { transform: 'none' }], { duration: 460, easing: E });
+}
+// напрямок між вкладками для тапу по меню: 1 — вперед (праворуч), -1 — назад, 0 — не вкладки
+function wzDir(a, b) { const L = swTabs(), i = L.indexOf(a), j = L.indexOf(b); return i < 0 || j < 0 || i === j ? 0 : j > i ? 1 : -1; }
+
+const WX_EM = { clear: '☀️', cloud: '☁️', fog: '🌫️', snow: '❄️', storm: '⛈️', rain: '🌧️' };
+function swEl(id, cls, tag) {
+  let e = document.getElementById(id);
+  if (!e) { e = document.createElement(tag || 'div'); e.id = id; e.className = cls; document.body.appendChild(e); }
+  return e;
+}
+function miniHtml() {
+  const gm = isGuest();
+  if (route !== 'day' && !(route === 'home' && !gm)) return '';
+  let h = '<b>' + (route === 'home' ? (D.me.entrance ? 'Секція ' + D.me.entrance + (D.me.apt ? ' · кв.\u00a0' + esc(D.me.apt) : '') : 'Будинок') : 'Сьогодні') + '</b>';
+  const wx = ui.wx;
+  if (wx) { const night = dayPhase() === 'night' && wx.k === 'clear'; h += '<span>' + (night ? '🌙' : WX_EM[wx.k] || '') + ' ' + (wx.t > 0 ? '+' : '') + wx.t + '°</span>'; }
+  if (!gm && D.light) {
+    try {
+      const mf = D.light.myFloor, me = D.me;
+      if (me.entrance && mf) { const x = floorSt(me.entrance, mf); h += x.status === 'on' ? '<span class="on">💡 Світло є</span>' : x.status === 'off' ? '<span class="off">Світла нема</span>' : ''; }
+      else { const k = lightCounts(); if (k.all) h += '<span' + (k.on ? ' class="on"' : '') + '>💡 ' + k.on + '/' + k.all + '</span>'; }
+    } catch (e) {}
+  }
+  return h;
+}
+function fabInfo() {
+  if (route !== 'home' || isGuest() || !D.polls) return null;
+  const need = D.polls.filter(p => p.open && pollStat(p).can);
+  if (!need.length) return null;
+  return { html: ic('vote', '#23262B', 18) + 'Голосування <i>' + need.length + '</i>', go: need.length === 1 ? 'pollGo(' + need[0].id + ')' : "ui.pollOpen=0;go('polls')", anchor: '.pls' };
+}
+function swAfter() {
+  if (!D) return;
+  const mini = swEl('mini', 'mini'), fab = swEl('fab', 'fab', 'button');
+  const mh = miniHtml(); mini.innerHTML = mh; mini.dataset.on = mh ? 1 : '';
+  mini.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const f = fabInfo(); fab.dataset.on = f ? 1 : ''; fab.dataset.anchor = f ? f.anchor : '';
+  if (f) { fab.innerHTML = f.html; fab.setAttribute('onclick', 'haptic();' + f.go); }
+  swScroll();
+}
+let swRaf = 0;
+function swScroll() {
+  swRaf = 0;
+  const scr = document.getElementById('scr'), mini = document.getElementById('mini'), fab = document.getElementById('fab');
+  if (!scr || !mini) return;
+  const y = window.scrollY || 0, hd = scr.firstElementChild;
+  let show = false;
+  if (mini.dataset.on && hd) {
+    const hb = Math.max(40, hd.offsetTop + hd.offsetHeight - 8), p = Math.min(1, y / hb);
+    hd.style.opacity = String(1 - p * .9); hd.style.transform = p ? 'translateY(' + (p * 10) + 'px) scale(' + (1 - p * .05) + ')' : ''; hd.style.transformOrigin = 'left top';
+    show = y > hb;
+  }
+  mini.classList.toggle('show', show);
+  if (fab) {
+    const a = fab.dataset.on && scr.querySelector(fab.dataset.anchor);
+    fab.classList.toggle('show', !!(a && a.getBoundingClientRect().bottom < (show ? mini.offsetHeight : 0) + 8));
+  }
+}
+addEventListener('scroll', () => { if (!swRaf) swRaf = requestAnimationFrame(swScroll); }, { passive: true });
 
 // ---------- екрани ----------
 function render() {
@@ -2640,6 +2838,7 @@ function render() {
   setNav();
   syncBack();
   document.body.classList.toggle('gamemode', route === 'game');
+  swAfter();
 }
 
 function skeleton() {
