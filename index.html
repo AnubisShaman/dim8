@@ -3634,7 +3634,7 @@ async function ownClaim(k) {
   const O = D.own, x = O && O.owners.find(o => o.k.replace(/'/g, '') === k);
   ask('Підтвердити, що ви — ' + (x ? x.n : 'цей власник') + '?', async ok => {
     if (!ok) return;
-    if (await run('ownClaim', { k: x ? x.k : k })) toast('Готово ✓ Тепер ви можете голосувати');
+    if (await run('ownClaim', { k: x ? x.k : k })) toast(D.own && D.own.mine && D.own.mine.ok ? 'Готово ✓ Тепер ви можете голосувати' : 'Прийнято ✓ Адміністратор підтвердить — і можна буде голосувати');
   });
 }
 // списки й картки
