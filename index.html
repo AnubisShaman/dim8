@@ -6144,7 +6144,9 @@ function payFuel() {
 function copyText(t, ok) { try { navigator.clipboard.writeText(t).then(() => toast(ok || 'Скопійовано'), () => toast('Не вдалося скопіювати')); } catch (e) { toast('Не вдалося скопіювати'); } }
 function keyTxt(i) {
   const f = D.fuel, k = f.key, mn = m => monthName(m);
-  const sk = f.skip || {};
+  const sk = f.skip || {}, gf = D.genFund;
+  // внесли на генератор 10 500 і більше — без строків, лише подяка
+  if ((k === 'on' || k === 'grace') && gf && gf.paid >= (gf.target || 10500) - 0.01) return i ? 'Дякуємо за активну участь' : 'Ключ від ліфта активний';
   if (k === 'on' && i && sk[f.keyMonth]) return f.keyMonth === f.month ? 'За ' + mn(f.month) + ' вносити не потрібно — коштів вистачає' : 'Діє до ' + f.until;
   if (k === 'on') return i ? (f.keyMonth === f.month ? 'Внесок за ' + mn(f.month) + ' зараховано' : 'Діє до ' + f.until + ' · внесок за ' + mn(f.keyMonth) + ' зараховано') : 'Ключ від ліфта активний';
   if (k === 'grace') return i ? 'Внесок за ' + mn(f.need) + ' ще не надійшов' : 'Ключ працює до ' + f.until;
