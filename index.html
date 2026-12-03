@@ -1867,23 +1867,20 @@ body.gamemode .peek,body.spl-on .peek{display:none}
 .nbl .it .row{font-size:12.5px;color:var(--muted);font-weight:600}
 .nbl .it button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0}
 @media (prefers-reduced-motion:reduce){.nbr .nh .mg{animation:none}}
-/* картка світла згортається */
-.lightc.lcw{gap:0}
-.lchd{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.lchd .lt{flex:1;min-width:0}
-.lchd .lt b{display:block;font-size:15px;font-weight:800}
-.lchd .lt small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lsb{display:flex;gap:3px;align-items:flex-end;height:24px}
-.lsb i{width:7px;height:24px;border-radius:3px;background:var(--soft);position:relative;overflow:hidden}
-.lsb i u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#FFD75A,#F2C12E);transition:height .5s var(--spring)}
-.lchv{width:32px;height:32px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ink);transform:rotate(-90deg);transition:transform .4s var(--spring)}
-.lightc.col .lchv{transform:rotate(90deg)}
-.lcb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s var(--spring),opacity .3s ease}
-.lci{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:14px;margin:0 -6px;padding:14px 6px 2px}
-.lightc.col .lcb{grid-template-rows:0fr;opacity:0}
-.lightc.col .lsb{opacity:1}
-.lightc:not(.col) .lsb{opacity:0;transition:opacity .2s}
-@media (prefers-reduced-motion:reduce){.lcb,.lchv{transition:none}}
+/* економія батареї: пульсації — прозорістю окремого шару (без перемальовки тіней щокадру); анімації поза екраном на паузі */
+.pod.k-lift.ok .orb,.pod.info .orb{animation:none}
+.pod.k-lift.ok .orb::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 5px var(--tint),0 0 18px var(--tint);opacity:0;animation:glowF 3.2s ease-in-out infinite;pointer-events:none}
+.pod.info .orb::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 7px var(--tint);opacity:0;animation:glowF 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes glowF{50%{opacity:1}}
+.sighd .live{animation:none;position:relative}
+.sighd .live::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(224,69,63,.5);animation:liveF 1.6s ease-out infinite}
+@keyframes liveF{0%{transform:scale(1);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.gent.alarm{animation:none;box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.8)}
+.gent.alarm::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 22px rgba(229,72,77,.35);opacity:0;animation:glowF 1.8s ease-in-out infinite;pointer-events:none}
+.mini span.key.r{animation:none}
+#scr>.off,#scr>.off *,#scr>.off *::before,#scr>.off *::after{animation-play-state:paused!important}
+.edge{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (prefers-reduced-motion:reduce){.pod.k-lift.ok .orb::before,.pod.info .orb::before,.sighd .live::after,.gent.alarm::after{animation:none}}
 </style>
 </head>
 <body>
@@ -2310,7 +2307,7 @@ function atmoBg() {
   let last = 0;
   const tick = t => {
     if (ATBG.kind !== 'cosmos') return; ATBG.raf = requestAnimationFrame(tick);
-    if (document.hidden || document.body.classList.contains('spl-on') || t - last < 80) return; last = t;
+    if (document.hidden || document.body.classList.contains('spl-on') || t - last < 125) return; last = t;
     const W = innerWidth, H = innerHeight; g.clearRect(0, 0, W, H);
     for (const s of S) { const a = .35 + .65 * Math.abs(Math.sin(s.p + t / 1000 * s.v)); g.fillStyle = 'rgba(' + s.c + ',' + a.toFixed(2) + ')'; g.beginPath(); g.arc(s.x * W, s.y * H, s.r, 0, 6.28); g.fill(); }
   };
@@ -2881,7 +2878,15 @@ function swAfter() {
   mini.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const f = fabInfo(); fab.dataset.on = f ? 1 : ''; fab.dataset.anchor = f ? f.anchor : '';
   if (f) { fab.innerHTML = f.html; fab.setAttribute('onclick', 'haptic();' + f.go); }
-  swScroll(); svcHint();
+  swScroll(); svcHint(); swObserve();
+}
+// анімації блоків, яких не видно на екрані, ставимо на паузу (телефон менше гріється)
+let swIO = null;
+function swObserve() {
+  if (!('IntersectionObserver' in window)) return;
+  if (!swIO) swIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '60px 0px' });
+  swIO.disconnect();
+  const scr = document.getElementById('scr'); if (scr) Array.prototype.forEach.call(scr.children, c => swIO.observe(c));
 }
 let swRaf = 0;
 function swScroll() {
@@ -2936,23 +2941,6 @@ function nbrAll() {
     (a.own ? '<button onclick="fsClose();adClose(' + a.id + ')">Зняти</button>' : D.me.isAdmin ? '<button onclick="fsClose();adDel(' + a.id + ')">Видалити</button>' : '<button onclick="fsClose();adReport(' + a.id + ')">Поскаржитися</button>') + '</div></div>').join('') + '</div>' +
     '<button class="btn yellow" onclick="nbrNew()">Поділитися новиною</button>';
   fsOpen();
-}
-// ---------- картка світла: згортається плавно, памʼятає вибір ----------
-function lcCol() { try { return localStorage.getItem('b8_lcol') === '1'; } catch (e) { return false; } }
-function lcToggle() {
-  const el = document.querySelector('.lightc'); if (!el) return;
-  const c = !el.classList.contains('col'); el.classList.toggle('col', c); haptic('soft');
-  const b = el.querySelector('.lchd'); if (b) b.setAttribute('aria-expanded', String(!c));
-  try { localStorage.setItem('b8_lcol', c ? '1' : '0'); } catch (e) {}
-  setTimeout(swScroll, 480);
-}
-function lcHead() {
-  const me = D.me, mf = D.light && D.light.myFloor, k = lightCounts();
-  let t = 'Світло в будинку', s = k.on + ' з ' + k.all + ' поверхів зі світлом';
-  if (heatOn()) { const cold = D.heat.lo.state === 'cold' || D.heat.hi.state === 'cold'; t = 'Опалення'; s = cold ? 'Є холодні квартири ❄️' : 'Батареї гріють'; }
-  else if (me.entrance && mf) { const x = floorSt(me.entrance, mf); s = 'У вас на ' + mf + ' пов.: ' + (x.status === 'on' ? 'світло є 💡' : x.status === 'off' ? 'світла нема' : 'невідомо') + ' · ' + k.on + '/' + k.all; }
-  const bars = [1, 2, 3, 4].map(n => { const c = lightCounts(n); return '<i title="Секція ' + n + '"><u style="height:' + (c.all ? Math.round(c.on / c.all * 100) : 0) + '%"></u></i>'; }).join('');
-  return '<button class="lchd" onclick="lcToggle()" aria-expanded="' + !lcCol() + '"><span class="lt"><b>' + t + '</b><small>' + esc(s) + '</small></span><span class="lsb" aria-hidden="true">' + bars + '</span><span class="lchv" aria-hidden="true">' + ic('chev', null, 16) + '</span></button>';
 }
 // ---------- «Сервіси»: усе додаткове плитками (свайп вправо на «Будинок») ----------
 const SVC_GRID = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
@@ -3279,9 +3267,9 @@ function lightCard() {
   const sig = JSON.stringify([L, D.light && D.light.floors]);
   const animate = !ui.stale && ui.lightSig !== sig; if (animate && ui.lightSig) haptic('soft'); ui.lightSig = sig;
   const title = k.on ? k.on + ' з ' + k.all + ' поверхів зі світлом' : (Object.values(L).some(x => x.status !== 'unknown') ? 'Світла немає' : 'Поки невідомо');
-  let h = '<div class="lightc lcw' + (lcCol() ? ' col' : '') + (ui.stale ? ' stale' : '') + '"><div class="sr" role="heading" aria-level="2" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Світло в будинку: ' + (ui.stale ? 'оновлюю статус' : title) + '</div>' +
-    lcHead() + '<div class="lcb"><div class="lci">' + lmodeHtml() + (heatOn() ? '' : genPill()) + facadeHtml(animate, true);
-  if (heatOn()) return h + heatPanel() + '</div></div></div>';
+  let h = '<div class="lightc' + (ui.stale ? ' stale' : '') + '"><div class="sr" role="heading" aria-level="2" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Світло в будинку: ' + (ui.stale ? 'оновлюю статус' : title) + '</div>' +
+    lmodeHtml() + (heatOn() ? '' : genPill()) + facadeHtml(animate, true);
+  if (heatOn()) return h + heatPanel() + '</div>';
   if (me.entrance && mf) {
     const x = floorSt(me.entrance, mf);
     const mine = ui.myLight || (D.light && D.light.mine);
@@ -3297,7 +3285,7 @@ function lightCard() {
       '<button class="btn' + (mine === 'off' ? ' poff' : '') + '" onclick="markLight(false)">' + ic('nobulb', null, 18) + 'Нема</button></div>' +
       '<div class="sub" style="font-weight:500">' + esc(sub) + '</div>' + pend + '</div>';
   }
-  return h + '</div></div></div>';
+  return h + '</div>';
 }
 // ---------- екран «Світло по поверхах» ----------
 function openLight(sn) { haptic('soft'); ui.lsecV = sn; go('light'); }
