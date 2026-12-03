@@ -1805,6 +1805,16 @@ nav.tabs.drag .pill{transition:none}
 .fab.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .fab:active{transform:translate(-50%,0) scale(.95)}
 .fab i{min-width:20px;height:20px;border-radius:10px;background:#23262B;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center;padding:0 6px}
+.mini span.key{display:flex;align-items:center;gap:5px;cursor:pointer}
+.mini span.key svg{filter:drop-shadow(0 0 3px currentColor)}
+.mini span.key.g{background:#DDF5E8;color:#1E6B4A}
+.mini span.key.y{background:#FFF3C4;color:#6B5300}
+.mini span.key.r{background:#FDE2E2;color:#C2272D;animation:keyPulse 2.4s ease-in-out infinite}
+@keyframes keyPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:0 0 0 4px rgba(229,72,77,.18)}}
+:root[data-theme="dark"] .mini span.key.g{background:rgba(46,160,103,.22);color:#6FE0A6}
+:root[data-theme="dark"] .mini span.key.y{background:rgba(242,193,46,.2);color:#F2C12E}
+:root[data-theme="dark"] .mini span.key.r{background:rgba(229,72,77,.22);color:#FF8A8A}
+@media (prefers-reduced-motion:reduce){.mini span.key.r{animation:none}}
 body.gamemode .mini,body.gamemode .fab,body.spl-on .mini,body.spl-on .fab{display:none}
 @media (prefers-reduced-motion:reduce){.mini,.fab{transition:opacity .2s}}
 /* «вжух»: підказка-ярлик сусідньої вкладки під час свайпу */
@@ -1813,6 +1823,67 @@ body.gamemode .mini,body.gamemode .fab,body.spl-on .mini,body.spl-on .fab{displa
 .peek.ready{background:var(--yellow);color:#23262B;box-shadow:0 10px 30px rgba(242,193,46,.55)}
 .peek svg{stroke:currentColor}
 body.gamemode .peek,body.spl-on .peek{display:none}
+/* розділ «Сервіси» */
+.svs{position:relative}
+.svs svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.svq{width:100%;height:46px;border-radius:16px;border:0;background:var(--card);box-shadow:var(--shadow-1);padding:0 14px 0 42px;font:inherit;font-size:15px;color:var(--ink);outline:none}
+.svq:focus{box-shadow:var(--shadow-1),0 0 0 2px var(--yellow)}
+.svgrp{display:flex;flex-direction:column;gap:8px}
+.svgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.svt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;padding:15px 6px 13px;border:0;border-radius:22px;background:var(--card);box-shadow:var(--shadow-1);font:inherit;color:var(--ink);cursor:pointer;min-height:108px;transition:transform .15s}
+.svt:active{transform:scale(.95)}
+.svt .si{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.35)}
+.svt .si svg{width:24px;height:24px}
+.svt .stt{font-size:12.5px;font-weight:700;line-height:1.25;text-align:center}
+.svt .sb{position:absolute;top:8px;right:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#E5484D;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center}
+.svt .sb.y{background:var(--yellow);color:#23262B}
+.svt.alarm{box-shadow:var(--shadow-1),inset 0 0 0 1.5px rgba(229,72,77,.65)}
+.svt.hide,.svgrp.hide{display:none}
+.svhint{font-size:12px;color:var(--muted);text-align:center;font-weight:600}
+/* «Від сусідів»: новини мешканців для всього будинку */
+.nbr{position:relative;border-radius:24px;padding:16px 16px 14px;background:linear-gradient(160deg,#FFF7D9,#FFEFB8);color:#3B2F06;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-1);overflow:hidden}
+.nbr::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),rgba(255,255,255,0) 70%);pointer-events:none}
+.nbr .nh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8A6A00}
+.nbr .nh .mg{font-size:18px;display:inline-block;transform-origin:70% 60%;animation:nbrMeg 3.2s ease-in-out infinite}
+@keyframes nbrMeg{0%,70%,100%{transform:none}76%{transform:rotate(-14deg) scale(1.12)}82%{transform:rotate(10deg) scale(1.12)}88%{transform:rotate(-6deg)}}
+.nbr .nb{position:relative;background:#fff;border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.45;white-space:pre-line;box-shadow:0 4px 14px rgba(138,106,0,.12);color:#23262B}
+.nbr .nw{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#6B5300}
+.nbr .av{width:26px;height:26px;border-radius:13px;background:#F2C12E;color:#23262B;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.nbr .nact{display:flex;gap:8px;align-items:center}
+.nbr .nact .btn{flex:1;height:42px;font-size:14px;background:#23262B;color:#fff;border:0}
+.nbr .nmore{border:0;background:rgba(255,255,255,.6);color:#6B5300;font:inherit;font-size:13px;font-weight:800;padding:0 14px;height:42px;border-radius:14px;cursor:pointer;white-space:nowrap}
+.nbr .ne{font-size:15px;font-weight:700;line-height:1.4;color:#3B2F06}
+.nbr .ne span{display:block;font-size:13px;font-weight:500;color:#6B5300;margin-top:4px}
+:root[data-theme="dark"] .nbr{background:linear-gradient(160deg,#2E2814,#241F10);color:#F3E7BF}
+:root[data-theme="dark"] .nbr .nh,:root[data-theme="dark"] .nbr .nw,:root[data-theme="dark"] .nbr .ne span,:root[data-theme="dark"] .nbr .nmore{color:#E8C95C}
+:root[data-theme="dark"] .nbr .ne{color:#F3E7BF}
+:root[data-theme="dark"] .nbr .nb{background:#1B1E24;color:#F2F3F5;box-shadow:none}
+:root[data-theme="dark"] .nbr .nmore{background:rgba(255,255,255,.08)}
+:root[data-theme="dark"] .nbr .nact .btn{background:#F2C12E;color:#23262B}
+:root[data-theme="dark"] .nbr::after{opacity:.08}
+.nbl{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto}
+.nbl .it{background:var(--bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.nbl .it p{margin:0;font-size:15px;font-weight:600;line-height:1.45;white-space:pre-line}
+.nbl .it .row{font-size:12.5px;color:var(--muted);font-weight:600}
+.nbl .it button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:reduce){.nbr .nh .mg{animation:none}}
+/* картка світла згортається */
+.lightc.lcw{gap:0}
+.lchd{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.lchd .lt{flex:1;min-width:0}
+.lchd .lt b{display:block;font-size:15px;font-weight:800}
+.lchd .lt small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsb{display:flex;gap:3px;align-items:flex-end;height:24px}
+.lsb i{width:7px;height:24px;border-radius:3px;background:var(--soft);position:relative;overflow:hidden}
+.lsb i u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#FFD75A,#F2C12E);transition:height .5s var(--spring)}
+.lchv{width:32px;height:32px;border-radius:16px;background:var(--soft);display:grid;place-items:center;flex:none;color:var(--ink);transform:rotate(-90deg);transition:transform .4s var(--spring)}
+.lightc.col .lchv{transform:rotate(90deg)}
+.lcb{display:grid;grid-template-rows:1fr;transition:grid-template-rows .45s var(--spring),opacity .3s ease}
+.lci{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:14px;margin:0 -6px;padding:14px 6px 2px}
+.lightc.col .lcb{grid-template-rows:0fr;opacity:0}
+.lightc.col .lsb{opacity:1}
+.lightc:not(.col) .lsb{opacity:0;transition:opacity .2s}
+@media (prefers-reduced-motion:reduce){.lcb,.lchv{transition:none}}
 </style>
 </head>
 <body>
@@ -1848,6 +1919,7 @@ const ui = { all: false, nmode: 'sig', sig: { type: '', det: '', whole: false },
 try { ui.all = localStorage.getItem('b8_all') === '1'; } catch (e) {}
 
 const ICON = {
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/>',
   shop: '<path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M10 20v-5h4v5"/>',
   home: '<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
@@ -2649,7 +2721,7 @@ function syncBack() {
 // 2) при прокрутці «Будинок»/«Сьогодні» зверху зʼявляється тонка шапка: температура і світло
 // 3) коли блок голосувань прокручено — над меню плаваюча кнопка «Голосування · N»
 const SW = { on: 0 };
-function swTabs() { return TAB_KEYS.filter(k => k !== 'new'); }
+function swTabs() { const L = TAB_KEYS.filter(k => k !== 'new'); return isGuest() ? L : ['svc'].concat(L); }
 function swMode() {
   const b = document.body.classList;
   if (b.contains('gamemode') || b.contains('spl-on') || !D) return '';
@@ -2702,7 +2774,7 @@ function swPeek(nb, side, p) {
   if (SW.pkFor !== nb) {
     SW.pkFor = nb;
     const b = nb === 'back' ? null : SW.nav && SW.nav.querySelectorAll('button')[TAB_KEYS.indexOf(nb)];
-    pk.innerHTML = nb === 'back' ? ic('back', null, 18) + 'Назад' : b ? b.innerHTML : '';
+    pk.innerHTML = nb === 'back' ? ic('back', null, 18) + 'Назад' : nb === 'svc' ? SVC_GRID + 'Сервіси' : b ? b.innerHTML : '';
     pk.className = 'peek ' + side;
   }
   const rd = p >= 1;
@@ -2723,7 +2795,7 @@ function swMove(dx) {
   const nb = SW.m === 'back' ? (dx > 0 ? 'back' : '') : dx < 0 ? SW.next : SW.prev;
   swPeek(nb, dx < 0 ? 'r' : 'l', Math.abs(x) / (SW.W * .28));
   if (SW.m === 'tab' && SW.nav) {
-    const j = nb ? TAB_KEYS.indexOf(nb) : SW.i0;
+    const j = nb && TAB_KEYS.indexOf(nb) >= 0 ? TAB_KEYS.indexOf(nb) : SW.i0;
     SW.nav.style.setProperty('--i', SW.i0 + (j - SW.i0) * Math.min(1, Math.abs(dx) / (SW.W * .6)));
   }
 }
@@ -2777,7 +2849,9 @@ function miniHtml() {
   let h = '<b>' + (route === 'home' ? (D.me.entrance ? 'Секція ' + D.me.entrance + (D.me.apt ? ' · кв.\u00a0' + esc(D.me.apt) : '') : 'Будинок') : 'Сьогодні') + '</b>';
   const wx = ui.wx;
   if (wx) { const night = dayPhase() === 'night' && wx.k === 'clear'; h += '<span>' + (night ? '🌙' : WX_EM[wx.k] || '') + ' ' + (wx.t > 0 ? '+' : '') + wx.t + '°</span>'; }
-  if (!gm && D.light) {
+  const kc = !gm && keyChip();
+  if (kc) h += kc;
+  else if (!gm && D.light) {
     try {
       const mf = D.light.myFloor, me = D.me;
       if (me.entrance && mf) { const x = floorSt(me.entrance, mf); h += x.status === 'on' ? '<span class="on">💡 Світло є</span>' : x.status === 'off' ? '<span class="off">Світла нема</span>' : ''; }
@@ -2786,6 +2860,14 @@ function miniHtml() {
   }
   return h;
 }
+// ключик у міні-шапці: зелений — внесок на пальне зараховано, жовтий — пальне є, але на генератор менше 10 500, червоний — не внесено
+function keyChip() {
+  const f = D.fuel; if (!f || !D.me.apt || !f.key) return '';
+  const paid = f.key === 'on' || f.key === 'claimed', G = D.genFund, gl = G && G.left > 0;
+  const c = !paid ? 'r' : gl ? 'y' : 'g';
+  return '<span class="key ' + c + '" role="button" aria-label="Ключ від ліфта: ' + (c === 'g' ? 'внесок зараховано' : c === 'y' ? 'довнести на генератор' : 'внесок не зараховано') + '" onclick="event.stopPropagation();keyGo()">' + ic('key', null, 15) + (c === 'g' ? 'Сплачено' : c === 'y' ? 'Довнести' : 'Внести') + '</span>';
+}
+function keyGo() { haptic(); if (payOn() && !(D.fuel && D.fuel.tenant)) paySheet(); else go('me'); }
 function fabInfo() {
   if (route !== 'home' || isGuest() || !D.polls) return null;
   const need = D.polls.filter(p => p.open && pollStat(p).can);
@@ -2799,7 +2881,7 @@ function swAfter() {
   mini.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const f = fabInfo(); fab.dataset.on = f ? 1 : ''; fab.dataset.anchor = f ? f.anchor : '';
   if (f) { fab.innerHTML = f.html; fab.setAttribute('onclick', 'haptic();' + f.go); }
-  swScroll();
+  swScroll(); svcHint();
 }
 let swRaf = 0;
 function swScroll() {
@@ -2821,6 +2903,129 @@ function swScroll() {
 }
 addEventListener('scroll', () => { if (!swRaf) swRaf = requestAnimationFrame(swScroll); }, { passive: true });
 
+const MONEY_IC = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="6"/><text x="12" y="11.6" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" stroke="none" font-family="system-ui,sans-serif">₴</text><path d="M4 20h16" stroke-width="2.6"/><path d="M12 15.5v2.2"/><path d="M7.5 17l.8.9M16.5 17l-.8.9"/></svg>';
+// ---------- «Від сусідів»: коротка новина від мешканця для всього будинку (7 днів на «Сьогодні») ----------
+const NBR_DAYS = 7;
+function nbrList() { const lim = Date.now() - NBR_DAYS * 864e5; return (D.ads || []).filter(a => a.cat === 'news' && a.t > lim).sort((a, b) => b.t - a.t); }
+function nbrWho(a) { return esc(a.name || 'Сусід') + (a.sec ? ' · секція ' + a.sec : '') + ' · ' + ago(a.t); }
+function nbrCard() {
+  if (isGuest() || !D.me.apt && !D.me.isAdmin) return '';
+  const L = nbrList(), a = L[0];
+  let h = '<div class="nbr"><div class="nh"><span class="mg" aria-hidden="true">📣</span>Від сусідів</div>';
+  if (a) h += '<div class="nb">' + esc(a.text || a.title) + '</div><div class="nw"><span class="av">' + esc(initials(a.name || 'С')) + '</span>' + nbrWho(a) + '</div>';
+  else h += '<div class="ne">Є новина для всього будинку?<span>Свято у дворі, знайдені ключі, загубився кіт, добра справа — сусіди побачать тут.</span></div>';
+  return h + '<div class="nact"><button class="btn" onclick="nbrNew()">Поділитися новиною</button>' + (L.length ? '<button class="nmore" onclick="nbrAll()">' + (L.length > 1 ? 'Ще ' + (L.length - 1) + ' ›' : 'Усі ›') + '</button>' : '') + '</div></div>';
+}
+function nbrNew() {
+  fsInit(); haptic();
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Новина для сусідів</div>' +
+    '<textarea id="nbrT" class="input" maxlength="280" style="height:120px" placeholder="Напр.: у суботу о 12:00 ліпимо сніговика у дворі — приходьте з дітьми!"></textarea>' +
+    '<div class="sub" style="font-weight:500">Побачать усі мешканці на «Сьогодні» протягом ' + NBR_DAYS + ' днів. Без реклами й продажу.</div>' +
+    '<button class="btn yellow" onclick="nbrSend()">Поділитися з будинком</button>';
+  fsOpen(); setTimeout(() => { const t = document.getElementById('nbrT'); if (t) t.focus(); }, 350);
+}
+async function nbrSend() {
+  const t = (document.getElementById('nbrT') || {}).value || '', s = t.trim();
+  if (s.length < 3) { toast('Напишіть кілька слів'); return; }
+  fsClose();
+  await run('adNew', { cat: 'news', title: s.split('\n')[0].slice(0, 70), text: s.slice(0, 280), price: '', contact: '', showApt: false }, 'Сусіди вже бачать вашу новину');
+}
+function nbrAll() {
+  const L = nbrList(); fsInit(); haptic();
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Від сусідів</div><div class="nbl">' + L.map(a => '<div class="it"><p>' + esc(a.text || a.title) + '</p><div class="row"><span>' + nbrWho(a) + '</span>' +
+    (a.own ? '<button onclick="fsClose();adClose(' + a.id + ')">Зняти</button>' : D.me.isAdmin ? '<button onclick="fsClose();adDel(' + a.id + ')">Видалити</button>' : '<button onclick="fsClose();adReport(' + a.id + ')">Поскаржитися</button>') + '</div></div>').join('') + '</div>' +
+    '<button class="btn yellow" onclick="nbrNew()">Поділитися новиною</button>';
+  fsOpen();
+}
+// ---------- картка світла: згортається плавно, памʼятає вибір ----------
+function lcCol() { try { return localStorage.getItem('b8_lcol') === '1'; } catch (e) { return false; } }
+function lcToggle() {
+  const el = document.querySelector('.lightc'); if (!el) return;
+  const c = !el.classList.contains('col'); el.classList.toggle('col', c); haptic('soft');
+  const b = el.querySelector('.lchd'); if (b) b.setAttribute('aria-expanded', String(!c));
+  try { localStorage.setItem('b8_lcol', c ? '1' : '0'); } catch (e) {}
+  setTimeout(swScroll, 480);
+}
+function lcHead() {
+  const me = D.me, mf = D.light && D.light.myFloor, k = lightCounts();
+  let t = 'Світло в будинку', s = k.on + ' з ' + k.all + ' поверхів зі світлом';
+  if (heatOn()) { const cold = D.heat.lo.state === 'cold' || D.heat.hi.state === 'cold'; t = 'Опалення'; s = cold ? 'Є холодні квартири ❄️' : 'Батареї гріють'; }
+  else if (me.entrance && mf) { const x = floorSt(me.entrance, mf); s = 'У вас на ' + mf + ' пов.: ' + (x.status === 'on' ? 'світло є 💡' : x.status === 'off' ? 'світла нема' : 'невідомо') + ' · ' + k.on + '/' + k.all; }
+  const bars = [1, 2, 3, 4].map(n => { const c = lightCounts(n); return '<i title="Секція ' + n + '"><u style="height:' + (c.all ? Math.round(c.on / c.all * 100) : 0) + '%"></u></i>'; }).join('');
+  return '<button class="lchd" onclick="lcToggle()" aria-expanded="' + !lcCol() + '"><span class="lt"><b>' + t + '</b><small>' + esc(s) + '</small></span><span class="lsb" aria-hidden="true">' + bars + '</span><span class="lchv" aria-hidden="true">' + ic('chev', null, 16) + '</span></button>';
+}
+// ---------- «Сервіси»: усе додаткове плитками (свайп вправо на «Будинок») ----------
+const SVC_GRID = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
+const SVC_C = { or: 'linear-gradient(145deg,#FFB561,#F76707 60%,#D9480F)', bl: 'linear-gradient(145deg,#5B9BFF,#2F6FD8 60%,#2456B8)', vi: 'linear-gradient(145deg,#B07CFF,#7A4CE8 60%,#5B34C4)',
+  gr: 'linear-gradient(145deg,#5FD3A0,#22A06B 60%,#16804F)', ye: 'linear-gradient(145deg,#FFE27A,#F2C12E 60%,#D9A400)', re: 'linear-gradient(145deg,#FF8A8A,#E5484D 60%,#C2272D)',
+  te: 'linear-gradient(145deg,#6FE3E8,#13A8B8 60%,#0E7C8A)', pi: 'linear-gradient(145deg,#FF9BCB,#E64C9A 60%,#B8307A)', sl: 'linear-gradient(145deg,#8E97A6,#5B6472 60%,#3F4652)', dk: 'linear-gradient(145deg,#4A505C,#2B2F37 60%,#1C1F25)' };
+function svcT(t, icn, c, act, o) {
+  o = o || {};
+  return '<button class="svt' + (o.alarm ? ' alarm' : '') + '" data-q="' + esc((t + ' ' + (o.k || '')).toLowerCase()) + '" onclick="' + act + '"><span class="si" style="background:' + SVC_C[c] + (c === 'ye' ? ';color:#23262B' : '') + '">' + icn + '</span><span class="stt">' + t + '</span>' +
+    (o.b ? '<i class="sb' + (o.by ? ' y' : '') + '">' + o.b + '</i>' : '') + '</button>';
+}
+function svcGrp(name, tiles) { tiles = tiles.filter(Boolean); return tiles.length ? '<div class="svgrp"><div class="label">' + name + '</div><div class="svgr">' + tiles.join('') + '</div></div>' : ''; }
+function svcScreen() {
+  const me = D.me, S = typeof ovMyState === 'function' ? ovMyState() : null;
+  const openN = D.problems.filter(p => p.status !== 'Вирішено' && visible(p.entrance)).length;
+  const pollNeed = (D.polls || []).filter(p => p.open && pollStat(p).can).length;
+  const fresh = (D.ads || []).filter(a => !a.own && a.t > boardSeen()).length;
+  const pollAct = S && S.need ? "ui.ovK='" + S.o.key + "';ui.ovA=null;go('ov')" : "go('polls')";
+  const tenant = D.fuel && D.fuel.tenant;
+  return '<div><div class="sub" style="font-weight:600">Усе під рукою</div><div class="h1" role="heading" aria-level="1">Сервіси</div></div>' +
+    '<label class="svs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="svq" type="search" placeholder="Знайти сервіс" aria-label="Знайти сервіс" oninput="svcFind(this.value)"></label>' +
+    (S && S.need ? pollsEntry() : '') +
+    svcGrp('Будинок', [
+      svcT('Заявки', ic('tool', '#fff', 24), 're', "ui.ptab='open';go('problems')", { b: openN, k: 'ремонт проблема' }),
+      (S || (D.polls || []).length) ? svcT('Голосування', ic('vote', '#fff', 24), 'vi', pollAct, { b: S && S.need ? '!' : pollNeed, alarm: S && S.need, k: 'опитування' }) : '',
+      svcT('Світло', ic('bulb', '#23262B', 24), 'ye', "go('light')", { k: 'поверхи генератор' }),
+      svcT('Довідник', BOOK_IC, 'bl', "go('useful')", { k: 'телефони консьєрж сантехнік диспетчер' }),
+      svcT('Чат будинку', ic('chat', '#fff', 24), 'te', "openChat('general')", { k: 'група' }),
+      typeof waterOk === 'function' && waterOk() ? svcT('Вода', '<span style="font-size:24px">💧</span>', 'bl', 'waterOpen()', { k: 'доставка замовити' }) : '',
+      payOn() && !tenant ? svcT('Внесок', MONEY_IC, 'gr', 'paySheet()', { k: 'внести генератор пальне оплата гроші' }) : ''
+    ]) +
+    svcGrp('Сусіди', [
+      svcT('Новина сусідам', '<span style="font-size:24px">📣</span>', 'or', 'nbrNew()', { b: nbrList().length || '', by: 1, k: 'оголошення новина поділитися' }),
+      (bizArr().length || me.isAdmin) ? svcT('Бізнеси поруч', ic('shop', '#fff', 24), 'pi', "go('biz')", { k: 'акції знижки' }) : '',
+      svcT('Запросити гостя', ic('share', '#fff', 24), 'gr', 'guestOpen()', { k: 'посилання друг' }),
+      svcT('Посилання бізнесу', ic('link', '#fff', 24), 'sl', 'codeOpen()', { k: 'код' })
+    ]) +
+    svcGrp('Дозвілля', [
+      svcT('Ігри', GAME_IC, 'vi', "go('games')", { k: 'тетріс косинка еліас крокодил' }),
+      svcT('Атмосфера', ATM_IC, 'dk', 'atmOpen(event)', { k: 'музика звуки тема' })
+    ]) +
+    svcGrp('Застосунок', [
+      (homeDesk() && !DEMO) || homeSt === 'added' ? '' : svcT('Значок на екран', HOME_IC, 'ye', 'homeSheet()', { k: 'головний екран' }),
+      me.isAdmin ? svcT('Керування', ic('shield', '#fff', 24), 'dk', "go('admin')", { k: 'адмін панель' }) : ''
+    ]) +
+    '<div class="empty" id="svnone" style="display:none">Нічого не знайшли</div>' +
+    '<div class="svhint">Свайп уліво — назад на «Будинок»</div>';
+}
+function svcFind(q) {
+  q = String(q || '').trim().toLowerCase();
+  let any = 0;
+  document.querySelectorAll('#scr .svgrp').forEach(g => {
+    let n = 0;
+    g.querySelectorAll('.svt').forEach(t => { const ok = !q || t.dataset.q.indexOf(q) >= 0; t.classList.toggle('hide', !ok); if (ok) n++; });
+    g.classList.toggle('hide', !n); any += n;
+  });
+  const e = document.getElementById('svnone'); if (e) e.style.display = any ? 'none' : '';
+}
+function svcEntry() {
+  return '<button class="gent" onclick="go(\'svc\')"><span class="ic" style="background:' + SVC_C.ye + ';color:#23262B">' + SVC_GRID + '</span><span><span class="t" style="display:block">Усі сервіси</span><span class="s" style="display:block">Дошка, довідник, ігри, гості… або свайп управо на «Будинку»</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>';
+}
+// один раз підказуємо, що ліворуч від «Будинку» є «Сервіси»
+function svcHint() {
+  if (route !== 'home' || isGuest() || document.body.classList.contains('spl-on')) return;
+  try { if (localStorage.getItem('b8_svh')) return; localStorage.setItem('b8_svh', '1'); } catch (e) { return; }
+  setTimeout(() => {
+    if (route !== 'home') return;
+    const pk = swEl('peek', 'peek'); pk.className = 'peek l'; pk.innerHTML = SVC_GRID + 'Сервіси';
+    pk.animate([{ opacity: 0, transform: 'translateX(-40px) scale(.85)' }, { opacity: 1, transform: 'none', offset: .25 }, { opacity: 1, transform: 'translateX(8px)', offset: .5 }, { opacity: 1, transform: 'none', offset: .75 }, { opacity: 0, transform: 'translateX(-40px) scale(.85)' }], { duration: 2600, easing: 'ease-in-out' });
+    toast('Новинка: свайпніть управо — там усі сервіси');
+  }, 1500);
+}
+
 // ---------- екрани ----------
 function render() {
   if (!D) { $app.innerHTML = skeleton(); return; }
@@ -2828,7 +3033,7 @@ function render() {
   const gm = isGuest();
   if (gm && ['day', 'biz', 'me', 'games', 'game', 'bizEdit'].indexOf(route) < 0) { route = 'day'; stack = []; }
   if ($app.dataset.mode !== (gm ? 'g' : 'r')) { $app.innerHTML = ''; $app.dataset.mode = gm ? 'g' : 'r'; }
-  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
+  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { svc: svcScreen, ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
   let scr = document.getElementById('scr');
   if (!scr) { $app.innerHTML = '<div class="screen" id="scr"></div>' + tabs(); scr = document.getElementById('scr'); }
   const anim = ui.anim; ui.anim = '';
@@ -2874,15 +3079,15 @@ function tabs() {
   const t = isGuest() ? [['day', 'sun', 'Сьогодні'], ['biz', 'shop', 'Бізнеси'], ['me', 'user', D.me.state === 'biz' ? 'Мій бізнес' : 'Кабінет']] : [['home', 'home', 'Будинок'], ['day', 'sun', 'Сьогодні'], ['new', 'plus', 'Повідомити'], ['me', 'user', 'Кабінет']];
   TAB_KEYS = t.map(x => x[0]);
   const cur = tabCur();
-  return '<nav class="tabs' + (t.length === 3 ? ' g3' : '') + (cur === 'new' ? ' nopill' : '') + '" id="nav" style="--i:' + Math.max(0, TAB_KEYS.indexOf(cur)) + '"><i class="pill" aria-hidden="true"></i>' + t.map(x => x[0] === 'new'
+  return '<nav class="tabs' + (t.length === 3 ? ' g3' : '') + (cur === 'new' || cur === 'svc' ? ' nopill' : '') + '" id="nav" style="--i:' + Math.max(0, TAB_KEYS.indexOf(cur)) + '"><i class="pill" aria-hidden="true"></i>' + t.map(x => x[0] === 'new'
     ? '<button class="plus" onclick="report()"><span class="pb">' + ic('plus', '#23262B', 22) + '</span>' + x[2] + '</button>'
     : '<button class="' + (cur === x[0] ? 'on' : '') + '" onclick="go(\'' + x[0] + '\')">' + ic(x[1], null, 20) + x[2] + '</button>').join('') + '</nav>';
 }
 function setNav() {
   const nav = document.getElementById('nav'); if (!nav) return;
   const cur = tabCur();
-  nav.classList.toggle('nopill', cur === 'new');
-  if (cur !== 'new') nav.style.setProperty('--i', Math.max(0, TAB_KEYS.indexOf(cur)));
+  nav.classList.toggle('nopill', cur === 'new' || cur === 'svc');
+  if (cur !== 'new' && cur !== 'svc') nav.style.setProperty('--i', Math.max(0, TAB_KEYS.indexOf(cur)));
   Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b, k) {
     const on = TAB_KEYS[k] === cur;
     b.classList.toggle('on', on);
@@ -3074,9 +3279,9 @@ function lightCard() {
   const sig = JSON.stringify([L, D.light && D.light.floors]);
   const animate = !ui.stale && ui.lightSig !== sig; if (animate && ui.lightSig) haptic('soft'); ui.lightSig = sig;
   const title = k.on ? k.on + ' з ' + k.all + ' поверхів зі світлом' : (Object.values(L).some(x => x.status !== 'unknown') ? 'Світла немає' : 'Поки невідомо');
-  let h = '<div class="lightc' + (ui.stale ? ' stale' : '') + '"><div class="sr" role="heading" aria-level="2" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Світло в будинку: ' + (ui.stale ? 'оновлюю статус' : title) + '</div>' +
-    lmodeHtml() + (heatOn() ? '' : genPill()) + facadeHtml(animate, true);
-  if (heatOn()) return h + heatPanel() + '</div>';
+  let h = '<div class="lightc lcw' + (lcCol() ? ' col' : '') + (ui.stale ? ' stale' : '') + '"><div class="sr" role="heading" aria-level="2" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Світло в будинку: ' + (ui.stale ? 'оновлюю статус' : title) + '</div>' +
+    lcHead() + '<div class="lcb"><div class="lci">' + lmodeHtml() + (heatOn() ? '' : genPill()) + facadeHtml(animate, true);
+  if (heatOn()) return h + heatPanel() + '</div></div></div>';
   if (me.entrance && mf) {
     const x = floorSt(me.entrance, mf);
     const mine = ui.myLight || (D.light && D.light.mine);
@@ -3092,7 +3297,7 @@ function lightCard() {
       '<button class="btn' + (mine === 'off' ? ' poff' : '') + '" onclick="markLight(false)">' + ic('nobulb', null, 18) + 'Нема</button></div>' +
       '<div class="sub" style="font-weight:500">' + esc(sub) + '</div>' + pend + '</div>';
   }
-  return h + '</div>';
+  return h + '</div></div></div>';
 }
 // ---------- екран «Світло по поверхах» ----------
 function openLight(sn) { haptic('soft'); ui.lsecV = sn; go('light'); }
@@ -3207,7 +3412,7 @@ function gDayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips"><span>' + (D.me.state === 'biz' ? '🏪 Бізнес-акаунт' : '👋 Ви в гостях у Русанівській гавані') + '</span>' +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    bizDay() + qdayCard() + tipCard(d) + gameOfDay(d) +
+    bizDay() + tipCard(d) + gameOfDay(d) +
     '<div class="label">Дозвілля</div>' + gamesEntry();
 }
 // гість / бізнес: кабінет
@@ -4450,8 +4655,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (D.me.isAdmin && visT() ? '<span onclick="visOpen()" style="cursor:pointer"><i class="dot"></i>Сьогодні ' + visT().t + ' ' + plural(visT().t, 'захід', 'заходи', 'заходів') + ' ›</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    ovNudge() + waterDay() + qdayCard() + bizDay() + tipCard(d) + gameOfDay(d) +
-    '<div class="label">Нове на дошці</div>' + boardFresh() + boardEntry() +
+    ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + gameOfDay(d) +
     '<div class="label">Дозвілля</div>' + gamesEntry() +
     (D.polls && D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft);box-shadow:none">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування будинку</span><span class="s" style="display:block">' + (D.polls.some(p => p.open) ? 'Триває голосування' : 'Результати минулих') + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '');
 }
@@ -5513,8 +5717,7 @@ function cabinet() {
     flatCard() +
     '<div class="label">Мої заявки</div>' +
     (mine.length ? mine.map(p => '<div class="card" role="button" tabindex="0" onclick="ui.ptab=\'' + (p.status === 'Вирішено' ? 'done' : 'open') + '\';go(\'problems\')"><div class="row"><div><div style="font-weight:700">' + esc(p.category) + '</div><div class="sub" style="font-weight:500">№ ' + p.id + ' · ' + ago(p.created) + '</div></div><span class="tag ' + (p.status === 'Вирішено' ? 'ok' : p.status === 'В роботі' ? 'yel' : 'bad') + '">' + esc(p.status) + '</span></div></div>').join('') : '<div class="empty">Заявок ще немає</div>') +
-    '<div class="label">Ще</div>' + boardEntry() + bizEntry() + guestEntry() + codeEntry() + usefulEntry() + pollsEntry() + gamesEntry() + homeRow() + atmRow() +
-    '<div class="chips">' + chatBtn('general', 'Чат будинку') + '</div>' +
+    '<div class="label">Ще</div>' + pollsEntry() + svcEntry() +
     '<div style="font-size:12px;color:var(--muted);line-height:1.5">Телефон і ПІБ бачить лише адміністратор. Змінити квартиру чи статус можна через адміністратора. Сповіщення про ваші заявки приходять у чат із ботом.</div>';
 }
 // ---------- паливо / ключ від ліфта (добровільний внесок) ----------
@@ -6634,6 +6837,8 @@ function demoApi(action, d) {
         { id: 1, t: now - 40 * 60000, act: now - 30 * 60000, sec: 0, type: 'water', det: 'гаряча', n: 7, ok: 1, own: false, too: true, myOk: false, reply: '', replyAt: 0, closed: '', ticket: 0, apt: '45' }
       ],
       ads: [
+        { id: 6, t: now - 3 * H, cat: 'news', title: 'У суботу ліпимо сніговика', text: 'У суботу о 12:00 ліпимо сніговика у дворі біля 2 секції — приходьте з дітьми! Беру термос з какао ☕', price: '', contact: '', name: 'Оксана', sec: 2, own: false, apt: '' },
+        { id: 5, t: now - 26 * H, cat: 'news', title: 'Знайшли ключі', text: 'Знайшли ключі з брелоком-ведмедиком біля ліфта 3 секції. Віддали консьєржу.', price: '', contact: '', name: 'Ігор', sec: 3, own: false, apt: '' },
         { id: 4, t: now - 2 * H, cat: 'meet', title: 'Шукаю компанію для ранкових пробіжок', text: 'Бігаю по набережній о 7:00, 5 км, спокійний темп. Буду рада компанії!', price: '', contact: '@olena_run', name: 'Оксана', sec: 3, own: false, apt: '' },
         { id: 3, t: now - 20 * H, cat: 'book', title: 'Віддам дитячі книжки', text: 'Близько 30 книжок для 3–7 років, у гарному стані.', price: '', contact: '+380671112233', name: 'Ігор', sec: 2, own: false, apt: '305' },
         { id: 2, t: now - 40 * H, cat: 'sell', title: 'Павербанк 30 000 мА·год', text: 'Користувався місяць, повний комплект.', price: '900 грн', contact: '@olena_k', name: 'Олена', sec: 2, own: true, apt: '217' },
