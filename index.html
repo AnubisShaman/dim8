@@ -3648,7 +3648,7 @@ function ovBars(o) {
 }
 function ovCard(o) {
   const st = o.me ? o.me.st : '';
-  const tag = !o.open ? '<span class="tag">Завершено</span>' : st === 'зараховано' ? '<span class="tag ok">Ваш голос зараховано</span>' : st === 'підписано' ? '<span class="tag yel">На перевірці</span>' : o.me ? '<span class="tag bad">Потрібен ваш голос</span>' : '';
+  const tag = !o.open ? '<span class="tag">Завершено</span>' : st === 'зараховано' ? '<span class="tag ok">Ваш голос зараховано</span>' : st === 'підписано' ? '<span class="tag ok">Ваш голос враховано</span>' : o.me ? '<span class="tag bad">Потрібен ваш голос</span>' : '';
   return '<button class="card ovc" onclick="ui.ovK=\'' + o.key + '\';ui.ovA=null;go(\'ov\')"><div class="row"><span class="ovl">⚖️ Офіційне опитування</span>' + tag + '</div><b class="ovh">' + esc(o.title) + '</b>' +
     ovBars(o) + '<div class="sub" style="font-weight:600">' + (o.open ? 'До ' + dmy(o.until) + ' · ' : '') + 'рахуємо за площею, потрібно більше 50% від ' + m2(o.base) + '</div></button>';
 }
@@ -3705,7 +3705,7 @@ function ovScreen() {
       : me && me.a ? '<div class="sub" style="font-weight:700">Ваша відповідь: ' + (OV_A.find(a => a[0] === me.a[i]) || ['', '—'])[1] + '</div>' : '') + '</div>').join('');
   if (me && o.open) {
     if (st === 'зараховано') h += '<div class="card own-ok" style="gap:6px">✓ Ваш листок підписано й зараховано<span>Голос: ' + m2(me.va) + '</span></div>';
-    else if (st === 'підписано') h += '<div class="card ovs" style="gap:12px">' + ovStepRow(1, 'done', 'Власника підтверджено') + ovStepRow(2, 'done', 'Відповіді збережено') + ovStepRow(3, 'done', 'Листок отримано') + ovStepRow(4, 'done', 'Підписано') + ovStepRow(5, 'done', 'Файл завантажено', 'Адміністратор перевіряє підпис — після цього голос зарахується.') + '</div>';
+    else if (st === 'підписано') h += '<div class="card ovs" style="gap:12px">' + ovStepRow(1, 'done', 'Власника підтверджено') + ovStepRow(2, 'done', 'Відповіді збережено') + ovStepRow(3, 'done', 'Листок отримано') + ovStepRow(4, 'done', 'Підписано') + ovStepRow(5, 'done', 'Голос враховано', 'Підписаний листок отримано — ваш голос уже в підсумку. Адміністратор може додатково звірити підпис.') + '</div>';
     else {
       if (st === 'відхилено') h += '<div class="gnote" style="color:var(--bad)">Листок відхилено' + (me.note ? ': ' + esc(me.note) : '') + '. Оберіть відповіді й підпишіть ще раз.</div>';
       const saved = st === 'чернетка' && me.a && me.a.join() === A.join(), P = saved ? ovStepGet(o.key) : {}, got = !!P.pdf, signed = !!P.sign;
@@ -3739,12 +3739,12 @@ function ovMyState() {
     if (!o.me) { if (O && !(O.mine && O.mine.ok) && !ovNoGet(o.key)) return { o: o, k: 'owner', need: true, t: '⚖️ Офіційне: підтвердіть, що ви власник' }; continue; }
     const st = o.me.st;
     if (st === 'зараховано') continue;
-    if (st === 'підписано') return { o: o, k: 'check', need: false, t: '⏳ Офіційне: листок на перевірці' };
+    if (st === 'підписано') continue;
     if (st === 'чернетка') return { o: o, k: 'draft', need: true, t: '⚠️ Офіційне: голос ще не враховано — підпишіть' };
     if (st === 'відхилено') return { o: o, k: 'bad', need: true, t: '⚠️ Офіційне: листок відхилено — підпишіть ще раз' };
     return { o: o, k: 'vote', need: true, t: '⚖️ Офіційне: потрібен ваш голос' };
   }
-  const done = L.find(o => o.me && o.me.st === 'зараховано');
+  const done = L.find(o => o.me && (o.me.st === 'зараховано' || o.me.st === 'підписано'));
   return done ? { o: done, k: 'ok', need: false, t: '✓ Офіційне: ваш голос зараховано' } : null;
 }
 function pollsEntry() {
@@ -3760,7 +3760,7 @@ function ovStatusBanner(o) {
   const me = o.me; if (!me || !o.open) return '';
   const st = me.st;
   if (st === 'зараховано') return '<div class="ovban ok"><b>✓ Ваш голос зараховано</b><span>' + m2(me.va) + ' враховано в підсумку. Квитанцію надіслав бот.</span></div>';
-  if (st === 'підписано') return '<div class="ovban wait"><b>⏳ Листок на перевірці</b><span>Підпис отримано. Бот напише, щойно голос зарахується.</span></div>';
+  if (st === 'підписано') return '<div class="ovban ok"><b>✓ Ваш голос враховано</b><span>' + m2(me.va) + ' уже в підсумку. Квитанцію надіслав бот.</span></div>';
   if (st === 'чернетка') return '<div class="ovban warn"><b>⚠️ Голос ще НЕ враховано</b><span>Відповіді збережено, але без підпису в Дії вони не рахуються. Залишилось 3 кроки нижче.</span></div>';
   if (st === 'відхилено') return '<div class="ovban warn"><b>⚠️ Листок відхилено</b><span>' + esc(me.note || 'Підпишіть ще раз') + '</span></div>';
   return '<div class="ovban warn"><b>⚖️ Потрібен ваш голос</b><span>Ваш голос — ' + m2(me.va) + '. Це займе 3 хвилини.</span></div>';
@@ -3840,7 +3840,7 @@ function ovUploadFile(inp) {
   r.onload = async () => {
     const d = String(r.result).split(',')[1] || ''; if (busy) return;
     busy = true; $app.classList.add('is-busy');
-    try { D = await api('ovUpload', { key: ui.ovK, name: f.name, data: d }); const au = D.ovAuto; delete D.ovAuto; save(); render(); haptic('ok'); window.scrollTo(0, 0); if (au) { ovDoneOpen(); } else toast('Підписаний листок прийнято — адміністратор звірить підпис'); }
+    try { D = await api('ovUpload', { key: ui.ovK, name: f.name, data: d }); const au = D.ovAuto; delete D.ovAuto; save(); render(); haptic('ok'); window.scrollTo(0, 0); ovDoneOpen(); }
     catch (e) { haptic('err'); ovUploadFail(f.name, e.message || 'Не вдалося завантажити'); }
     finally { busy = false; $app.classList.remove('is-busy'); }
   };

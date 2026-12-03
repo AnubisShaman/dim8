@@ -83,7 +83,7 @@ async function load() {
     $('who').innerHTML = '<div><b>' + x.name.replace(/</g, '') + '</b><div class="sub">Обʼєкт ' + x.obj + ' · ваш голос ' + x.va + ' м²</div></div><div class="ans">' + x.q.map((q, i) => '<div><span>' + (i + 1) + '. ' + q.t.replace(/</g, '') + '</span><b>' + q.a + '</b></div>').join('') + '</div>';
     $('who').classList.remove('hide');
     if (x.st === 'зараховано') return finish(true);
-    if (x.st === 'підписано') return finish(false);
+    if (x.st === 'підписано') return finish(true);
     $('steps').classList.remove('hide'); $('pc').classList.remove('hide'); setStep(st);
   } catch (e) { $('title').textContent = 'Підпис листка'; err(e.message); }
 }
@@ -107,7 +107,7 @@ $('f3').onchange = () => {
   const b = $('b3'), t = b.firstChild; t.textContent = 'Надсилаємо…'; $('err').classList.add('hide');
   const r = new FileReader();
   r.onload = async () => {
-    try { const x = await call({ a: 'upload', name: f.name, data: String(r.result).split(',')[1] || '' }); setStep(3); finish(x.auto); }
+    try { const x = await call({ a: 'upload', name: f.name, data: String(r.result).split(',')[1] || '' }); setStep(3); finish(true); }
     catch (e) { err(e.message); t.textContent = '📎 Обрати підписаний файл'; }
   };
   r.readAsDataURL(f);
