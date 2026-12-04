@@ -6080,7 +6080,7 @@ function cabinet() {
       '<div style="display:flex;align-items:center;gap:8px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600">' + ic('shield', '#1E6B4A', 18) + (me.family ? 'Додано мешканцем квартири' : 'Підтверджено адміністратором') + '</div>' : '') +
     '</div>' +
     fuelCard() + genCard() +
-    (me.isAdmin ? '<button class="btn graph" onclick="go(\'admin\')">Панель адміністратора</button>' + '<button class="btn ghost" onclick="go(\'genfund\')">🔌 Генератор: внески і депозити</button>' + (D.fuel && D.fuel.admin ? '<button class="btn ghost" onclick="go(\'fuel\')">⛽ Внесок на пальне' + ((D.fuel.admin.unknown || []).length ? ' · без квартири ' + D.fuel.admin.unknown.length : '') + '</button>' : '') : '') +
+    (me.isAdmin ? '<button class="btn graph" onclick="go(\'admin\')">Панель адміністратора</button>' + (D.fuel && D.fuel.admin ? '<button class="btn ghost" onclick="go(\'fuel\')">⛽ Внесок на пальне' + ((D.fuel.admin.unknown || []).length ? ' · без квартири ' + D.fuel.admin.unknown.length : '') + '</button>' : '') : '') +
     flatCard() +
     (mine.length ? '<div class="label">Мої заявки</div>' + mine.map(p => '<div class="card" role="button" tabindex="0" onclick="ui.ptab=\'' + (p.status === 'Вирішено' ? 'done' : 'open') + '\';go(\'problems\')"><div class="row"><div><div style="font-weight:700">' + esc(p.category) + '</div><div class="sub" style="font-weight:500">№ ' + p.id + ' · ' + ago(p.created) + '</div></div><span class="tag ' + (p.status === 'Вирішено' ? 'ok' : p.status === 'В роботі' ? 'yel' : 'bad') + '">' + esc(p.status) + '</span></div></div>').join('') : '') +
     '<div class="label">Ще</div>' + pollsEntry() + svcEntry() +
@@ -6194,7 +6194,7 @@ function fuelCard() {
       '<div style="font-weight:800">кв ' + esc(D.me.apt) + '</div></div><button class="btn sm ghost" onclick="copyText(\'кв ' + esc(D.me.apt) + '\',\'Скопійовано\')">' + ic('copy', null, 16) + '</button></div>';
     if (k !== 'claimed') h += '<button class="btn ghost" onclick="fuelClaim()">Я вже оплатив(ла)</button>';
   }
-  h += '<div class="sub" style="font-weight:500">🔑 Внесли 10 500: <b>' + (f.genFull || 0) + ' кв.</b></div>';
+  if (f.genFull != null) h += '<div class="sub" style="font-weight:500">🔑 Внесли 10 500: <b>' + (f.genFull || 0) + ' кв.</b></div>';
   if (f.updated) h += '<div style="font-size:11px;color:var(--muted)">Оплати оновлено ' + esc(fmtUpd(f.updated)) + '</div>';
   if (fpubOk()) h += '<button class="btn ghost" onclick="ui.fpm=\'\';go(\'fpub\')">Куди йдуть внески ›</button>';
   return h + '</div>';
@@ -7234,7 +7234,7 @@ function demoApi(action, d) {
         sum: /fuel=part/.test(q) ? 1000 : /fuel=on/.test(q) ? 1500 : 0, key: (q.match(/fuel=(\w+)/) || [0, Date.now() < new Date(2027, 0, 5).getTime() ? 'grace' : 'off'])[1], lastPay: { date: now - 30 * 24 * H, sum: 1500 },
         admin: /admin=1/.test(q) ? demoFuelAdmin(now, H) : null },
       osbb: /admin=1/.test(q) ? demoOsbb() : undefined,
-      genFund: demoGen(me, /admin=1/.test(q)),
+      genFund: null,
       good: { num: { n: '×10', t: 'Популяція синіх китів в Антарктиці зросла в 10 разів після заборони китобійного промислу', d: 'Від 418 китів у 1973 році їх стало в рази більше — науковці називають це однією з найкращих історій відновлення.', u: 'https://www.goodnewsnetwork.org/', tag: 'Тварини' }, smile: { t: 'Котик, якого врятувала команда поїзда, став почесним начальником станції в Японії', d: 'Бездомного кота виходили працівники залізниці, і тепер він зустрічає пасажирів у формі.', u: 'https://www.goodnewsnetwork.org/', tag: 'Тварини' }, r: { wow: 14, love: 9, clap: 6, smile: 23 }, mine: '' },
       qday: { k: 3, c: [14, 9, 6, 3], p: null, mine: -1 },
       _pub: 1,
