@@ -6184,7 +6184,7 @@ function fuelCard() {
     if (!(D.genFund && D.genFund.paid !== undefined && D.genFund.left > 0)) h += '<button class="btn yellow" onclick="paySheet()">Внести внесок</button>';
     if (k !== 'claimed') h += '<button class="btn ghost" onclick="fuelClaim()">Я вже оплатив(ла)</button>';
   }
-  else if (k !== 'on') {
+  else if (k !== 'on' && (f.link || f.card)) {   // без реквізитів (8 будинок) — лише статус, без кнопок оплати
     const left = Math.max(0, amt - Math.round(f.sum || 0));
     h += '<div style="font-size:13px;line-height:1.45;color:var(--graph)">Добровільний внесок на пальне — <b>' + fmtMoney(amt) + ' грн</b> з квартири на місяць.</div>';
     if (f.link) h += '<button class="btn yellow" onclick="payFuel()">Внести ' + fmtMoney(k === 'part' ? left : amt) + ' грн у банку</button>';
