@@ -3113,7 +3113,8 @@ function gate() {
 }
 function openBot() {
   const url = 'https://t.me/' + CONFIG.BOT_USERNAME;
-  if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); tg.close(); } else location.href = url;
+  // без tg.close(): інакше Telegram показує те, що лежало під нами (інший застосунок), а не чат бота
+  if (tg && tg.openTelegramLink && tg.initData) tg.openTelegramLink(url); else location.href = url;
 }
 
 // нижня панель: 3 вкладки + «Повідомити» по центру (сигнал або заявка)
@@ -6992,6 +6993,16 @@ const USEFUL_HOWTO = [
   ['Питання щодо рахунку', 'Абонентський відділ керуючої компанії відповідає у Viber — розділ «Керуюча компанія» вище.']
 ];
 function openLink(h) { if (/^https?:/.test(h) && tg && tg.openLink) { tg.openLink(h); return false; } return true; }
+// Страховка: будь-яке звичайне посилання без свого onclick відкриваємо засобами Telegram —
+// t.me через openTelegramLink (Telegram сам перемикає вікна), решту — у браузері. Так застосунок не «перестрибує».
+document.addEventListener('click', e => {
+  if (!tg || !tg.initData) return;
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || a.hasAttribute('onclick') || a.hasAttribute('download')) return;
+  const h = a.getAttribute('href') || '';
+  if (/^https:\/\/t\.me\//.test(h) && tg.openTelegramLink) { e.preventDefault(); tg.openTelegramLink(h); }
+  else if (/^https?:/.test(h) && tg.openLink) { e.preventDefault(); tg.openLink(h); }
+}, true);
 
 // ---------- адмін ----------
 function admin() {
