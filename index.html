@@ -385,14 +385,61 @@ body.loading::after{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-
 .wxchip{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:#23262B;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .wxchip b{font-size:14px;letter-spacing:-.02em}
 .sky.night .wxchip{background:rgba(30,40,60,.55);color:#EEF1F6}
-/* генератор «дихає» */
-.genbox{position:absolute;left:12px;bottom:12px;display:flex;align-items:flex-end;gap:2px;z-index:2}
-.genbox .gn{width:22px;height:16px;border-radius:4px;background:#2E3A33;box-shadow:inset 0 0 0 1.5px #43A36C;display:flex;align-items:center;justify-content:center}
-.genbox .gn i{width:6px;height:6px;border-radius:50%;background:#5CE39A;box-shadow:0 0 8px #5CE39A;animation:gblink 1.6s ease-in-out infinite}
-@keyframes gblink{50%{opacity:.45}}
-.genbox .puff{position:absolute;left:14px;bottom:14px;width:8px;height:8px;border-radius:50%;background:rgba(150,160,170,.55);animation:puff 2.6s ease-out infinite}
-.genbox .puff:nth-child(3){animation-delay:1.3s}
-@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.8}100%{transform:translate(6px,-26px) scale(1.8);opacity:0}}
+/* генератор у дворі: зʼявляється, лише коли працює (картинки й 3D — gen/, збірка tools/gen3d) */
+.gy{position:relative;display:flex;align-items:center;gap:12px;width:calc(100% + 20px);margin:0 -10px -10px;padding:18px 14px 12px 10px;border:0;border-radius:0 0 22px 22px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:linear-gradient(180deg,transparent 0,transparent 32px,rgba(35,38,43,.07) 32px,rgba(35,38,43,.12) 100%);-webkit-tap-highlight-color:transparent}
+.gy:active .gy-m{transform:scale(.97)}
+.gy-c{position:absolute;left:22px;right:12.5%;top:8px;height:3px;border-radius:2px;background:#8D949E;overflow:hidden}
+.gy-c i{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,#FFCF4A 45%,#FFF1B8 50%,#FFCF4A 55%,transparent 100%) 0 0/50% 100%;background-repeat:no-repeat;width:100%;animation:gyflow 2.4s linear infinite}
+.gy-r{position:absolute;top:0;width:3px;height:9px;margin-left:-1.5px;background:#8D949E}
+.gy-r.dn{left:23.5px;top:8px;height:44px}
+@keyframes gyflow{from{transform:translateX(-50%)}to{transform:translateX(100%)}}
+.gy-m{position:relative;width:124px;aspect-ratio:420/400;flex-shrink:0;transition:transform .2s var(--spring)}
+.gy-m::before{content:"";position:absolute;left:4%;right:2%;bottom:1%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(15,18,24,.5),transparent)}
+.gy-b{position:absolute;inset:0;background:url(gen/body.webp) 0 0/100% 100% no-repeat;animation:gyshake .16s steps(2) infinite}
+.gy-f{position:absolute;left:78.35%;top:41.75%;width:18.07%;height:30.6%;overflow:hidden}
+.gy-f i{display:block;width:1200%;height:100%;background:url(gen/fan.webp) 0 0/100% 100% no-repeat;animation:gyfan .42s steps(12) infinite}
+@keyframes gyfan{to{transform:translateX(-100%)}}
+@keyframes gyshake{from{transform:translate(0,0)}to{transform:translate(.3px,-.5px)}}
+.gy-l{position:absolute;left:24.5%;top:12.7%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,60,.95),rgba(255,170,30,.35) 45%,transparent);animation:gyglow 1.5s ease-in-out infinite}
+@keyframes gyglow{0%,100%{opacity:.15}50%{opacity:1}}
+.gy-s{position:absolute;left:63.6%;top:1%;width:11px;height:11px;margin:-8px 0 0 -5px;border-radius:50%;background:rgba(150,158,168,.6);opacity:0;animation:gysmoke 2.7s ease-out infinite}
+.gy-s.b{animation-delay:-.9s}.gy-s.c{animation-delay:-1.8s}
+@keyframes gysmoke{0%{transform:translate(0,4px) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(13px,-34px) scale(2.3);opacity:0}}
+.gy-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:12px}
+.gy-t b{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.gy-t span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.35}
+.gy>svg{flex-shrink:0;opacity:.45;margin-top:12px}
+/* запуск: темний і тихий → здригнувся, чорний дим → струм пішов до секцій */
+.gy.pre .gy-b,.gy.pre .gy-f{filter:brightness(.62) saturate(.6)}
+.gy.pre .gy-b,.gy.pre i,.gy.pre .gy-l,.gy.pre .gy-s{animation-play-state:paused}
+.gy.pre .gy-c i,.gy.pre .gy-l,.gy.pre .gy-s{visibility:hidden}
+.gy.go .gy-m{animation:gykick .95s ease-out}
+.gy.go .gy-b,.gy.go .gy-f{animation:gylit 1s ease-out backwards}
+.gy.go .gy-f i{animation:gyfan 1.5s steps(12) 1,gyfan .42s steps(12) 1.5s infinite}
+.gy.go .gy-s{animation:gyburst 1.5s ease-out backwards}.gy.go .gy-s.b{animation-delay:.16s}.gy.go .gy-s.c{animation-delay:.34s}
+.gy.go .gy-c i{animation:gyflow 1.1s ease-in .7s backwards}
+.gy.go .gy-t b,.gy.go .gy-t span{animation:gytx .5s ease-out .8s backwards}.gy.go .gy-t span{animation-delay:.92s}
+@keyframes gykick{0%,12%{transform:none}18%{transform:translate(-2px,1px) rotate(-1.4deg)}26%{transform:translate(2px,-2px) rotate(1.3deg)}34%{transform:translate(-2px,0) rotate(-1deg)}44%{transform:translate(1.5px,-1px) rotate(.8deg)}56%{transform:translate(-1px,0) rotate(-.5deg)}100%{transform:none}}
+@keyframes gylit{0%,15%{filter:brightness(.62) saturate(.6)}45%{filter:brightness(1.2)}100%{filter:none}}
+@keyframes gyburst{0%{transform:translate(0,4px) scale(.6);opacity:0;background:rgba(58,62,70,.9)}20%{opacity:.95;background:rgba(58,62,70,.9)}100%{transform:translate(18px,-46px) scale(3.6);opacity:0;background:rgba(150,158,168,.5)}}
+@keyframes gytx{from{opacity:0;transform:translateX(8px)}}
+/* шторка з живою 3D-моделлю */
+.g3w{position:relative;height:min(46vh,330px);border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,#DDE3EA 85%)}
+.g3w canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;opacity:0;transition:opacity .45s}
+.g3w.rdy canvas{opacity:1}
+.g3w img{position:absolute;left:50%;top:50%;width:210px;max-width:62%;transform:translate(-50%,-50%);transition:opacity .35s}
+.g3w.rdy img{opacity:0}
+.g3w em{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-style:normal;font-size:12px;font-weight:600;color:#5F6670;pointer-events:none;opacity:0;transition:opacity .4s}
+.g3w.rdy em{opacity:1}
+:root[data-theme="dark"] .g3w,:root[data-atmo] .g3w{background:radial-gradient(circle at 50% 38%,#3A4350 0%,#14181E 85%)}
+:root[data-theme="dark"] .g3w em,:root[data-atmo] .g3w em{color:#AEB6C1}
+:root[data-theme="dark"] .gy,:root[data-atmo] .gy{background:linear-gradient(180deg,transparent 0,transparent 32px,rgba(255,255,255,.05) 32px,rgba(255,255,255,.09) 100%)}
+:root[data-theme="dark"] .gy-c,:root[data-theme="dark"] .gy-r{background:#565D68}
+.g3i{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3i div{background:var(--soft);border-radius:16px;padding:11px 14px}
+.g3i span{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.g3i b{display:block;font-size:18px;font-weight:800;margin-top:1px}
+@media (max-width:350px){.gy{gap:8px}.gy-m{width:104px}.gy-t b{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.gy *,.gy.go *{animation:none!important}.gy-s,.gy-c i{display:none}}
 /* привітання */
 .greet{font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
 @keyframes greetin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -403,7 +450,7 @@ body.loading::after{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-
 @keyframes sheen{to{transform:translateX(110%)}}
 @keyframes cntpop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:none}}
 .in-bars .cnt-win{display:inline-block;animation:cntpop 420ms var(--spring) 480ms backwards}
-@media (prefers-reduced-motion:reduce){.sky .cl,.sky .drop,.sky .flake,.genbox .gn i,.genbox .puff,.greet,.in-bars .bar i.win::after,.in-bars .cnt-win{animation:none!important}.sky .drop,.sky .flake,.genbox .puff{display:none}}
+@media (prefers-reduced-motion:reduce){.sky .cl,.sky .drop,.sky .flake,.greet,.in-bars .bar i.win::after,.in-bars .cnt-win{animation:none!important}.sky .drop,.sky .flake{display:none}}
 
 /* ===== Темна тема ===== */
 :root{--sky-end:#F7F8FA;--fac1:#F7F8FA;--fac2:#E9ECF0;--tw1:#D9DDE3;--tw2:#CDD2D9;--twbase:#B9BFC7;--twtxt:#5F6670;--twcnt:#3A3F47}
@@ -1072,6 +1119,15 @@ button.onl{border:0;background:none;padding:0;font:inherit;font-size:12px;font-w
 .wtr .wi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(76,141,246,.14);flex:none}
 .wtr b{display:block;font-size:15.5px}.wtr span{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}.wtr .wa{margin-left:auto;font-size:22px;color:var(--muted)}
 .wtr.on{border-color:#4C8DF6}
+.wtr.soon{cursor:default;box-shadow:none}.wtr.soon .wi{opacity:.55}
+.wtr .wsn{display:inline-block;margin:0 0 0 auto;flex:none;font-size:12px;font-weight:800;color:var(--muted);background:var(--soft);border-radius:999px;padding:6px 11px}
+/* реєстрація в застосунку */
+.regf{display:grid;gap:10px;width:100%;text-align:left}.regf .input{width:100%;box-sizing:border-box}
+.regf .lb{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 -4px}
+.regf .chips .chip{flex:1;justify-content:center;height:46px;font-size:15px}
+.regl{display:flex;flex-direction:column;gap:10px}
+.regl .rq{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-1)}
+.regl .rq b{font-size:16px}.regl .rq .sub a{color:inherit}
 .wst{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0}
 .wst button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);background:var(--card);font-size:26px;font-weight:700;color:inherit;cursor:pointer}
 .wst button:disabled{opacity:.35}
@@ -2552,6 +2608,7 @@ function splClose() {
   document.body.classList.remove('spl-on');
   try { tg && tg.enableVerticalSwipes && tg.enableVerticalSwipes(); } catch (e) {}
   setTimeout(() => { cancelAnimationFrame(S.fxR); S.el.remove(); if (SPL === S) SPL = null; }, 600);
+  setTimeout(genKick, 600);
   homeOffer && setTimeout(homeOffer, 700);
 }
 
@@ -3038,7 +3095,7 @@ function swAfter() {
   if (f) { fab.innerHTML = f.html; fab.setAttribute('onclick', 'haptic();' + f.go); }
   // міряємо новий екран у наступному кадрі — інакше браузер двічі рахує розкладку й вкладка «смикається»
   mini.classList.remove('show'); fab.classList.remove('show');
-  cancelAnimationFrame(swRaf); swRaf = requestAnimationFrame(swScroll); svcHint(); swObserve(); swWarm();
+  cancelAnimationFrame(swRaf); swRaf = requestAnimationFrame(swScroll); svcHint(); swObserve(); swWarm(); genKick();
 }
 // перше відкриття вкладки довге (браузер вантажить шрифти й емодзі) — один раз «прогріваємо» вкладки непомітно, поки людина нічого не натискає
 let swWarmed = false;
@@ -3158,7 +3215,7 @@ function svcScreen() {
     ]) +
     svcGrp('Застосунок', [
       (homeDesk() && !DEMO) || homeSt === 'added' ? '' : svcT('Значок на екран', HOME_IC, 'ye', 'homeSheet()', { k: 'головний екран' }),
-      me.isAdmin ? svcT('Керування', ic('shield', '#fff', 24), 'dk', "go('admin')", { k: 'адмін панель' }) : ''
+      me.isAdmin ? svcT('Керування', ic('shield', '#fff', 24), 'dk', "go('admin')", { b: (D.regs || []).length, k: 'адмін панель заявки реєстрація' }) : ''
     ]) +
     '<div class="empty" id="svnone" style="display:none">Нічого не знайшли</div>' +
     '<div class="svhint">Свайп уліво — назад на «Будинок»</div>';
@@ -3227,12 +3284,52 @@ function gate() {
   const st = D.me.state;
   const title = st === 'pending' ? 'Заявка на розгляді' : st === 'rejected' ? 'Заявку не підтверджено' : st === 'removed' ? 'Доступ закрито' : 'Застосунок мешканців 8 будинку';
   const text = st === 'pending' ? 'Адміністратор перевіряє вашу заявку. Щойно підтвердить, застосунок відкриється.'
-    : st === 'rejected' ? 'Якщо це помилка, напишіть адміністратору або пройдіть реєстрацію ще раз.'
+    : st === 'rejected' ? 'Якщо це помилка, перевірте дані й надішліть заявку ще раз.'
     : st === 'removed' ? 'Вас прибрали з квартири. Якщо це помилка, зверніться до мешканців квартири або адміністратора.'
-    : 'Щоб увійти, підтвердіть, що ви живете тут. Це хвилина в боті і робиться один раз.<br><br>Вас запросили мешканці квартири? Відкрийте посилання-запрошення від них.<br><br>Хочете просто подивитися? Попросіть у знайомих мешканців гостьове посилання — без реєстрації.';
+    : 'Заповніть коротку форму — адміністратор підтвердить, і застосунок відкриється. Вступати в групу чи канал не потрібно.<br><br>Хочете просто подивитися? Попросіть у знайомих мешканців гостьове посилання — без реєстрації.';
   const btn = st === 'pending' ? '<button class="btn ghost" onclick="location.reload()">Перевірити ще раз</button>'
-    : '<button class="btn yellow" onclick="openBot()">Пройти реєстрацію</button>';
+    : regForm();
   return '<div class="center">' + facade() + '<div class="label">8 будинок</div><div class="h1" role="heading" aria-level="1" style="font-size:30px;line-height:1.1">' + title + '</div><div style="color:var(--graph);line-height:1.5">' + text + '</div>' + btn + (st === 'pending' ? '' : codeBox()) + '</div>';
+}
+// форма реєстрації: квартира, хто ви, телефон — без бота й групи
+function regForm() {
+  const r = ui.reg || (ui.reg = { apt: '', own: -1, pib: '', phone: '' });
+  const inp = (k, ph, extra) => '<input class="input" id="rg_' + k + '" aria-label="' + ph + '" placeholder="' + ph + '" value="' + esc(r[k]) + '" oninput="ui.reg.' + k + '=this.value" ' + extra + '>';
+  return '<div class="regf"><div class="lb">Номер квартири</div>' + inp('apt', 'Напр.: 145', 'autocomplete="off" inputmode="numeric" maxlength="4"') +
+    '<div class="lb">Хто ви?</div><div class="chips">' + [[1, 'Власник'], [0, 'Орендар']].map(x => '<button class="chip' + (r.own === x[0] ? ' on' : '') + '" aria-pressed="' + (r.own === x[0]) + '" onclick="ui.reg.own=' + x[0] + ';haptic(\'sel\');render()">' + x[1] + '</button>').join('') + '</div>' +
+    (r.own === 1 ? '<div class="lb">Прізвище та імʼя власника</div>' + inp('pib', 'Шевченко Тарас', 'autocomplete="name" maxlength="80"') : '') +
+    '<div class="lb">Телефон</div>' + inp('phone', '067 123 45 67', 'type="tel" autocomplete="tel" maxlength="20"') +
+    '<button class="btn yellow" style="width:100%" onclick="regGo()">Надіслати заявку</button>' +
+    '<div class="sub" style="font-weight:500;font-size:12.5px">Телефон та імʼя бачить лише адміністратор — щоб перевірити, що ви мешкаєте тут.</div></div>';
+}
+function regGo() {
+  const r = ui.reg, bad = m => { toast(m); haptic('err'); };
+  if (!String(r.apt).trim()) return bad('Вкажіть номер квартири');
+  if (r.own !== 0 && r.own !== 1) return bad('Оберіть: власник чи орендар');
+  if (r.own === 1 && r.pib.trim().split(/\s+/).length < 2) return bad('Вкажіть прізвище та імʼя');
+  if (r.phone.replace(/\D/g, '').length < 9) return bad('Вкажіть номер телефону');
+  const send = () => run('reg', { apt: r.apt.trim(), own: r.own, pib: r.pib.trim(), phone: r.phone.trim() }, 'Заявку надіслано');
+  // дозвіл боту написати, коли заявку схвалять; відмова не заважає
+  let done = false; const once = () => { if (!done) { done = true; send(); } };
+  try { if (tg && tg.initData && tg.requestWriteAccess && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) { tg.requestWriteAccess(once); return; } } catch (e) {}
+  once();
+}
+// адмін: заявки на реєстрацію
+function regAdmin() {
+  const L = D.regs || []; if (!L.length) return '';
+  return '<div class="label">Заявки на реєстрацію · ' + L.length + '</div><div class="regl">' + L.map(r => { const own = /власн/i.test(r.role);
+    return '<div class="rq"><div><b>Кв. ' + esc(r.apt) + '</b> · ' + (r.sec ? 'секція ' + r.sec + ' · ' : '') + esc(r.role) + '</div><div class="sub" style="font-weight:600;line-height:1.5">' + (r.pib ? esc(r.pib) + '<br>' : '') + esc(r.name) + (r.user ? ' · ' + esc(r.user) : '') + '<br><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a> · ' + ago(r.at) + (r.n ? '<br>У квартирі вже зареєстровано: ' + r.n : '') + '</div>' +
+      '<div class="grid2"><button class="btn green" onclick="regDo(' + r.id + ',1,' + (own ? 1 : 0) + ')">Прийняти</button><button class="btn ghost" onclick="regDo(' + r.id + ',0,0)">Відхилити</button></div>' +
+      '<button class="btn sm ghost" onclick="regDo(' + r.id + ',1,' + (own ? 0 : 1) + ')">Прийняти як ' + (own ? 'орендаря' : 'власника') + '</button></div>'; }).join('') + '</div>';
+}
+function regDo(id, ok, own) { const go = () => run('regSet', { id: id, ok: ok, own: own }, ok ? 'Прийнято — мешканець отримає повідомлення' : 'Відхилено'); if (ok) go(); else ask('Відхилити заявку?', y => { if (y) go(); }); }
+function regDay() { const n = D.me.isAdmin && D.regs ? D.regs.length : 0; return n ? '<button class="wtr on" onclick="go(\'admin\')"><span class="wi">📝</span><div><b>Заявки на реєстрацію · ' + n + '</b><span>Підтвердіть нових мешканців</span></div><span class="wa">›</span></button>' : ''; }
+function regDeep() {
+  if (regDeep.done) return;
+  let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('sp') || ''; } catch (e) {}
+  if (sp !== 'reg') { regDeep.done = 1; return; }
+  if (!D || !D.me || !D.me.isAdmin || !D.regs || document.body.classList.contains('spl-on')) return;
+  regDeep.done = 1; go('admin');
 }
 function openBot() {
   const url = 'https://t.me/' + CONFIG.BOT_USERNAME;
@@ -3374,6 +3471,52 @@ function heatTowers(me, mf) {
   return h;
 }
 function heatTowerTap() { haptic('soft'); const H = D.heat; toast('Верхній контур ' + (H.hi.state === 'cold' ? 'не гріє' : 'гріє') + ' · нижній ' + (H.lo.state === 'cold' ? 'не гріє' : 'гріє')); }
+// ---------- генератор у дворі: картинка з 3D-моделі, по тапу — жива модель ----------
+function genDur(t) {
+  const m = Math.max(0, Math.floor((Date.now() - t) / 60000)), H = Math.floor(m / 60), d = Math.floor(H / 24);
+  return d ? d + ' д ' + H % 24 + ' год' : H ? H + ' год' + (m % 60 ? ' ' + m % 60 + ' хв' : '') : m ? m + ' хв' : 'щойно';
+}
+function genFresh(g) { if (ui.genSeen === g.at) return false; if (DEMO) return true; try { return localStorage.getItem('b8_gen') !== String(g.at); } catch (e) { return false; } }
+function genYard(g) {
+  return '<button class="gy' + (genFresh(g) ? ' pre' : '') + '" onclick="gen3d()" aria-label="Генератор працює' + (g.at ? ' з ' + hhmm(g.at) : '') + '. Показати в 3D">' +
+    [12.5, 37.5, 62.5, 87.5].map(x => '<span class="gy-r" style="left:' + x + '%"></span>').join('') + '<span class="gy-r dn"></span><span class="gy-c"><i></i></span>' +
+    '<span class="gy-m" aria-hidden="true"><span class="gy-s"></span><span class="gy-s b"></span><span class="gy-s c"></span><span class="gy-b"></span><span class="gy-f"><i></i></span><span class="gy-l"></span></span>' +
+    '<span class="gy-t"><b>Генератор працює</b>' + (g.at ? '<span>' + sinceTxt(g.at) + '<br>' + genDur(g.at) + '</span>' : '') + '</span>' + ic('chev', null, 18) + '</button>';
+}
+// запуск показуємо один раз на кожне увімкнення — коли заставку вже закрито і двір видно на екрані
+let genIO = null;
+function genKick() {
+  if (genIO) { genIO.disconnect(); genIO = null; }
+  const el = document.querySelector('#scr .gy.pre'), g = D && D.light && D.light.gen;
+  if (!el || !g || document.body.classList.contains('spl-on')) return;
+  const go = () => {
+    ui.genSeen = g.at; try { localStorage.setItem('b8_gen', String(g.at)); } catch (e) {}
+    el.classList.remove('pre'); el.classList.add('go'); haptic('mid'); setTimeout(() => el.classList.remove('go'), 2000);
+  };
+  if (!('IntersectionObserver' in window)) return go();
+  genIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { genIO.disconnect(); genIO = null; setTimeout(() => { if (el.isConnected) go(); }, 350); } }, { threshold: .6, rootMargin: '0px 0px -90px 0px' });
+  genIO.observe(el);
+}
+let g3Lib = null, g3Stop = null;
+function g3Load() {
+  return g3Lib || (g3Lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'gen/g3d.js'; s.onload = () => ok(window.G3D); s.onerror = () => { g3Lib = null; s.remove(); no(new Error('g3d')); }; document.head.append(s); }));
+}
+function gen3dOff() { if (g3Stop) { g3Stop(); g3Stop = null; } }
+async function gen3d() {
+  const g = D.light && D.light.gen; if (!g) return;
+  fsInit(); gen3dOff();
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Генератор працює</div>' +
+    '<div class="g3w" id="g3w"><img src="gen/body.webp" alt=""><canvas aria-label="3D-модель генератора"></canvas><em>Покрутіть пальцем</em></div>' +
+    (g.at ? '<div class="g3i"><div><span>Увімкнено</span><b>' + sinceTxt(g.at).replace(/^з /, '') + '</b></div><div><span>Працює вже</span><b>' + genDur(g.at) + '</b></div></div>' : '');
+  haptic('soft'); fsOpen();
+  const box = document.getElementById('g3w');
+  try {
+    const L = await g3Load(); if (!box.isConnected || FS.target > 0) return;
+    const stop = await L.mount(box.querySelector('canvas'), 'gen/gen.glb', { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
+    if (!box.isConnected || FS.target > 0) { stop(); return; }
+    g3Stop = stop; box.classList.add('rdy');
+  } catch (e) {}   // без WebGL або мережі лишається картинка
+}
 function facadeHtml(animate, link) {
   const me = D.me, mf = D.light && D.light.myFloor;
   const g = D.light && D.light.gen;
@@ -3389,7 +3532,7 @@ function facadeHtml(animate, link) {
     h += '<span class="base"></span><span class="cnt">' + k.on + '/' + k.all + '</span></button>';
   });
   h += '</div>';
-  if (g && g.state === 'on') h += '<div class="genbox" title="Генератор працює" aria-hidden="true"><span class="gn"><i></i></span><span class="puff"></span><span class="puff"></span></div>';
+  if (g && g.state === 'on') h += genYard(g);
   return h + '</div>';
 }
 
@@ -3593,7 +3736,7 @@ function gCabinet() {
     '<div class="gnote">' + (biz ? 'Ви керуєте карткою свого бізнесу. Її бачать мешканці й гості застосунку. Даних мешканців бізнес-акаунт не бачить.' : 'Ви бачите загальні розділи. Світло, заявки, голосування й дані мешканців — лише для мешканців будинку.') + '</div></div>' +
     (biz && D.myBiz ? bizCardHtml(D.myBiz, true) + bizAdHtml(D.myBiz) + '<button class="btn yellow" onclick="ui.bzEd=\'\';go(\'bizEdit\')">Редагувати картку</button>' : '') +
     '<div class="label">Ще</div>' + gamesEntry() + atmRow() +
-    '<button class="btn ghost" onclick="openBot()">Я мешканець — пройти реєстрацію</button>';
+    (ui.regOn ? '<div class="card">' + regForm() + '</div>' : '<button class="btn ghost" onclick="ui.regOn=1;render()">Я мешканець — пройти реєстрацію</button>');
 }
 // редагування картки (власник або адміністратор)
 function bizEditScreen() {
@@ -3937,7 +4080,7 @@ function ovDeep() {
   if (!D || !D.ov || document.body.classList.contains('spl-on')) return;
   ovDeep.done = 1; ui.ovK = sp.slice(2); ui.ovA = null; go('ov');
 }
-setInterval(() => { if (!ovDeep.done) ovDeep(); }, 500);
+setInterval(() => { if (!ovDeep.done) ovDeep(); }, 500); setInterval(() => { if (!regDeep.done) regDeep(); }, 500);
 async function ovRemindAsk() {
   ask('Надіслати в особисті нагадування всім власникам, у кого голос ще не зарахований? (не частіше разу на добу)', async ok => {
     if (ok && await run('ovRemind', { key: ui.ovK })) { const n = D.ovReminded; delete D.ovReminded; toast('Надіслано нагадувань: ' + (n || 0)); }
@@ -4211,7 +4354,7 @@ function fsTo(t, vel) {
   if (!FS.raf) FS.raf = requestAnimationFrame(fsStep);
 }
 function fsOpen() { const el = fsEl(); el.style.visibility = 'visible'; if (FS.y > 0) FS.y = el.offsetHeight + 40; document.getElementById('scrim2').classList.add('show'); fsTo(0, 0); }
-function fsClose(vel) { document.getElementById('scrim2').classList.remove('show'); fsTo(fsEl().offsetHeight + 40, vel); }
+function fsClose(vel) { gen3dOff(); document.getElementById('scrim2').classList.remove('show'); fsTo(fsEl().offsetHeight + 40, vel); }
 function fsInit() {
   const el = fsEl(), sc = document.getElementById('scrim2');
   if (!el || el._init) return; el._init = 1;
@@ -4418,17 +4561,19 @@ function waterMy() { const m = D.water && D.water.my; if (!m) return ''; return 
 function waterTile() {
   if (!waterOk()) return '';
   const m = D.water.my;
+  if (D.water.soon && !(m && m.st === 'нове')) return '<div class="wtr soon"><span class="wi">💧</span><div><b>Доставка води</b><span>Замовлення прямо до дверей — готуємо</span></div><span class="wsn">Незабаром</span></div>';
   return '<button class="wtr' + (m && m.st === 'нове' ? ' on' : '') + '" onclick="waterOpen()"><span class="wi">💧</span><div><b>' + (m && m.st === 'нове' ? 'Воду замовлено' : 'Замовити воду') + '</b><span>' + (m && m.st === 'нове' ? waterMy() : 'До дверей · ' + waterWhere()) + '</span></div><span class="wa">›</span></button>';
 }
 function waterDay() {
   let h = '';
-  if (waterOk() && D.water.my) h += waterTile();
+  if (waterOk() && D.water.my && !(D.water.soon && D.water.my.st !== 'нове')) h += waterTile();
   const L = D.me.isAdmin && D.water && D.water.list;
   if (L && L.length) h += '<button class="wtr on" onclick="waterAdmin()"><span class="wi">📦</span><div><b>Замовлення води · ' + L.length + '</b><span>Позначте «Доставлено», коли привезуть</span></div><span class="wa">›</span></button>';
   return h;
 }
 function waterOpen() {
   const W = D.water; if (!W) return;
+  if (W.soon && !(W.my && W.my.st === 'нове')) { haptic('soft'); toast('Доставка води — незабаром'); return; }
   if (ui.wN === undefined) { let l = 0; try { l = Number(localStorage.getItem('b8_wn')) || 0; } catch (e) {} ui.wN = Math.min(W.max || 6, Math.max(1, l || W.last || 2)); }
   if (!ui.wW) ui.wW = 'asap';
   const m = W.my;
@@ -4849,7 +4994,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (D.me.isAdmin && visT() ? '<span onclick="visOpen()" style="cursor:pointer"><i class="dot"></i>Сьогодні ' + visT().t + ' ' + plural(visT().t, 'захід', 'заходи', 'заходів') + ' ›</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
+    regDay() + ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
 }
 
 // ---------- «Додати на головний екран» (Telegram addToHomeScreen, Bot API 8.0+) ----------
@@ -7139,7 +7284,7 @@ function admin() {
   const ents = []; for (let i = 1; i <= D.entrances; i++) ents.push(i);
   const chipSel = (on) => on ? 'background:var(--yellow);color:var(--ink);border-color:var(--yellow)' : 'background:transparent;color:#fff;border-color:#6B7079';
   return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Керування</div></div>' +
-    fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
+    regAdmin() + fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
     '<div class="grid3"><div class="tile"><span class="v" style="font-size:22px">' + fresh.length + '</span><span class="k">потребують уваги</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.problems.filter(p => p.status === 'В роботі').length + '</span><span class="k">в роботі</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.polls.filter(p => p.open).length + '</span><span class="k">опитування</span></div></div>' +
     '<div class="label">Генератор (якщо бот мовчить)</div><div class="card"><div class="grid2"><button class="btn green" onclick="run(\'genSet\',{on:true},\'Генератор: працює\')">Працює</button><button class="btn graph" onclick="run(\'genSet\',{on:false},\'Генератор: вимкнено\')">Вимкнено</button></div></div>' +
     '<div class="label">Світло (ручне виправлення)</div><div class="card"><div class="chips">' + [0].concat(ents).map(e => '<button class="chip' + (ui.lsec === e ? ' on' : '') + '" style="height:32px;font-size:12px;padding:0 10px" onclick="ui.lsec=' + e + ';render()">' + (e ? 'Секція ' + e : 'Усі секції') + '</button>').join('') + '</div>' +
@@ -7314,7 +7459,7 @@ function demoApi(action, d) {
   const now = Date.now(), H = 3600000, q = location.search;
   if (!DEMO_DB) {
     const fam = /family=1/.test(q);
-    const me = { id: fam ? 3 : 1, name: fam ? 'Андрій Коваль' : 'Олена Коваль', username: 'olena_k', apt: '217', entrance: 2, role: fam ? 'член сімʼї' : 'власник', family: fam,
+    const me = { id: fam ? 3 : 1, name: fam ? 'Андрій Коваль' : 'Олена Коваль', username: 'olena_k', apt: '217', entrance: 2, role: fam ? 'член сімʼї' : /tenant=1/.test(q) ? 'орендар' : 'власник', family: fam,
       state: /state=(\w+)/.test(q) ? q.match(/state=(\w+)/)[1] : 'accepted', isAdmin: /admin=1/.test(q) };
     me.flat = { apt: '217', canManage: !fam, openInvites: fam ? 0 : 1, max: 3, left: fam ? 0 : 1,
       members: [{ id: 1, name: 'Олена Коваль', role: 'власник', family: false, isMe: !fam }, { id: 3, name: 'Андрій Коваль', role: 'член сімʼї', family: true, isMe: fam }] };
@@ -7332,7 +7477,8 @@ function demoApi(action, d) {
       })), [])),
       online: 14,
       visits: { days: Array.from({ length: 30 }, (_, k) => { const d = new Date(now - (29 - k) * 864e5); return [d.toISOString().slice(0, 10), 40 + ((k * 37) % 50), 15 + ((k * 23) % 30)]; }) },
-      water: { vol: '19 л', price: 0, pay: 'Оплата — при доставці', max: 6, when: { asap: 'Якнайшвидше', eve: 'Сьогодні ввечері', tom: 'Завтра' }, my: null, last: 2, fl: 26, sec: 2,
+      regs: /admin=1/.test(q) ? [{ id: 77, at: now - 25 * 60000, name: 'Ірина', user: '@iryna', apt: '212', sec: 2, role: 'орендар', phone: '+380671234567', pib: '', n: 1 }] : undefined,
+      water: { soon: 1, vol: '19 л', price: 0, pay: 'Оплата — при доставці', max: 6, when: { asap: 'Якнайшвидше', eve: 'Сьогодні ввечері', tom: 'Завтра' }, my: null, last: 2, fl: 26, sec: 2,
         list: [{ id: 'w1', at: now - 40 * 60000, apt: '145', sec: 1, fl: 21, n: 2, when: 'Якнайшвидше', st: 'нове', tel: '+380671234567' }] },
       heat: { lo: { state: 'cold', since: now - 3 * H, cold: 4, warm: 0, floors: [4, 6, 9, 11] }, hi: { state: 'ok', since: 0, cold: 1, warm: 0, floors: [19] }, split: 14, need: 3, needWarm: 2, my: 'hi', mine: null },
       light: { sections: { 1: { status: 'on', since: now - 26 * H, at: now - 6 * 60000, by: 'neighbors' }, 2: { status: 'on', since: now - 3 * H, at: now - 4 * 60000, by: 'neighbors' }, 3: { status: 'off', since: now - 2 * H, at: now - 40 * 60000, by: 'neighbors', pending: { dir: 'on', at: now - 3 * 60000 } }, 4: { status: 'unknown', since: 0, at: 0 } }, mine: null, votes: { 1: [[12, 1, now - 6 * 60000], [7, 1, now - 38 * 60000], [21, 0, now - 3 * H]], 2: [[18, 1, now - 4 * 60000]], 3: [[9, 1, now - 3 * 60000], [16, 0, now - 40 * 60000], [5, 0, now - 2 * H]] } },
@@ -7402,6 +7548,8 @@ function demoApi(action, d) {
   delete db.invite; delete db.importResult; delete db.osbbImportResult; delete db.tableResult; delete db.osbbTableResult;
   const L = db.light.sections;
   if (action === 'water' && db.water) { if (db.water.my && db.water.my.st === 'нове') throw new Error('Замовлення вже є'); db.water.my = { id: 'm' + now, at: now, apt: db.me.apt, sec: 2, fl: 26, n: d.n, when: db.water.when[d.when], st: 'нове', upd: now }; db.water.last = d.n; }
+  if (action === 'reg') { db.me.state = 'pending'; db.me.apt = d.apt; }
+  if (action === 'regSet' && db.regs) db.regs = db.regs.filter(r => r.id !== d.id);
   if (action === 'waterCancel' && db.water) db.water.my = null;
   if (action === 'waterDone' && db.water) db.water.list = db.water.list.filter(w => w.id !== d.id);
   if (action === 'qset' && db.qday) db.qday = d.q ? { k: db.qday.k + 1, c: [0, 0, 0, 0], q: d.q, o: d.o, mine: -1 } : { k: d.k, c: [0, 0, 0, 0], mine: -1 };
