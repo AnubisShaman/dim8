@@ -1805,6 +1805,11 @@ body.st-on{overflow:hidden}
 .prp-t span.off{color:var(--bad)}
 .prp-b{padding-bottom:10px;border-bottom:1px solid rgba(127,127,127,.15)}
 .prp-b .chip{height:32px;font-size:12.5px;padding:0 12px}
+.ads{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;padding:4px 0 8px}
+.ads div{background:var(--soft);border-radius:12px;padding:10px 8px;text-align:center;line-height:1.25}
+.ads b{display:block;font-size:20px;font-weight:800}
+.ads span{font-size:11.5px;font-weight:600;color:var(--muted)}
+.ads-n{font-weight:500;font-size:12px;padding-bottom:10px}
 .bzad-r{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
 .bzad-r i{font-style:normal;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;flex:none}
 .bzad-r i.on{background:var(--ok-bg);color:var(--ok)}
@@ -2625,6 +2630,8 @@ function paMark(id) {
   if (D) D.adSeen = ((D.adSeen || []).indexOf(id) < 0 ? (D.adSeen || []).concat(id) : D.adSeen);
   api('bizView', { id: id }).catch(() => {});
 }
+// натискання на рекламу (tap — картка на заставці, go — Instagram чи посилання) — статистика для адміна
+function adHit(b, t) { if (b && b.show && !/^prep_/.test(b.id)) api('bizView', { id: b.id, t: t }).catch(() => {}); }
 function paFont() {
   if (document.getElementById('paFont')) return;
   const l = document.createElement('link'); l.id = 'paFont'; l.rel = 'stylesheet';
@@ -2650,7 +2657,7 @@ function paHtml(b, go, tap) {
 function paIg(b) { const u = b.show.ig || b.link; return u ? '<div class="pa-ig"><button class="btn yellow" onclick="paOpen(\'' + b.id + '\')">' + ic('link', '#23262B', 16) + 'Instagram</button></div>' : ''; }
 function paOpen(id) {
   const b = bizArr().find(x => x.id === id) || paPrev; if (!b) return; const u = b.show.ig || b.link; if (!u) return;
-  haptic(); if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank');
+  adHit(b, 'go'); haptic(); if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank');
 }
 // на «Сьогодні»: картка + Instagram
 function paDay() { return paList().map(b => '<div class="pa-day">' + paHtml(b) + paIg(b) + '</div>').join(''); }
@@ -2664,7 +2671,7 @@ function paSplash() {
   SPL.el.append(box);
   paMark(b.id);
 }
-function paTap() { haptic('mid'); splClose(); setTimeout(() => { go('day'); setTimeout(() => { const x = document.querySelector('.pa-day'); if (x) x.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450); }, 250); }
+function paTap() { haptic('mid'); if (SPL && SPL.pa) adHit(bizArr().find(x => x.id === SPL.pa), 'tap'); splClose(); setTimeout(() => { go('day'); setTimeout(() => { const x = document.querySelector('.pa-day'); if (x) x.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450); }, 250); }
 // адмін: переглянути заготовку
 let paPrev = null;
 function paPreview(p) {
@@ -3667,7 +3674,7 @@ function bizCardHtml(b, mine) {
     (mine ? '' : '<div class="bz-a">' + (tel ? '<a class="btn ghost" href="tel:' + esc(tel) + '">' + ic('phone', null, 16) + 'Подзвонити</a>' : '') +
       (b.link ? '<button class="btn yellow" onclick="bizGo(\'' + b.id + '\')">' + ic('link', '#23262B', 16) + (/t\.me\//.test(b.link) ? 'Написати' : /instagram\.com\//.test(b.link) ? 'Instagram' : 'Відкрити') + '</button>' : '') + '</div>') + '</div>';
 }
-function bizGo(id) { const b = bizArr().find(x => x.id === id); if (!b || !b.link) return; haptic(); if (tg && tg.initData && /^https:\/\/t\.me\//.test(b.link) && tg.openTelegramLink) tg.openTelegramLink(b.link); else if (tg && tg.openLink && tg.initData) tg.openLink(b.link); else window.open(b.link, '_blank'); }
+function bizGo(id) { const b = bizArr().find(x => x.id === id); if (!b || !b.link) return; adHit(b, 'go'); haptic(); if (tg && tg.initData && /^https:\/\/t\.me\//.test(b.link) && tg.openTelegramLink) tg.openTelegramLink(b.link); else if (tg && tg.openLink && tg.initData) tg.openLink(b.link); else window.open(b.link, '_blank'); }
 // екран «Бізнеси поруч»
 function bizScreen() {
   const L = bizArr(), cats = Object.keys(BIZ_C).filter(k => L.some(b => b.cat === k)), f = ui.bzCat && cats.indexOf(ui.bzCat) >= 0 ? ui.bzCat : 'all';
@@ -3885,11 +3892,18 @@ function adStatus(until) {
   if (!until) return '';
   return until > Date.now() ? 'активна до ' + dmy(until) : 'завершилась ' + dmy(until);
 }
+// скільки людей побачили рекламу й натиснули
+function adStatHtml(p) {
+  const s = p.pub && p.pub.stat; if (!s) return '';
+  const card = p.show && p.show.k === 'card', c = (n, t) => '<div><b>' + n + '</b><span>' + t + '</span></div>';
+  return '<div class="ads">' + c(s.v, 'побачили') + (card ? c(s.tap.p, 'натиснули на заставці') : '') + c(s.go.p, card ? 'відкрили Instagram' : 'відкрили посилання') + '</div>' +
+    '<div class="sub ads-n">Кількість людей' + (s.go.n > s.go.p ? '. ' + (card ? 'Instagram відкривали ' : 'Посилання відкривали ') + s.go.n + ' раз.' : '.') + (s.from ? ' Натискання рахуємо з ' + dmy(s.from) + '.' : '') + '</div>';
+}
 function prepHtml() {
   const P = D.prepared || []; if (!P.length) return '';
   return '<div class="label">Підготовлені презентації</div><div class="card" style="gap:0">' + P.map(p => {
     const on = p.pub && p.pub.until > Date.now();
-    return '<div class="prp"><span class="prp-e">' + esc(p.em || '📣') + '</span><div class="prp-t"><b>' + esc(p.name) + '</b><span class="' + (on ? 'on' : p.pub ? 'off' : '') + '">' + (p.pub ? '● ' + adStatus(p.pub.until) : 'ще не опублікована · ' + p.days + ' днів') + '</span></div></div>' +
+    return '<div class="prp"><span class="prp-e">' + esc(p.em || '📣') + '</span><div class="prp-t"><b>' + esc(p.name) + '</b><span class="' + (on ? 'on' : p.pub ? 'off' : '') + '">' + (p.pub ? '● ' + adStatus(p.pub.until) : 'ще не опублікована · ' + p.days + ' днів') + '</span></div></div>' + adStatHtml(p) +
       '<div class="chips prp-b"><button class="chip" onclick="prepPreview(\'' + p.key + '\')">▶ Переглянути</button>' +
       (!p.pub ? '<button class="chip on" onclick="prepPublish(\'' + p.key + '\',' + p.days + ')">Опублікувати на ' + p.days + ' днів</button>'
         : '<button class="chip on" onclick="adExtend(\'' + p.pub.id + '\',30)">' + (on ? 'Продовжити +30 днів' : 'Відновити на 30 днів') + '</button>' +
@@ -7631,7 +7645,7 @@ function demoBizAct(db, action, d, now) {
   if (action === 'bizStop' && cur && cur.show) cur.show.until = now - 1000;
   if (action === 'bizExtend' && cur && cur.show) cur.show.until = Math.max(now, cur.show.until || 0) + (d.days || 30) * 864e5;
   if (action === 'bizPrep') { let b = L.find(x => x.prep === d.key || x.id === 'b0'); if (!b) { b = { id: 'b0', name: 'Deye · інвертори й акумулятори', cat: 'energy', em: '🔋', desc: 'Офіційний експорт, гарантія 60 місяців.', phone: '+380507137413', addr: 'ЖК Русанівська гавань', on: true }; L.unshift(b); } b.prep = d.key; b.show = Object.assign({}, DEMO_DEYE, { until: now + (d.days || 30) * 864e5 }); }
-  if (action === 'bizView' && cur) cur.views = (cur.views || 0) + 1;
+  if (action === 'bizView' && cur) { if (d.t) { const c = cur._c || (cur._c = { tap: 0, go: 0 }); c[d.t]++; } else cur.views = (cur.views || 0) + 1; }
   if (action === 'bizAdd') { const mine = L.filter(b => b.apt === db.me.apt); if (mine.length >= 3) throw new Error('На квартиру можна до 3 бізнесів'); const b = { id: 'b' + now, name: d.name, cat: 'other', desc: '', on: true, apt: db.me.apt }; L.push(b); db._bizNewId = b.id; }
   if (action === 'bizDel') db._bz = L.filter(b => b.id !== d.id);
 }
@@ -7643,7 +7657,7 @@ function demoOut(db, now) {
   if (db.me.state === 'biz') o.myBiz = Object.assign(card(db._bz[0]), { ad: adOf(db._bz[0]) });
   const mb = db.me.state === 'accepted' ? db._bz.filter(b => b.apt && b.apt === db.me.apt) : [];
   if (mb.length) { o.myBizs = mb.map(b => Object.assign(card(b), { on: b.on !== false, ad: adOf(b) })); o.bizCanAdd = mb.length < 3; }
-  if (db.me.isAdmin) o.prepared = [{ key: 'stun', name: 'STUN · beauty space', em: '💅', days: 14, card: { name: 'STUN · beauty space', link2: 'https://www.instagram.com/stun.kyiv/' }, show: DEMO_STUN, pub: (() => { const b = db._bz.find(x => x.prep === 'stun'); return b && b.show ? { id: b.id, until: b.show.until } : null; })() }].concat(o.prepared || []);
+  if (db.me.isAdmin) o.prepared = [{ key: 'stun', name: 'STUN · beauty space', em: '💅', days: 14, card: { name: 'STUN · beauty space', link2: 'https://www.instagram.com/stun.kyiv/' }, show: DEMO_STUN, pub: (() => { const b = db._bz.find(x => x.prep === 'stun'), c = b && b._c || { tap: 0, go: 0 }; return b && b.show ? { id: b.id, until: b.show.until, stat: { v: 213 + (b.views || 0), tap: { n: 64 + c.tap, p: 58 }, go: { n: 31 + c.go, p: 27 }, from: now } } : null; })() }].concat(o.prepared || []);
   if (db.me.isAdmin) o.prepared = (o.prepared || []).concat([{ key: 'deye', name: 'Deye · інвертори й акумулятори', em: '🔋', days: 30, card: { name: 'Deye · інвертори й акумулятори', em: '🔋', phone: '+380507137413', addr: 'ЖК Русанівська гавань, м. Лівобережна' }, show: DEMO_DEYE, pub: (() => { const b = db._bz.find(x => x.prep === 'deye' || x.id === 'b0'); return b && b.show ? { id: b.id, until: b.show.until } : null; })() }]);
   if (db._bizNewId) { o.bizNewId = db._bizNewId; delete db._bizNewId; }
   if (db._bizLink) { o.bizLink = db._bizLink; delete db._bizLink; }
