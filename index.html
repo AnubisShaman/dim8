@@ -385,61 +385,80 @@ body.loading::after{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-
 .wxchip{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:#23262B;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .wxchip b{font-size:14px;letter-spacing:-.02em}
 .sky.night .wxchip{background:rgba(30,40,60,.55);color:#EEF1F6}
-/* генератор у дворі: зʼявляється, лише коли працює (картинки й 3D — gen/, збірка tools/gen3d) */
+/* генератор у дворі: зʼявляється, лише коли працює (картинки — gen/, збірка tools/gen3d) */
 .gy{position:relative;display:flex;align-items:center;gap:12px;width:calc(100% + 20px);margin:0 -10px -10px;padding:18px 14px 12px 10px;border:0;border-radius:0 0 22px 22px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;background:linear-gradient(180deg,transparent 0,transparent 32px,rgba(35,38,43,.07) 32px,rgba(35,38,43,.12) 100%);-webkit-tap-highlight-color:transparent}
-.gy:active .gy-m{transform:scale(.97)}
-.gy-c{position:absolute;left:22px;right:12.5%;top:8px;height:3px;border-radius:2px;background:#8D949E;overflow:hidden}
-.gy-c i{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,#FFCF4A 45%,#FFF1B8 50%,#FFCF4A 55%,transparent 100%) 0 0/50% 100%;background-repeat:no-repeat;width:100%;animation:gyflow 2.4s linear infinite}
-.gy-r{position:absolute;top:0;width:3px;height:9px;margin-left:-1.5px;background:#8D949E}
-.gy-r.dn{left:23.5px;top:8px;height:44px}
-@keyframes gyflow{from{transform:translateX(-50%)}to{transform:translateX(100%)}}
-.gy-m{position:relative;width:124px;aspect-ratio:420/400;flex-shrink:0;transition:transform .2s var(--spring)}
+.gy .gc{position:absolute;height:6px;top:27px;border-radius:3px;background:linear-gradient(180deg,#4A505A,#23262B);box-shadow:0 1px 2px rgba(15,18,24,.35)}
+.gy .gc.v{width:6px;height:auto;margin-left:-3px;background:linear-gradient(90deg,#4A505A,#23262B)}
+.gy .gc.u{top:27px;height:50px}.gy .gc.d{top:12px;height:18px}
+.gy .gw{position:absolute;inset:0;overflow:hidden;border-radius:3px}
+.gy .gw u{position:absolute;inset:1.5px -14px 1.5px 0;background:repeating-linear-gradient(90deg,#FFC93F 0 7px,rgba(255,201,63,.12) 7px 14px);animation:gyR .55s linear infinite}
+.gy .gc.l .gw u{inset:1.5px 0 1.5px -14px;animation-name:gyL}
+.gy .gc.v .gw u{inset:0 1.5px -14px 1.5px;background:repeating-linear-gradient(0deg,#FFC93F 0 7px,rgba(255,201,63,.12) 7px 14px);animation-name:gyU}
+@keyframes gyR{from{transform:translateX(-14px)}to{transform:none}}
+@keyframes gyL{to{transform:translateX(-14px)}}
+@keyframes gyU{to{transform:translateY(-14px)}}
+.gy .gw i{position:absolute;top:0;bottom:0;width:40%;left:0;background:linear-gradient(90deg,transparent,#FFD766 55%,#fff 88%,transparent);animation:gyRc 1.8s linear infinite}
+.gy .gc.l .gw i{left:auto;right:0;background:linear-gradient(270deg,transparent,#FFD766 55%,#fff 88%,transparent);animation-name:gyLc}
+.gy .gc.v .gw i{inset:0;width:auto;background:linear-gradient(0deg,transparent,#FFD766 50%,#fff 85%,transparent);animation-name:gyUc}
+.gy .gc.d .gw i{animation-name:gyDc;animation-delay:var(--t)}
+@keyframes gyRc{0%,20%{transform:translateX(-100%)}80%,100%{transform:translateX(250%)}}
+@keyframes gyLc{0%,20%{transform:translateX(100%)}80%,100%{transform:translateX(-250%)}}
+@keyframes gyUc{0%{transform:translateY(100%)}28%,100%{transform:translateY(-100%)}}
+@keyframes gyDc{0%{transform:translateY(100%)}14%,100%{transform:translateY(-100%)}}
+.gy .gp{position:absolute;top:5px;width:14px;height:10px;margin-left:-7px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#5A616C,#2B2F36)}
+.gy .gp::before{content:'';position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,1),rgba(255,196,64,.55) 32%,rgba(255,180,40,0));animation:gyP 1.8s linear infinite;animation-delay:var(--t)}
+@keyframes gyP{0%,8%{transform:scale(.45);opacity:.35}15%{transform:scale(1.15);opacity:1}50%,100%{transform:scale(.45);opacity:.35}}
+.gy-m{position:relative;width:158px;aspect-ratio:520/495;flex-shrink:0;margin-top:32px;transform-origin:50% 92%}
 .gy-m::before{content:"";position:absolute;left:4%;right:2%;bottom:1%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(15,18,24,.5),transparent)}
 .gy-b{position:absolute;inset:0;background:url(gen/body.webp) 0 0/100% 100% no-repeat;animation:gyshake .16s steps(2) infinite}
-.gy-f{position:absolute;left:78.35%;top:41.75%;width:18.07%;height:30.6%;overflow:hidden}
+.gy-f{position:absolute;left:77.19%;top:40.18%;width:20.54%;height:33.48%;overflow:hidden}
 .gy-f i{display:block;width:1200%;height:100%;background:url(gen/fan.webp) 0 0/100% 100% no-repeat;animation:gyfan .42s steps(12) infinite}
 @keyframes gyfan{to{transform:translateX(-100%)}}
 @keyframes gyshake{from{transform:translate(0,0)}to{transform:translate(.3px,-.5px)}}
-.gy-l{position:absolute;left:24.5%;top:12.7%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,60,.95),rgba(255,170,30,.35) 45%,transparent);animation:gyglow 1.5s ease-in-out infinite}
+.gy-l{position:absolute;left:24.56%;top:12.79%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,60,.95),rgba(255,170,30,.35) 45%,transparent);animation:gyglow 1.5s ease-in-out infinite}
 @keyframes gyglow{0%,100%{opacity:.15}50%{opacity:1}}
-.gy-s{position:absolute;left:63.6%;top:1%;width:11px;height:11px;margin:-8px 0 0 -5px;border-radius:50%;background:rgba(150,158,168,.6);opacity:0;animation:gysmoke 2.7s ease-out infinite}
+.gy-s{position:absolute;left:63.58%;top:2.54%;width:11px;height:11px;margin:-8px 0 0 -5px;border-radius:50%;background:rgba(150,158,168,.6);opacity:0;animation:gysmoke 2.7s ease-out infinite}
 .gy-s.b{animation-delay:-.9s}.gy-s.c{animation-delay:-1.8s}
 @keyframes gysmoke{0%{transform:translate(0,4px) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(13px,-34px) scale(2.3);opacity:0}}
-.gy-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:12px}
+.gy-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:44px}
 .gy-t b{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
 .gy-t span{font-size:13px;font-weight:600;color:var(--muted);line-height:1.35}
-.gy>svg{flex-shrink:0;opacity:.45;margin-top:12px}
 /* запуск: темний і тихий → здригнувся, чорний дим → струм пішов до секцій */
 .gy.pre .gy-b,.gy.pre .gy-f{filter:brightness(.62) saturate(.6)}
-.gy.pre .gy-b,.gy.pre i,.gy.pre .gy-l,.gy.pre .gy-s{animation-play-state:paused}
-.gy.pre .gy-c i,.gy.pre .gy-l,.gy.pre .gy-s{visibility:hidden}
+.gy.pre .gy-b,.gy.pre i,.gy.pre u,.gy.pre .gy-l,.gy.pre .gy-s{animation-play-state:paused}
+.gy.pre .gw,.gy.pre .gp::before,.gy.pre .gy-l,.gy.pre .gy-s{visibility:hidden}
 .gy.go .gy-m{animation:gykick .95s ease-out}
 .gy.go .gy-b,.gy.go .gy-f{animation:gylit 1s ease-out backwards}
 .gy.go .gy-f i{animation:gyfan 1.5s steps(12) 1,gyfan .42s steps(12) 1.5s infinite}
 .gy.go .gy-s{animation:gyburst 1.5s ease-out backwards}.gy.go .gy-s.b{animation-delay:.16s}.gy.go .gy-s.c{animation-delay:.34s}
-.gy.go .gy-c i{animation:gyflow 1.1s ease-in .7s backwards}
+.gy.go .gw,.gy.go .gp{animation:gyin .5s ease-out .75s backwards}
+@keyframes gyin{from{opacity:0}}
 .gy.go .gy-t b,.gy.go .gy-t span{animation:gytx .5s ease-out .8s backwards}.gy.go .gy-t span{animation-delay:.92s}
 @keyframes gykick{0%,12%{transform:none}18%{transform:translate(-2px,1px) rotate(-1.4deg)}26%{transform:translate(2px,-2px) rotate(1.3deg)}34%{transform:translate(-2px,0) rotate(-1deg)}44%{transform:translate(1.5px,-1px) rotate(.8deg)}56%{transform:translate(-1px,0) rotate(-.5deg)}100%{transform:none}}
 @keyframes gylit{0%,15%{filter:brightness(.62) saturate(.6)}45%{filter:brightness(1.2)}100%{filter:none}}
 @keyframes gyburst{0%{transform:translate(0,4px) scale(.6);opacity:0;background:rgba(58,62,70,.9)}20%{opacity:.95;background:rgba(58,62,70,.9)}100%{transform:translate(18px,-46px) scale(3.6);opacity:0;background:rgba(150,158,168,.5)}}
 @keyframes gytx{from{opacity:0;transform:translateX(8px)}}
 /* шторка з живою 3D-моделлю */
-.g3w{position:relative;height:min(46vh,330px);border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#FFFFFF 0%,#DDE3EA 85%)}
-.g3w canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;opacity:0;transition:opacity .45s}
-.g3w.rdy canvas{opacity:1}
-.g3w img{position:absolute;left:50%;top:50%;width:210px;max-width:62%;transform:translate(-50%,-50%);transition:opacity .35s}
-.g3w.rdy img{opacity:0}
-.g3w em{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-style:normal;font-size:12px;font-weight:600;color:#5F6670;pointer-events:none;opacity:0;transition:opacity .4s}
-.g3w.rdy em{opacity:1}
-:root[data-theme="dark"] .g3w,:root[data-atmo] .g3w{background:radial-gradient(circle at 50% 38%,#3A4350 0%,#14181E 85%)}
-:root[data-theme="dark"] .g3w em,:root[data-atmo] .g3w em{color:#AEB6C1}
 :root[data-theme="dark"] .gy,:root[data-atmo] .gy{background:linear-gradient(180deg,transparent 0,transparent 32px,rgba(255,255,255,.05) 32px,rgba(255,255,255,.09) 100%)}
-:root[data-theme="dark"] .gy-c,:root[data-theme="dark"] .gy-r{background:#565D68}
-.g3i{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3i div{background:var(--soft);border-radius:16px;padding:11px 14px}
-.g3i span{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}.g3i b{display:block;font-size:18px;font-weight:800;margin-top:1px}
-@media (max-width:350px){.gy{gap:8px}.gy-m{width:104px}.gy-t b{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.gy *,.gy.go *{animation:none!important}.gy-s,.gy-c i{display:none}}
+@media (max-width:350px){.gy{gap:8px}.gy-m{width:128px}.gy-t b{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.gy *,.gy.go *{animation:none!important}.gy-s,.gw i{display:none}}
+/* 3D-будинок замість схеми (tools/dim3d): фото-рендер + вікна за відмітками */
+.h3c{padding:0;--hs:#D3D7DF;--ink:#23262B;--muted:#5F6670;background:var(--hs)}.h3c.nt{--hs:#1A2342;background:var(--hs);--ink:#F2F4F8;--muted:#AEB9D0}
+.h3c .sky{position:absolute;inset:0;height:auto;margin:0;--sky-end:#E9F1F7}.h3c.nt .sky{--sky-end:#5B6A92}
+.h3c.nt .sky.night{background:linear-gradient(180deg,#101A36 0%,#26365F 55%,#4A5A86 100%)}
+.h3c .sky .xtree{display:none}
+.h3v{position:relative;margin-top:26px;aspect-ratio:1100/830}
+.h3v img,.h3v canvas,.h3v svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.h3v svg{overflow:visible}.h3v .ms{fill:none;stroke:#fff;stroke-width:26;stroke-linejoin:round;opacity:.9}.h3v .mf{fill:rgba(255,214,102,.28);stroke:#FFD766;stroke-width:44;stroke-linejoin:round}
+.h3v .he{position:absolute;top:89.5%;width:15%;aspect-ratio:2/1;margin:-3.8% 0 0 -7.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,90,.95),rgba(255,190,60,0));animation:gyP 1.8s linear infinite;animation-delay:var(--t)}
+.h3v img{-webkit-mask-image:linear-gradient(#000 91%,transparent 99%);mask-image:linear-gradient(#000 91%,transparent 99%)}
+.h3b{position:relative;display:flex;padding-bottom:4px}.h3b::before{content:'';position:absolute;left:0;right:0;top:-24px;bottom:0;background:var(--hs)}
+.h3b button{z-index:2;position:absolute;top:-250px;bottom:0;border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}
+.h3v{z-index:1}.h3b span{position:relative;z-index:1;flex:none;text-align:center;font-size:12px;font-weight:800;line-height:1.25;color:var(--ink);pointer-events:none}.h3b span small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.h3b span.me b{display:inline-block;background:#FFD766;color:#23262B;border-radius:7px;padding:0 6px}
+.facadec.h3c .gy{width:100%;margin:0;padding:18px 14px 14px 12px;background:linear-gradient(180deg,var(--hs),#BFC5D0)}
+.h3c.nt .gy{background:linear-gradient(180deg,var(--hs),#2A3560)}
+@media (prefers-reduced-motion:reduce){.h3v *{animation:none!important}}
 /* привітання */
 .greet{font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
 @keyframes greetin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -1121,6 +1140,32 @@ button.onl{border:0;background:none;padding:0;font:inherit;font-size:12px;font-w
 .wtr.on{border-color:#4C8DF6}
 .wtr.soon{cursor:default;box-shadow:none}.wtr.soon .wi{opacity:.55}
 .wtr .wsn{display:inline-block;margin:0 0 0 auto;flex:none;font-size:12px;font-weight:800;color:var(--muted);background:var(--soft);border-radius:999px;padding:6px 11px}
+/* запрошення на ялинку: завжди нічна картинка, однакова в усіх темах */
+.yal{position:relative;border-radius:26px;overflow:hidden;background:#0b1020 url(img/yal-bg.jpg) right bottom/cover no-repeat;height:310px;box-shadow:var(--shadow-1);isolation:isolate}
+.yal::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,10,22,.82) 0%,rgba(7,10,22,.55) 40%,rgba(7,10,22,0) 68%)}
+.yal p{position:absolute;left:20px;top:20px;margin:0;width:45%;color:#fff;font-size:16px;line-height:1.36;font-weight:600;pointer-events:none;text-shadow:0 1px 6px rgba(7,10,22,.8)}
+.yal p b{display:block;font-size:26px;line-height:1.15;font-weight:800;color:#FFD66E;white-space:nowrap}
+.yal p b+b{font-size:38px;line-height:1.1;margin:0 0 10px;letter-spacing:-.5px}
+.yal .yt{position:absolute;right:0;bottom:2px;height:300px;aspect-ratio:660/801;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.yal .yt:focus-visible{outline:2px solid #FFD66E;outline-offset:-6px;border-radius:20px}
+.yal .yw,.yal .yw img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.yal .yw{left:14px;right:-14px;transform-origin:50% 93%}.yal .yt::before{content:'';position:absolute;left:24%;right:12%;bottom:4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(5,8,18,.75),rgba(5,8,18,0))}
+.yal .y0{animation:yalA 3.6s ease-in-out infinite}.yal .y1{animation:yalA 3.6s ease-in-out -1.8s infinite}.yal .y2{animation:yalB 4.8s ease-in-out infinite}.yal .ys{animation:yalA 5s ease-in-out infinite}
+@keyframes yalA{0%,100%{opacity:1}50%{opacity:.38}}
+@keyframes yalB{0%,40%,100%{opacity:1}65%,75%{opacity:.25}}
+.yal .sp{position:absolute;left:16px;bottom:9px;width:104px;aspect-ratio:330/231;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.yal .sp:focus-visible{outline:2px solid #FFD66E;outline-offset:3px;border-radius:14px}
+.yal .sp::before{content:'';position:absolute;left:6%;right:6%;bottom:-3%;height:20%;border-radius:50%;background:radial-gradient(closest-side,rgba(5,8,18,.7),rgba(5,8,18,0))}
+.yal .sp span,.yal .sp img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.yal .sp .sj{transform-origin:50% 100%}.yal .sp .sb{animation:spB 2.8s ease-in-out infinite}.yal .sp .se{transform-origin:56.7% 45.9%;animation:spE 7s ease-in-out infinite}
+@keyframes spB{0%,100%{transform:none}50%{transform:translateY(2.5px)}}
+@keyframes spE{0%,22%,100%{transform:none}27%,46%{transform:translate(2.6px,-1.6px)}51%,60%{transform:none}63%{transform:scale(.55)}67%{transform:none}73%,90%{transform:translate(-2.2px,-1px)}}
+@media (max-width:350px){.yal .sp{width:80px;left:12px;bottom:6px}}
+.yal .yf{position:absolute;inset:0;pointer-events:none}
+.yal .yf i,.yal i.yp{position:absolute;border-radius:50%;background:#fff;pointer-events:none}
+.yal .yf i{top:-8px;animation:yalF linear infinite}
+@keyframes yalF{to{transform:translate3d(var(--x),326px,0)}}
+@media (prefers-reduced-motion:reduce){.yal *{animation:none!important}.yal .yf{display:none}}
 /* реєстрація в застосунку */
 .regf{display:grid;gap:10px;width:100%;text-align:left}.regf .input{width:100%;box-sizing:border-box}
 .regf .lb{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 -4px}
@@ -3529,10 +3574,46 @@ function genDur(t) {
 }
 function genFresh(g) { if (ui.genSeen === g.at) return false; if (DEMO) return true; try { return localStorage.getItem('b8_gen') !== String(g.at); } catch (e) { return false; } }
 function genYard(g) {
-  return '<button class="gy' + (genFresh(g) ? ' pre' : '') + '" onclick="gen3d()" aria-label="Генератор працює' + (g.at ? ' з ' + hhmm(g.at) : '') + '. Показати в 3D">' +
-    [12.5, 37.5, 62.5, 87.5].map(x => '<span class="gy-r" style="left:' + x + '%"></span>').join('') + '<span class="gy-r dn"></span><span class="gy-c"><i></i></span>' +
+  const X = h3On() ? H3X : [12.5, 37.5, 62.5, 87.5], U = 25, w = '<span class="gw"><u></u><i></i></span>';   // U — де кабель виходить від генератора, %
+  return '<button class="gy' + (genFresh(g) ? ' pre' : '') + '" onclick="genRev(this)" aria-label="Генератор працює' + (g.at ? ' з ' + hhmm(g.at) : '') + '">' +
+    '<span class="gc l" style="left:' + X[0] + '%;width:' + (U - X[0]) + '%">' + w + '</span><span class="gc r" style="left:' + U + '%;width:' + (X[3] - U) + '%">' + w + '</span><span class="gc v u" style="left:' + U + '%">' + w + '</span>' +
+    X.map((x, i) => '<span class="gc v d" style="left:' + x + '%;--t:' + genT(X, i) + 's">' + w + '</span><span class="gp" style="left:' + x + '%;--t:' + genT(X, i) + 's"></span>').join('') +
     '<span class="gy-m" aria-hidden="true"><span class="gy-s"></span><span class="gy-s b"></span><span class="gy-s c"></span><span class="gy-b"></span><span class="gy-f"><i></i></span><span class="gy-l"></span></span>' +
-    '<span class="gy-t"><b>Генератор працює</b>' + (g.at ? '<span>' + sinceTxt(g.at) + '<br>' + genDur(g.at) + '</span>' : '') + '</span>' + ic('chev', null, 18) + '</button>';
+    '<span class="gy-t"><b>Генератор працює</b>' + (g.at ? '<span>' + sinceTxt(g.at) + '<br>' + genDur(g.at) + '</span>' : '') + '</span></button>';
+}
+// коли імпульс по кабелю доходить до секції i (відʼємна затримка анімації, період 1.8 с)
+function genT(X, i) { const f = i ? (X[i] - 25) / (X[3] - 25) : 1; return ((.2 + .6 * (f / .4 + .5) / 3.5 - 1) * 1.8).toFixed(2); }
+// тап: генератор «газує» — здригається, пихкає димом, струм біжить швидше
+let genRevT = 0;
+function genRev(el) {
+  haptic('heavy'); genSnd();
+  const m = el.querySelector('.gy-m'); if (!m || !m.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = el.closest('.facadec') || el, all = () => box.getAnimations ? box.getAnimations({ subtree: true }).filter(a => /^gy/.test(a.animationName || '')) : [];
+  all().forEach(a => { a.playbackRate = 2.8; }); clearTimeout(genRevT); genRevT = setTimeout(() => all().forEach(a => { a.playbackRate = 1; }), 1700);
+  const k = [[0, 0, 0, 1], [0, 3, 0, .955], [-3, -4, -1.8, 1.03], [3, -2, 1.7, 1.01], [-3, 0, -1.4, 1], [2.5, -2, 1.2, 1.01], [-2, 0, -.9, 1], [1.5, -1, .6, 1], [-1, 0, -.3, 1], [0, 0, 0, 1]];
+  m.getAnimations().forEach(a => { if (a.id === 'rev') a.cancel(); });
+  m.animate(k.map(q => ({ transform: 'translate(' + q[0] + 'px,' + q[1] + 'px) rotate(' + q[2] + 'deg) scaleY(' + q[3] + ')' })), { duration: 1000, easing: 'ease-out', id: 'rev' });
+  if (m.querySelectorAll('.gq').length > 24) return;
+  const s0 = m.querySelector('.gy-s');
+  for (let i = 0; i < 9; i++) {
+    const e = document.createElement('span'), r = 10 + Math.random() * 9, dark = i < 5; e.className = 'gq';
+    e.style.cssText = 'position:absolute;border-radius:50%;pointer-events:none;opacity:0;left:' + getComputedStyle(s0).left + ';top:' + getComputedStyle(s0).top + ';width:' + r + 'px;height:' + r + 'px;margin:' + -r / 2 + 'px;background:radial-gradient(closest-side,' + (dark ? 'rgba(52,56,64,.95),rgba(70,75,84,.55) 60%,rgba(80,86,96,0))' : 'rgba(170,176,186,.9),rgba(170,176,186,0))');
+    m.appendChild(e);
+    const x = 8 + Math.random() * 34, y = -46 - Math.random() * 46, a = e.animate([{ transform: 'translate(0,2px) scale(.4)', opacity: 0 }, { opacity: .95, offset: .12 }, { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + (2.6 + Math.random() * 1.6) + ')', opacity: 0 }], { duration: 1100 + Math.random() * 700, delay: i * 75, easing: 'cubic-bezier(.15,.6,.4,1)' });
+    a.onfinish = a.oncancel = () => e.remove();
+  }
+}
+function genSnd() {
+  if (!SND.on) return;
+  try {
+    const ac = actx(); if (!ac) return; if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + .02, g = ac.createGain(), lp = ac.createBiquadFilter(), am = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(260, t); lp.frequency.linearRampToValueAtTime(760, t + .4); lp.frequency.linearRampToValueAtTime(240, t + 1.5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .12); g.gain.setValueAtTime(.09, t + .7); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+    am.gain.value = .7; lfo.frequency.setValueAtTime(16, t); lfo.frequency.linearRampToValueAtTime(34, t + .45); lfo.frequency.linearRampToValueAtTime(15, t + 1.5); lg.gain.value = .3; lfo.connect(lg); lg.connect(am.gain);
+    [1, 1.51, 2.02].forEach(k => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(52 * k, t); o.frequency.linearRampToValueAtTime(104 * k, t + .45); o.frequency.linearRampToValueAtTime(50 * k, t + 1.5); o.connect(am); o.start(t); o.stop(t + 1.65); });
+    am.connect(lp); lp.connect(g); g.connect(ac.destination); lfo.start(t); lfo.stop(t + 1.65); acIdle();
+  } catch (e) {}
 }
 // запуск показуємо один раз на кожне увімкнення — коли заставку вже закрито і двір видно на екрані
 let genIO = null;
@@ -3548,30 +3629,56 @@ function genKick() {
   genIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { genIO.disconnect(); genIO = null; setTimeout(() => { if (el.isConnected) go(); }, 350); } }, { threshold: .6, rootMargin: '0px 0px -90px 0px' });
   genIO.observe(el);
 }
-let g3Lib = null, g3Stop = null;
-function g3Load() {
-  return g3Lib || (g3Lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'gen/g3d.js'; s.onload = () => ok(window.G3D); s.onerror = () => { g3Lib = null; s.remove(); no(new Error('g3d')); }; document.head.append(s); }));
+// ---------- 3D-будинок: рендер (tools/dim3d) + вікна загоряються за відмітками поверхів; ?h3=0 — стара схема ----------
+function h3On() { return !/[?&]h3=0/.test(location.search); }
+// лінії підлог 3–25 і даху по секціях: [xЛ, yЛ, xП, yП] × 24, у 1/10000 картинки (tools/dim3d/pack.py)
+const H3F = [[826,8218,3272,7823,823,7902,3272,7531,821,7585,3271,7238,818,7268,3270,6945,815,6951,3268,6652,813,6633,3268,6358,810,6314,3267,6064,807,5996,3266,5769,805,5676,3264,5475,802,5357,3264,5179,800,5037,3263,4884,797,4717,3262,4588,794,4396,3261,4292,792,4075,3260,3995,789,3753,3259,3698,786,3431,3258,3401,784,3108,3257,3103,781,2786,3256,2805,778,2462,3254,2507,776,2139,3253,2208,773,1814,3252,1909,770,1490,3252,1610,767,1165,3250,1310,765,840,3249,1010],[3272,7823,4774,7581,3272,7531,4774,7303,3271,7238,4774,7025,3270,6945,4774,6747,3268,6652,4774,6468,3268,6358,4774,6189,3267,6064,4774,5910,3266,5769,4773,5631,3264,5475,4773,5351,3264,5179,4773,5070,3263,4884,4773,4790,3262,4588,4773,4509,3261,4292,4773,4228,3260,3995,4773,3947,3259,3698,4773,3665,3258,3401,4773,3383,3257,3103,4773,3100,3256,2805,4772,2818,3254,2507,4772,2535,3253,2208,4772,2251,3252,1909,4772,1968,3252,1610,4772,1684,3250,1310,4772,1399,3249,1010,4772,1115],[4753,7582,7042,7652,4753,7304,7044,7370,4753,7026,7045,7087,4753,6748,7046,6805,4753,6469,7047,6522,4753,6190,7048,6239,4753,5911,7050,5955,4752,5631,7051,5671,4752,5351,7052,5387,4752,5071,7053,5102,4752,4790,7054,4817,4752,4510,7055,4532,4752,4228,7057,4247,4752,3947,7058,3961,4752,3665,7059,3675,4751,3383,7060,3388,4751,3100,7061,3101,4751,2818,7063,2814,4751,2534,7064,2527,4751,2251,7065,2239,4751,1967,7066,1951,4751,1683,7067,1662,4751,1399,7069,1373,4751,1114,7070,1084],[7023,7649,9027,8133,7024,7368,9030,7822,7026,7085,9032,7510,7027,6803,9035,7198,7028,6520,9037,6886,7029,6237,9040,6573,7030,5953,9042,6260,7031,5670,9045,5946,7033,5386,9047,5633,7034,5101,9050,5318,7035,4816,9053,5004,7036,4531,9055,4689,7037,4246,9058,4373,7038,3960,9060,4057,7040,3674,9063,3741,7041,3388,9065,3424,7042,3101,9068,3107,7043,2814,9071,2790,7044,2527,9073,2472,7046,2239,9076,2154,7047,1951,9078,1835,7048,1663,9081,1516,7049,1374,9084,1197,7050,1085,9086,877]];
+const H3X = H3F.map(a => Math.round((a[0] + a[2]) / 2) / 100);
+let h3Lit = null, h3Raf = 0;
+function h3Poly(sn, f, n) { const a = H3F[sn - 1], i = (f - 3) * 4, j = i + (n || 1) * 4; return [a[i], a[i + 1], a[i + 2], a[i + 3], a[j + 2], a[j + 3], a[j], a[j + 1]]; }
+function h3Html(g) {
+  const me = D.me, mf = D.light && D.light.myFloor, nt = /night|dusk/.test(dayPhase()), pt = a => a.map((v, i) => v + (i % 2 ? ' ' : ',')).join('');
+  let b = '', at = 0;
+  [1, 2, 3, 4].forEach(sn => {
+    const k = lightCounts(sn), a = H3F[sn - 1], l = a[0] / 100, w = (a[2] - a[0]) / 100;
+    b += '<button style="left:' + l + '%;width:' + w + '%" onclick="secPeek(' + sn + ')" aria-label="Секція ' + sn + ': світло на ' + k.on + ' з ' + k.all + ' поверхів"></button><span class="' + (me.entrance === sn ? 'me' : '') + '" style="margin-left:' + (l - at) + '%;width:' + w + '%"><b>С' + sn + '</b><small>' + k.on + '/' + k.all + '</small></span>'; at = l + w;
+  });
+  return '<div class="h3v"><img src="img/dim3d-' + (nt ? 'night' : 'day') + '.webp" alt=""><canvas width="1100" height="830"></canvas>' +
+    (g && g.state === 'on' ? H3X.map((x, i) => '<i class="he" style="left:' + x + '%;--t:' + genT(H3X, i) + 's"></i>').join('') : '') +
+    '<svg viewBox="0 0 10000 10000" preserveAspectRatio="none" aria-hidden="true">' + (me.entrance ? '<polygon class="ms" points="' + pt(h3Poly(me.entrance, 3, LFLOORS.length)) + '"/>' + (mf ? '<polygon class="mf" points="' + pt(h3Poly(me.entrance, mf)) + '"/>' : '') : '') + '</svg></div><div class="h3b">' + b + '</div>';
 }
-function gen3dOff() { if (g3Stop) { g3Stop(); g3Stop = null; } }
-async function gen3d() {
-  const g = D.light && D.light.gen; if (!g) return;
-  fsInit(); gen3dOff();
-  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Генератор працює</div>' +
-    '<div class="g3w" id="g3w"><img src="gen/body.webp" alt=""><canvas aria-label="3D-модель генератора"></canvas><em>Покрутіть пальцем</em></div>' +
-    (g.at ? '<div class="g3i"><div><span>Увімкнено</span><b>' + sinceTxt(g.at).replace(/^з /, '') + '</b></div><div><span>Працює вже</span><b>' + genDur(g.at) + '</b></div></div>' : '');
-  haptic('soft'); fsOpen();
-  const box = document.getElementById('g3w');
-  try {
-    const L = await g3Load(); if (!box.isConnected || FS.target > 0) return;
-    const stop = await L.mount(box.querySelector('canvas'), 'gen/gen.glb', { calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
-    if (!box.isConnected || FS.target > 0) { stop(); return; }
-    g3Stop = stop; box.classList.add('rdy');
-  } catch (e) {}   // без WebGL або мережі лишається картинка
+function h3Paint(anim) {
+  const draw = () => {
+    const cs = document.querySelectorAll('.h3v canvas'); if (!cs.length || !D) return;
+    const nt = /night|dusk/.test(dayPhase()), t0 = performance.now(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame = now => {
+      const t = anim && !calm ? now - t0 : 1e9;
+      cs.forEach(c => {
+        const x = c.getContext('2d'), W = c.width / 1e4, H = c.height / 1e4, full = new Path2D(), off = new Path2D(), unk = new Path2D(), part = []; x.clearRect(0, 0, c.width, c.height);
+        const add = (P, p) => { P.moveTo(p[0] * W, p[1] * H); P.lineTo(p[2] * W, p[3] * H); P.lineTo(p[4] * W, p[5] * H); P.lineTo(p[6] * W, p[7] * H); P.closePath(); };
+        [1, 2, 3, 4].forEach(sn => LFLOORS.forEach(f => {
+          const st = floorSt(sn, f).status, p = h3Poly(sn, f);
+          if (st !== 'on') return add(st === 'off' ? off : unk, p);
+          const k = Math.max(0, Math.min(1, (t - (f - 3) * 34 - sn * 60) / 260));
+          if (k >= 1) add(full, p); else if (k > 0) part.push([p, k]);
+        }));
+        const lit = (P, k) => { x.save(); x.clip(P); x.globalAlpha = k; x.drawImage(h3Lit, 0, 0, c.width, c.height); x.restore(); };
+        x.fillStyle = nt ? 'rgba(6,9,22,.5)' : 'rgba(18,24,40,.5)'; x.fill(off); x.fillStyle = 'rgba(120,128,145,' + (nt ? .22 : .3) + ')'; x.fill(unk);
+        lit(full, 1); part.forEach(q => { const P = new Path2D(); add(P, q[0]); lit(P, q[1]); });
+      });
+      if (t < 1500) h3Raf = requestAnimationFrame(frame);
+    };
+    cancelAnimationFrame(h3Raf); frame(performance.now());
+  };
+  if (h3Lit && h3Lit.complete && h3Lit.naturalWidth) return requestAnimationFrame(draw);
+  if (!h3Lit) { h3Lit = new Image(); h3Lit.src = 'img/dim3d-lit.webp'; }
+  h3Lit.addEventListener('load', draw, { once: true });
 }
 function facadeHtml(animate, link) {
   const me = D.me, mf = D.light && D.light.myFloor;
   const g = D.light && D.light.gen;
   if (heatOn()) return '<div class="facadec">' + skyHtml() + '<div class="lfac">' + heatTowers(me, mf) + '</div></div>';
+  if (h3On()) { h3Paint(animate); return '<div class="facadec h3c' + (/night|dusk/.test(dayPhase()) ? ' nt' : '') + (g && g.state === 'on' ? ' gen' : '') + '">' + skyHtml() + (link ? '<button class="skylink" onclick="openLight(' + (me.entrance || 1) + ')">Детально' + ic('chev', null, 14) + '</button>' : '') + h3Html(g) + (g && g.state === 'on' ? genYard(g) : '') + '</div>'; }
   let h = '<div class="facadec' + (g && g.state === 'on' ? ' gen' : '') + (animate ? ' ign' : '') + '">' + skyHtml() + (link ? '<button class="skylink" onclick="openLight(' + (me.entrance || 1) + ')">Детально' + ic('chev', null, 14) + '</button>' : '') + '<div class="lfac">';
   [1, 2, 3, 4].forEach(sn => {
     const k = lightCounts(sn);
@@ -4412,7 +4519,7 @@ function fsTo(t, vel) {
   if (!FS.raf) FS.raf = requestAnimationFrame(fsStep);
 }
 function fsOpen() { const el = fsEl(); el.style.visibility = 'visible'; if (FS.y > 0) FS.y = el.offsetHeight + 40; document.getElementById('scrim2').classList.add('show'); fsTo(0, 0); }
-function fsClose(vel) { gen3dOff(); document.getElementById('scrim2').classList.remove('show'); fsTo(fsEl().offsetHeight + 40, vel); }
+function fsClose(vel) { document.getElementById('scrim2').classList.remove('show'); fsTo(fsEl().offsetHeight + 40, vel); }
 function fsInit() {
   const el = fsEl(), sc = document.getElementById('scrim2');
   if (!el || el._init) return; el._init = 1;
@@ -4452,6 +4559,8 @@ function openFloor(sn, f) {
 function lightFx(on) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   requestAnimationFrame(() => {
+    const h3 = document.querySelector('.h3v .mf');
+    if (h3 && h3.animate) { h3.animate([{ fillOpacity: 1 }, { fill: on ? '#FFE38A' : '#0A0F22', fillOpacity: 1, strokeWidth: 130, offset: .3 }, { fillOpacity: 1 }], { duration: 760, easing: 'ease-out' }); return; }
     const t = document.querySelector('.tower.me'); if (!t || !t.animate) return;
     const rows = Array.prototype.slice.call(t.querySelectorAll('.frw')), m = t.querySelector('.frw.mine'), mi = rows.indexOf(m);
     if (mi < 0) return;
@@ -4513,6 +4622,68 @@ function greeting() {
   if (solved) line += (line ? ' · ' : '') + 'сьогодні вирішено ' + solved + ' ' + plural(solved, 'заявку', 'заявки', 'заявок');
   return { hi: hi + (v ? ', ' + v : ''), line: line };
 }
+// запрошення на ялинку — саме зникає після свята (час київський); картинки: tools/yalynka
+const YAL_END = Date.parse('2026-12-25T22:00:00+02:00');
+function yalCard() {
+  if (Date.now() > YAL_END) return '';
+  let fl = ''; for (let i = 0; i < 16; i++) { const r = 2 + (i * 7 % 5) * .6, t = 7 + (i * 5 % 7); fl += '<i style="left:' + (i * 61 % 100) + '%;width:' + r + 'px;height:' + r + 'px;opacity:' + (.35 + (i % 4) * .15) + ';--x:' + (i % 2 ? 22 : -18) + 'px;animation-duration:' + t + 's;animation-delay:-' + (i * 1.7 % t).toFixed(1) + 's"></i>'; }
+  const im = (n, c) => '<img class="' + c + '" src="img/yal-' + n + '.webp" alt="" draggable="false">';
+  return '<div class="yal"><button class="yt" aria-label="Струсити ялинку" onclick="yalShake(this)"><span class="yw">' + im('tree', '') + im('g0', 'y0') + im('g1', 'y1') + im('g2', 'y2') + im('gs', 'ys') + '</span></button>' +
+    '<button class="sp" aria-label="Павучок біля ялинки" onclick="yalSpider(this,1)"><span class="sj">' + im('sp-legs', '') + '<span class="sb">' + im('sp-body', '') + im('sp-pupil', 'se') + '</span></span></button>' +
+    '<div class="yf" aria-hidden="true">' + fl + '</div><p><b>25 грудня</b> <b>в\u00a019:30</b> запрошуємо на традиційне запалювання вогників на новорічній ялинці.</p></div>';
+}
+// тап по ялинці: гойдається, з гілок сиплеться сніг, вогники гаснуть і загоряються знову по черзі, зірка — остання
+function yalShake(btn) {
+  const box = btn.parentNode, w = btn.querySelector('.yw'); if (!w || !w.animate) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  haptic('medium'); yalBells();
+  w.querySelectorAll('.y0,.y1,.y2,.ys').forEach((g, i) => {
+    g.getAnimations().forEach(a => { if (a.id === 'yk') a.cancel(); });
+    const T = 900 + i * 330; g.animate([{ opacity: .9, offset: 0 }, { opacity: .04, offset: 120 / T }, { opacity: .04, offset: (T - 260) / T }, { opacity: 1, offset: (T - 170) / T }, { opacity: .35, offset: (T - 90) / T }, { opacity: 1, offset: 1 }], { duration: T, id: 'yk' });
+  });
+  if (calm) return;
+  setTimeout(() => yalSpider(box.querySelector('.sp')), 180);   // павучок підстрибує від поштовху
+  w.getAnimations().forEach(a => a.cancel());
+  const k = [0, -5.5, 5, -4.2, 3.4, -2.5, 1.7, -1, .5, 0];
+  w.animate(k.map((d, i) => ({ transform: 'rotate(' + d + 'deg) skewX(' + (-d * .55) + 'deg)', offset: i / (k.length - 1), easing: 'ease-in-out' })), { duration: 1150 });
+  if (box.querySelectorAll('i.yp').length > 90) return;   // швидкі тапи не перевантажують телефон
+  const X = btn.offsetLeft + 14, Y = btn.offsetTop, W = btn.offsetWidth, H = btn.offsetHeight, fr = document.createDocumentFragment(), run = [];
+  for (let i = 0; i < 44; i++) {
+    const t = Math.sqrt(Math.random()), side = Math.random() * 2 - 1, r = 2 + Math.random() * 4.5, gold = i % 6 === 0, e = document.createElement('i');
+    const x = X + W * (.5 + side * .36 * t), y = Y + H * (.14 + .7 * t), dx = side * (14 + Math.random() * 34), dy = H * .93 - (y - Y) + Math.random() * 12, up = 5 + Math.random() * 16;
+    e.className = 'yp'; e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + r + 'px;height:' + r + 'px;opacity:0;' + (gold ? 'background:#FFD66E;box-shadow:0 0 8px 2px rgba(255,196,84,.8)' : 'background:#eef4ff');
+    fr.appendChild(e);
+    run.push([e, [{ transform: 'translate(0,0)', opacity: 1, easing: 'ease-out' }, { transform: 'translate(' + dx * .45 + 'px,' + -up + 'px)', opacity: 1, offset: .2, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .9, offset: .88 }, { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }], { duration: 900 + Math.random() * 900, delay: Math.random() * 320 }]);
+  }
+  box.appendChild(fr);
+  run.forEach(q => { const a = q[0].animate(q[1], q[2]); a.onfinish = a.oncancel = () => q[0].remove(); });
+}
+// павучок: підстрибує й «наводить» око; тап по ньому — двічі й зі звуком
+function yalSpider(b, tap) {
+  const j = b && b.querySelector('.sj'), e = b && b.querySelector('.se'); if (!j || !j.animate) return;
+  if (tap) { haptic('light'); spBeep(); }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  j.getAnimations().concat(e.getAnimations().filter(a => a.id === 'sp')).forEach(a => a.cancel());
+  const up = tap ? 34 : 18, hop = [{ transform: 'scale(1,1)' }, { transform: 'scale(1.1,.84)', offset: .16, easing: 'cubic-bezier(.2,.7,.4,1)' }, { transform: 'translateY(-' + up + 'px) scale(.95,1.07) rotate(' + (tap ? 7 : -4) + 'deg)', offset: .5, easing: 'cubic-bezier(.6,0,.8,.4)' }, { transform: 'scale(1.12,.82)', offset: .8 }, { transform: 'scale(.98,1.03)', offset: .91 }, { transform: 'scale(1,1)' }];
+  j.animate(hop, { duration: tap ? 560 : 620, iterations: tap ? 2 : 1 });
+  e.animate([{ transform: 'scale(1)' }, { transform: 'scale(.5)', offset: .2 }, { transform: 'scale(1.35) rotate(60deg)', offset: .55 }, { transform: 'scale(1) rotate(60deg)' }], { duration: tap ? 1120 : 700, id: 'sp' });
+}
+function spBeep() {
+  if (!SND.on) return;
+  try {
+    const ac = actx(); if (!ac) return; if (ac.state === 'suspended') ac.resume();
+    [[660, 990], [880, 1480]].forEach((f, i) => { const t = ac.currentTime + .04 + i * .16, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + .1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .16); });
+    acIdle();
+  } catch (e) {}
+}
+function yalBells() {
+  if (!SND.on) return;
+  try {
+    const ac = actx(); if (!ac) return; if (ac.state === 'suspended') ac.resume();
+    [2093, 2637, 3136, 2637, 3520, 4186].forEach((f, i) => { const t = ac.currentTime + .03 + i * .085, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * (1 + (Math.random() - .5) * .01); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .42); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .45); });
+    acIdle();
+  } catch (e) {}
+}
 function home() {
   const me = D.me;
   const st = D.statuses.filter(s => !isLift(s) && (!s.entrance || s.entrance === me.entrance));
@@ -4526,7 +4697,7 @@ function home() {
   const openN = D.problems.filter(p => p.status !== 'Вирішено' && visible(p.entrance)).length;
   return '<div class="row"><div><div class="sub">' + (me.entrance ? 'Секція ' + me.entrance + ' · ' : '') + (me.apt ? 'кв.\u00a0' + esc(me.apt) : 'адміністратор') + onlChip() + '</div><div class="h1" role="heading" aria-level="1">' + esc(greeting().hi) + '</div>' + (xmasOn() ? '<div class="xchip">' + esc(xmasLine()) + '</div>' : '') + (themePref() === 'elem' ? '<div class="elsym">' + EL_SYM + '</div>' : '') + '</div>' +
     '<div class="hbtns">' + atmBtn() + '</div></div>' +
-    lightCard() + fuelBanner() + xmasOffer() +
+    yalCard() + lightCard() + fuelBanner() + xmasOffer() +
     confirmCards() + pollHome() + sigBlock() +
     utilHtml(st) + liftCard + fpubCard() +
     '<div class="row"><div style="font-size:16px;font-weight:700">Що відбувається</div>' + scopeBtn() + '</div>' +
