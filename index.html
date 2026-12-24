@@ -2057,7 +2057,7 @@ const CONFIG = {
   API_URL: 'https://gavan-api.gavanka.workers.dev/h8',
   BOT_USERNAME: 'rusanivgavanbot',          // без @
   // заставка при вході: фото ЖК за часом доби (файли в img/, ті самі, що в 10 будинку)
-  SPLASH: { day: 'img/sp-day.jpg', dusk: 'img/sp-dusk.jpg', night: 'img/sp-night.jpg' },
+  SPLASH: { day: 'img/sp-day.webp', dusk: 'img/sp-dusk.webp', night: 'img/sp-night.webp' },
   // банки для внесків (як у 10 будинку): [{ max: 2000, link: '...', card: '...' }, { max: Infinity, link, card }]; порожньо — кнопки немає
   PAY_JARS: [],
   GROUP: '4422230766',                                // ID групи без -100
@@ -2900,15 +2900,46 @@ function ask(q, cb) { if (tg && tg.showConfirm && tg.initData) tg.showConfirm(q,
 // ---------- сервер ----------
 async function api(action, data) {
   if (DEMO) return demoApi(action, data || {});
-  const res = await fetch(CONFIG.API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action: action, initData: tg ? tg.initData : '', fm: ui.fMonth || '' }, data || {}))
-  });
-  const j = await res.json();
+  const body = JSON.stringify(Object.assign({ action: action, initData: tg ? tg.initData : '', fm: ui.fMonth || '' }, data || {}));
+  // завантаження даних можна безпечно повторити; дії (заявка, оплата, голос) — ніколи, щоб не вийшло двічі
+  for (let left = action === 'load' ? 1 : 0; ; left--) {
+    try { return await apiOnce(body, API_SLOW.indexOf(action) >= 0 ? 90000 : 20000); }
+    catch (e) { if (!e.net || left <= 0) throw e; await new Promise(r => setTimeout(r, 1200)); }
+  }
+}
+// файли й розсилки йдуть через Google — їм даємо більше часу
+const API_SLOW = ['ovSheet', 'ovUpload', 'ovPaper', 'ovProtocol'];
+// один запит: не чекаємо вічно, помилки мережі — людською мовою
+async function apiOnce(body, ms) {
+  const net = m => Object.assign(new Error(m), { net: 1 });
+  const ac = window.AbortController ? new AbortController() : null, tm = setTimeout(() => ac && ac.abort(), ms);
+  let j;
+  try {
+    const res = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: ac ? ac.signal : undefined });
+    j = await res.json();
+  } catch (e) {
+    if (navigator.onLine === false) throw net('Немає інтернету — перевірте звʼязок');
+    throw net(e && e.name === 'AbortError' ? 'Звʼязок дуже повільний — перевірте, чи збереглося, і спробуйте ще раз' : 'Не вдалося звʼязатися із сервером — спробуйте ще раз');
+  } finally { clearTimeout(tm); }
   if (j.error) throw new Error(j.error);
   return j;
 }
+// інтернет повернувся — тихо оновлюємо дані, якщо перед тим не вдалося
+let apiLost = false;
+addEventListener('online', () => {
+  if (DEMO || !apiLost || busy || !tg || !tg.initData) return;
+  api('load').then(d => { apiLost = false; D = d; save(); if (route !== 'game' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) render(); }).catch(() => {});
+});
+// технічні помилки на телефонах: текст і місце в коді, без імен і квартир; не більше 3 за одне відкриття
+let errN = 0; const errSeen = {};
+function errSend(m, at) {
+  m = String(m || '').slice(0, 200);
+  if (DEMO || !m || errN >= 3 || errSeen[m] || /^Script error|ResizeObserver|\.play\(\)|NotAllowedError/.test(m) || !tg || !tg.initData) return;
+  errN++; errSeen[m] = 1;
+  try { fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'cerr', initData: tg.initData, m: m, at: String(at || '').slice(0, 160), r: route, p: tg.platform || '' }) }).catch(() => {}); } catch (e) {}
+}
+addEventListener('error', e => { if (e.message) errSend(e.message, (e.lineno || 0) + ':' + (e.colno || 0) + ' ' + String(e.error && e.error.stack || '').split('\n').slice(1, 3).join(' ').replace(/https?:\/\/\S*?\/(?=[\w.]*:\d)/g, '')); });
+addEventListener('unhandledrejection', e => { const x = e.reason; if (x && !x.net) errSend(x.message || x, String(x.stack || '').split('\n').slice(1, 3).join(' ').replace(/https?:\/\/\S*?\/(?=[\w.]*:\d)/g, '')); });
 async function run(action, data, okMsg) {
   if (busy) return false;
   busy = true;
@@ -3335,6 +3366,14 @@ function regAdmin() {
       '<button class="btn sm ghost" onclick="regDo(' + r.id + ',1,' + (own ? 0 : 1) + ')">Прийняти як ' + (own ? 'орендаря' : 'власника') + '</button></div>'; }).join('') + '</div>';
 }
 function regDo(id, ok, own) { const go = () => run('regSet', { id: id, ok: ok, own: own }, ok ? 'Прийнято — мешканець отримає повідомлення' : 'Відхилено'); if (ok) go(); else ask('Відхилити заявку?', y => { if (y) go(); }); }
+// адмін: скільки квартир залишаться без ключа, коли закінчиться «ключ працює до …» (рахує сервер за останніми таблицями)
+function keyFc() {
+  const F = D.me.isAdmin && D.fuel && D.fuel.forecast; if (!F || !(F.gen + F.off)) return '';
+  const w = [], mon = monthName(F.m), old = F.tAt ? Math.floor((Date.now() - F.tAt) / 864e5) : -1;
+  if (F.gen) w.push('генератор не вирівняли — ' + F.gen);
+  if (F.off) w.push('немає внеску за ' + mon + ' — ' + F.off);
+  return '<button class="wtr on" onclick="go(\'fuel\')"><span class="wi">🔑</span><div><b>' + F.d + ' ключ зупиниться у ' + (F.gen + F.off) + ' з ' + F.all + ' ' + plural(F.all, 'квартири', 'квартир', 'квартир') + '</b><span>' + cap(w.join(', ')) + '. ' + (old < 0 ? 'Таблиці за ' + mon + ' ще немає' : 'Таблиця за ' + mon + (old ? ' оновлена ' + dmy(F.tAt) : ' оновлена сьогодні')) + '</span></div><span class="wa">›</span></button>';
+}
 function regDay() { const n = D.me.isAdmin && D.regs ? D.regs.length : 0; return n ? '<button class="wtr on" onclick="go(\'admin\')"><span class="wi">📝</span><div><b>Заявки на реєстрацію · ' + n + '</b><span>Підтвердіть нових мешканців</span></div><span class="wa">›</span></button>' : ''; }
 function regDeep() {
   if (regDeep.done) return;
@@ -5013,7 +5052,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (D.me.isAdmin && visT() ? '<span onclick="visOpen()" style="cursor:pointer"><i class="dot"></i>Сьогодні ' + visT().t + ' ' + plural(visT().t, 'захід', 'заходи', 'заходів') + ' ›</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    regDay() + ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
+    regDay() + keyFc() + ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
 }
 
 // ---------- «Додати на головний екран» (Telegram addToHomeScreen, Bot API 8.0+) ----------
@@ -5240,7 +5279,7 @@ function zmMount(el) {
   ZM.off = D * (ZM_BB.hold - ZM_BB.glass) / ZM_BB.w;   // від дроту до центру скла
   zmGeo(1);
   zmSprites(); zmBg();
-  const sh = zmImg('sheet', 'img/zm.png'), bs = zmImg('base', 'img/zmbase.png');
+  const sh = zmImg('sheet', 'img/zm.webp'), bs = zmImg('base', 'img/zmbase.webp');
   [sh, bs].forEach(i => { if (!i.complete) i.addEventListener('load', () => { if (ZM && ZM.cv === cv) { zmSprites(); zmBg(); } }, { once: true }); });
   // екран перемалювався посеред гри — продовжуємо з того самого місця (на паузі)
   const live = was && was.play && !was.over && !was.win && was.W === W && was.H === H;
@@ -7384,7 +7423,7 @@ function admin() {
   const ents = []; for (let i = 1; i <= D.entrances; i++) ents.push(i);
   const chipSel = (on) => on ? 'background:var(--yellow);color:var(--ink);border-color:var(--yellow)' : 'background:transparent;color:#fff;border-color:#6B7079';
   return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Керування</div></div>' +
-    regAdmin() + fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
+    regAdmin() + keyFc() + fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
     '<div class="grid3"><div class="tile"><span class="v" style="font-size:22px">' + fresh.length + '</span><span class="k">потребують уваги</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.problems.filter(p => p.status === 'В роботі').length + '</span><span class="k">в роботі</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.polls.filter(p => p.open).length + '</span><span class="k">опитування</span></div></div>' +
     '<div class="label">Генератор (якщо бот мовчить)</div><div class="card"><div class="grid2"><button class="btn green" onclick="run(\'genSet\',{on:true},\'Генератор: працює\')">Працює</button><button class="btn graph" onclick="run(\'genSet\',{on:false},\'Генератор: вимкнено\')">Вимкнено</button></div></div>' +
     '<div class="label">Світло (ручне виправлення)</div><div class="card"><div class="chips">' + [0].concat(ents).map(e => '<button class="chip' + (ui.lsec === e ? ' on' : '') + '" style="height:32px;font-size:12px;padding:0 10px" onclick="ui.lsec=' + e + ';render()">' + (e ? 'Секція ' + e : 'Усі секції') + '</button>').join('') + '</div>' +
@@ -7456,7 +7495,8 @@ async function start() {
   try { D = await api('load', { visit: 1 }); save(); ui.stale = false; document.body.classList.remove('loading'); render(); homeOffer(); if (typeof splPaint === 'function') splPaint(); }
   catch (e) {
     if (!D) $app.innerHTML = '<div class="center"><div class="h2" role="heading" aria-level="2">Не вдалося завантажити</div><div style="color:var(--muted)">' + esc(e.message) + '</div><button class="btn" onclick="location.reload()">Спробувати ще</button></div>';
-    else { ui.stale = false; document.body.classList.remove('loading'); render(); toast('Немає звʼязку, показую збережене'); }
+    else { ui.stale = false; document.body.classList.remove('loading'); render(); toast(e.net ? 'Немає звʼязку, показую збережене' : e.message); }
+    apiLost = !!e.net;
   }
 }
 
