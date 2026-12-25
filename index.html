@@ -2206,6 +2206,82 @@ nav.tabs>.sncap{left:0;top:-14px;z-index:2}
 .atmp .sc>i svg{width:15px;height:15px}
 @media (max-height:700px){.atmp .sc{aspect-ratio:1/.8}.atmc svg{margin-bottom:8px}.atmpop{gap:12px}}
 @media (prefers-reduced-motion:reduce){.atmpop,.atmpop.out,#atmbd{animation:enter-f .16s ease-out}}
+/* ---- турнір з більярду (Grade 3mm): сукно, кулі, сітка ---- */
+.tnb{display:inline-block;flex:none;background:url(img/tour-balls.webp) 0 0/800% 200% no-repeat;border-radius:50%}
+.tnb0{width:24px;height:24px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.tnc{container-type:inline-size;width:100%;max-width:360px;margin:0 auto;color:#F3EFE4}
+.tnc>button{display:block;width:100%;padding:0;border:0;border-radius:28px;overflow:hidden;background:#0B1D18;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-1);-webkit-tap-highlight-color:transparent}
+.tnc-i{position:relative;display:block;aspect-ratio:900/1010;overflow:hidden}
+.tnc-i img{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.tnc-t{position:absolute;left:20px;right:20px;top:18px;display:block}
+.tnc-t em{display:block;font-style:normal;font-size:14px;font-weight:600;color:#D9D3C2;margin-bottom:4px}
+.tnc-t b{display:block;font:600 min(38px,11cqw)/1.04 Oswald,"Arial Narrow",sans-serif}
+.tnc-g{position:absolute;right:16px;top:16px;font-size:12px;font-weight:700;padding:5px 11px;border-radius:12px;background:#F3EFE4;color:#16241F}
+.tnc-d{position:absolute;right:20px;bottom:16px;text-align:right;font-size:13px;font-weight:600;color:#E4E9E0;text-shadow:0 1px 6px rgba(0,20,14,.6)}
+.tnc-d b{display:block;font:600 19px/1.25 Oswald,"Arial Narrow",sans-serif;color:#fff}
+.tnc-f{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 20px;min-height:44px}
+.tnc-f>span:not(.tnc-a):not(.tnc-b){display:block;min-width:0;flex:1}
+.tnc-f b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnc-f em{display:block;font-style:normal;font-size:13px;color:#A9BDB3}
+.tnc-b{display:flex}.tnc-b .tnb+.tnb{margin-left:-9px}
+.tnc-a{flex:none;font-size:15px;font-weight:800;padding:12px 18px;border-radius:999px;background:#F2C12E;color:#23262B}
+.pa-day.tn{padding:4px 0 2px;overflow:visible;margin:0}.pa-day.tn .tnc{max-width:none}
+.spl-pa .tnc{width:min(340px,88vw,45lvh)}
+.spl-pa .tnc-i{aspect-ratio:900/790}.spl-pa .tnc-i img{bottom:auto;top:-3%}
+.spl-pa .tnc-b{display:none}
+@container (max-width:310px){.tnc-g{display:none}}
+.tnc.go{animation:paRise 1s .2s cubic-bezier(.16,1,.3,1) both}
+.tnc.go .tnc-i img{animation:tnIn 1.6s .3s cubic-bezier(.16,1,.3,1) both}
+@keyframes tnIn{from{transform:scale(1.18) translateY(5%)}to{transform:none}}
+.tnh{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:16/11;background:#0B1D18;color:#F3EFE4}
+.tnh img{position:absolute;left:0;top:-21%;width:100%;height:auto}
+.tnh div{position:absolute;inset:0;display:flex;flex-direction:column;padding:16px 18px}
+.tnh em{font-style:normal;font-size:14px;font-weight:600;color:#D9D3C2}
+.tnh b{font:600 27px/1.2 Oswald,"Arial Narrow",sans-serif}
+.tnh span{margin-top:auto;align-self:flex-end;font-size:13px;font-weight:600;color:#E4E9E0;text-shadow:0 1px 6px rgba(0,20,14,.7)}
+.tnp{flex-direction:row;align-items:baseline;gap:10px}.tnp span{color:var(--muted);font-size:14px;font-weight:600}.tnp b{font-size:16px}
+.tnf{border-radius:26px;padding:16px;background:radial-gradient(120% 90% at 50% 30%,#2C7257,#1B5140 60%,#123B2F);color:#F3EFE4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.tnf-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tnf-h b{font-size:18px;font-weight:800}.tnf-h span{font-size:14px;font-weight:700;color:#D5E6DC;white-space:nowrap}
+.tnf-s{font-size:13px;font-weight:500;color:#D5E6DC;text-align:center;margin-top:12px;line-height:1.4}
+.tnr{position:relative;margin-top:14px}
+.tnr>div{display:flex;justify-content:center;margin-top:-5px}
+.tnr button{width:58px;height:58px;padding:2px;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+.tnr button:active{transform:scale(.92)}
+.tnr .tnb{width:54px!important;height:54px!important;display:block;box-shadow:0 7px 9px -3px rgba(0,18,12,.55)}
+.tnr .tk .tnb{opacity:.26;box-shadow:none}
+.tnr .own{box-shadow:0 0 0 3px #F2C12E}
+.tnr .tnr-c{position:absolute;left:2px;bottom:4px;margin:0}
+.tnl{gap:0;padding:6px 16px}
+.tnl>div{display:flex;align-items:center;gap:12px;min-height:52px}.tnl>div+div{border-top:1px solid var(--line)}
+.tnl span{flex:1;min-width:0}.tnl b{display:block;font-size:15px;font-weight:700}.tnl em{display:block;font-style:normal;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tnl button{width:44px;height:44px;margin-right:-10px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer}
+.tnj{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:6px}
+.ch .tnj em{font-style:normal;font-size:14px;font-weight:600;color:#D5E6DC;margin-top:6px}.ch .tnj b{font:600 32px/1.15 Oswald,"Arial Narrow",sans-serif}.ch .tnj span{font-size:14px;color:#D5E6DC}
+.tnq{display:flex;flex-direction:column;gap:6px}.tnq span{font-size:14px;font-weight:600;color:var(--muted)}.tnq .input{width:100%;box-sizing:border-box}
+.tnd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:14px}
+.tnd div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
+.tnd b{font-size:17px;font-weight:800;margin-top:6px;max-width:100%;overflow-wrap:anywhere}.tnd em{font-style:normal;font-size:13px;color:#D5E6DC}.tnd>span{font-size:14px;font-weight:600;color:#D5E6DC}
+.tng{display:flex;gap:24px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-left:16px}.tng::-webkit-scrollbar{display:none}
+.tng-c{flex:none;width:176px;display:flex;flex-direction:column;scroll-snap-align:start}
+.tng-c>em{font-style:normal;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px 8px}
+.tng-c>div{flex:1;display:flex;flex-direction:column}
+.tng-m{position:relative;flex:1;display:flex;align-items:center;padding:5px 0}
+.tng-c+.tng-c .tng-m::before{content:'';position:absolute;left:-24px;width:12px;top:25%;bottom:25%;border:solid var(--line2);border-width:1.5px 1.5px 1.5px 0;border-radius:0 8px 8px 0}
+.tng-c+.tng-c .tng-m::after{content:'';position:absolute;left:-12px;width:12px;top:50%;border-top:1.5px solid var(--line2)}
+.tnm{display:block;width:100%;padding:4px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;box-shadow:var(--shadow-1)}
+button.tnm{cursor:pointer}
+.tnm>span{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px;border-radius:12px}
+.tnm b{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tnm b.no{color:var(--muted);font-weight:500}
+.tnm em{font-style:normal;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.tnm .win b{font-weight:800}.tnm .out b,.tnm .out em{color:var(--muted)}.tnm .out .tnb{opacity:.5}
+.tnm .own{background:var(--yel-bg)}.tnm .own b,.tnm .own em{color:var(--yel-ink)}
+.tna{gap:12px}.tna input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}
+.tns{display:flex;align-items:center;gap:10px}.tns b{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.tns button{width:46px;height:46px;border:0;border-radius:50%;background:var(--fill);color:var(--ink);font:inherit;font-size:22px;font-weight:700;line-height:1;cursor:pointer}.tns i{font-style:normal;width:30px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+@media (max-width:359px){.tnr button{width:52px;height:52px}.tnr .tnb{width:48px!important;height:48px!important}}
+:root[data-xmas] .tnf,:root[data-xmas] .tnh,:root[data-atmo] .tnf,:root[data-el] .tnf{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.tn-spl .spl-greet,.tn-spl .spl-who{visibility:hidden}
 </style>
 </head>
 <body>
@@ -2824,7 +2900,7 @@ function splClose() {
 //  на «Сьогодні» вона стоїть, доки діє реклама (14 днів), з кнопкою Instagram.
 // =====================================================================
 const PA_SEEN = 'b8_pcard';
-function paList() { return D ? bizArr().filter(b => b.show && b.show.k === 'card') : []; }
+function paList() { return D ? bizArr().filter(b => b.show && (b.show.k === 'card' || b.show.k === 'tour')) : []; }
 function paSeen(id) { let s = []; try { s = (localStorage.getItem(PA_SEEN) || '').split(','); } catch (e) {} return s.indexOf(id) >= 0 || ((D && D.adSeen) || []).indexOf(id) >= 0; }
 function paMark(id) {
   try { const s = (localStorage.getItem(PA_SEEN) || '').split(',').filter(Boolean); if (s.indexOf(id) < 0) { s.push(id); localStorage.setItem(PA_SEEN, s.slice(-20).join(',')); } } catch (e) {}
@@ -2839,6 +2915,7 @@ function paFont() {
   l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap'; document.head.append(l);
 }
 function paHtml(b, go, tap) {
+  if (b.show.k === 'tour') return tnCard(b, go, tap);
   const S = b.show; paFont();
   return '<div class="pa' + (go ? ' go' : '') + '"><div class="pa-st">' +
     '<button type="button" class="pa-c" aria-label="' + esc(S.t + ' · ' + S.s) + '"' + (tap ? ' onclick="' + tap + '"' : ' tabindex="-1"') + '>' +
@@ -2861,26 +2938,174 @@ function paOpen(id) {
   adHit(b, 'go'); haptic(); if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank');
 }
 // на «Сьогодні»: картка + Instagram
-function paDay() { return paList().map(b => '<div class="pa-day">' + paHtml(b) + paIg(b) + '</div>').join(''); }
+function paDay() { return paList().map(b => '<div class="pa-day' + (b.show.k === 'tour' ? ' tn' : '') + '">' + paHtml(b) + (b.show.k === 'tour' ? '' : paIg(b)) + '</div>').join(''); }
 // на заставці: перша непереглянута картка, 1 раз
 function paSplash() {
   if (!SPL || SPL.pa) return;
   const b = paList().find(x => !paSeen(x.id)); if (!b) return;
   SPL.pa = b.id;
   const box = document.createElement('div'); box.className = 'spl-pa';
-  box.innerHTML = paHtml(b, true, 'paTap()');
+  box.innerHTML = paHtml(b, true, 'paTap()'); if (b.show.k === 'tour') SPL.el.classList.add('tn-spl');
   SPL.el.append(box);
   paMark(b.id);
 }
-function paTap() { haptic('mid'); if (SPL && SPL.pa) adHit(bizArr().find(x => x.id === SPL.pa), 'tap'); splClose(); setTimeout(() => { go('day'); setTimeout(() => { const x = document.querySelector('.pa-day'); if (x) x.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450); }, 250); }
+function paTap() { haptic('mid'); if (SPL && SPL.pa) adHit(bizArr().find(x => x.id === SPL.pa), 'tap'); const tb = bizArr().find(x => SPL && x.id === SPL.pa); splClose(); if (tb && tb.show && tb.show.k === 'tour') { setTimeout(() => tnOpen(tb.id), 300); return; } setTimeout(() => { go('day'); setTimeout(() => { const x = document.querySelector('.pa-day'); if (x) x.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 450); }, 250); }
 // адмін: переглянути заготовку
 let paPrev = null;
 function paPreview(p) {
   paPrev = { id: 'prep_' + p.key, link: p.card.link2 || '', show: p.show };
+  if (p.show.k === 'tour') { document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">' + esc(p.name) + '</div>' + tnCard(paPrev, true) + '<div class="sub" style="font-weight:500">Картка зʼявиться 1 раз на заставці й стоятиме на «Сьогодні», доки діє реклама. Торкніться її — відкриється турнір.</div>'; fsInit(); haptic('soft'); fsOpen(); return; }
   document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">' + esc(p.name) + '</div><div class="pa-day" style="background:#14121f;border-radius:20px;padding:34px 8px 16px">' + paHtml(paPrev, true) + paIg(paPrev) + '</div>' +
     '<div class="sub" style="font-weight:500">Так картку побачать мешканці: 1 раз на заставці (тап → «Сьогодні») і на «Сьогодні», доки діє реклама.</div>';
   haptic('soft'); fsOpen();
 }
+
+// =====================================================================
+//  ТУРНІР З БІЛЬЯРДУ (реклама, show.k = 'tour'; дані — D.tn, спільні для 10 і 8 будинків).
+//  Картка: заставка 1 раз + «Сьогодні». Екран (route 'tour'): обираєш свою кулю → сітка → чемпіон.
+//  Адмін там само вказує дату, приз, Instagram, складає сітку й записує рахунок.
+// =====================================================================
+const TN_RACK = [[5, 13, 15, 6, 12], [11, 7, 14, 4], [10, 8, 3], [9, 2], [1]];   // як у піраміді на картинці, 0 — биток
+function tnFont() {
+  if (document.getElementById('tnFont')) return;
+  const l = document.createElement('link'); l.id = 'tnFont'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap'; document.head.append(l);
+}
+function tnBall(n, px) { return '<i class="tnb" aria-hidden="true" style="width:' + px + 'px;height:' + px + 'px;background-position:' + (n % 8) / 7 * 100 + '% ' + (n < 8 ? 0 : 100) + '%"></i>'; }
+function tnBallNm(n) { return n ? 'куля ' + n : 'биток'; }
+function tnBy(id) { return id && D.tn ? D.tn.pl.find(p => p.id === id) || null : null; }
+function tnMine() { return tnBy(D.tn && D.tn.me); }
+function tnCan() { return D.me.state === 'accepted' || D.me.isAdmin; }
+function tnWhen(short) {
+  const m = String((D.tn || {}).date || '').match(/^(\d+)-(\d+)-(\d+)T(\d+:\d+)$/); if (!m) return '';
+  return (short ? '' : cap(WDAY[new Date(+m[1], m[2] - 1, +m[3]).getDay()]) + ', ') + Number(m[3]) + ' ' + MONTH_GEN[m[2] - 1] + ' о ' + m[4];
+}
+function tnRound(r) { const k = D.tn.br.length - 1 - r; return ['Фінал', 'Півфінал', 'Чвертьфінал', '1/8 фіналу'][k] || 'Коло ' + (r + 1); }
+// ігри, які можна грати зараз (обидва гравці відомі, результату ще немає) — по порядку
+function tnReady() { const L = []; D.tn.br.forEach((R, r) => R.forEach((M, m) => { if (M.a && M.b && !M.w) L.push([r, m, M]); })); return L; }
+function tnLast() { const R = D.tn.br[D.tn.br.length - 1]; return R ? R[0] : null; }
+// ---------- рекламна картка (заставка й «Сьогодні») ----------
+function tnCard(b, go, tap) {
+  tnFont();
+  const S = b.show, T = D.tn || { pl: [], br: [], cap: 16, st: 'reg' }, me = tnMine(), n = T.pl.length, champ = T.st === 'done' && tnLast() ? tnBy(tnLast().w) : null;
+  const st = champ ? tnBall(champ.b, 30) + '<span><b>' + esc(champ.nm) + '</b><em>чемпіон турніру</em></span>'
+    : T.st === 'play' ? '<span><b>Турнір триває</b><em>' + (me ? 'ви граєте · ' + tnBallNm(me.b) : n + ' ' + plural(n, 'гравець', 'гравці', 'гравців')) + '</em></span>'
+    : me ? tnBall(me.b, 30) + '<span><b>Ви граєте</b><em>записалось ' + n + ' з ' + T.cap + '</em></span>'
+    : n ? '<span class="tnc-b">' + T.pl.slice(-3).map(p => tnBall(p.b, 26)).join('') + '</span><span><b>' + n + ' з ' + T.cap + '</b><em>записались</em></span>'
+    : '<span><b>' + T.cap + ' місць</b><em>обирайте свою кулю</em></span>';
+  const cta = T.st === 'reg' && !me && tnCan() && n < T.cap ? 'Записатися' : T.st === 'reg' ? 'Відкрити' : 'Сітка';
+  return '<div class="tnc' + (go ? ' go' : '') + '"><button type="button" onclick="' + (tap || 'tnOpen(\'' + b.id + '\')') + '">' +
+    '<span class="tnc-i"><img src="img/tour-hero.webp" alt="" width="900" height="1033"><span class="tnc-t"><em>' + esc(S.s) + '</em><b>' + esc(S.t).replace(' ', '<br>') + '</b></span>' +
+    (S.tag ? '<span class="tnc-g">' + esc(S.tag) + '</span>' : '') + '<span class="tnc-d">' + (tnWhen(1) ? '<b>' + tnWhen(1) + '</b>' : '') + 'Американський більярд</span></span>' +
+    '<span class="tnc-f">' + st + '<span class="tnc-a">' + cta + '</span></span></button></div>';
+}
+function tnOpen(id) {
+  if (String(id).indexOf('prep_') === 0) fsClose();
+  if (route !== 'tour') go('tour');
+  if (!DEMO) api('load').then(d => { D = d; save(); if (route === 'tour' && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) render(); }).catch(() => {});   // сітка могла змінитися
+}
+// ---------- екран турніру ----------
+function tourScreen() {
+  const T = D.tn, bk = '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="1">Турнір з більярду</div></div>';
+  tnFont();
+  if (!T) return bk + '<div class="empty">Турнір завершено. Слідкуйте за новинами на «Сьогодні».</div>';
+  const w = tnWhen(), adm = D.me.isAdmin;
+  return bk + (adm && !T.live ? '<div class="banner"><span>Поки що турнір бачите лише ви. Опублікувати: Керування → Підготовлені презентації.</span></div>' : '') +
+    '<div class="tnh"><img src="img/tour-hero.webp" alt=""><div><em>Барбершоп Grade 3mm</em><b>' + (w || 'Дату оголосимо тут') + '</b><span>Американський більярд · у нашому ЖК</span></div></div>' +
+    (T.prize ? '<div class="card tnp"><span>Приз</span><b>' + esc(T.prize) + '</b></div>' : '') +
+    (T.st === 'reg' ? tnReg(T) : tnPlay(T)) +
+    (T.ig ? '<button class="btn ghost" onclick="tnIg()">' + ic('link', null, 16) + 'Instagram барбершопу</button>' : '') +
+    (adm ? tnAdm(T) : '');
+}
+function tnIg() { const u = D.tn && D.tn.ig; if (!u) return; adHit(bizArr().find(x => x.show && x.show.k === 'tour'), 'go'); haptic(); if (tg && tg.openLink && tg.initData) tg.openLink(u); else window.open(u, '_blank'); }
+function tnReg(T) {
+  const me = tnMine(), can = tnCan(), n = T.pl.length, full = n >= T.cap, by = {}; T.pl.forEach(p => { by[p.b] = p; });
+  const cell = b => { const p = by[b], own = me && p === me; return '<button class="' + (own ? 'own' : p ? 'tk' : '') + '" aria-label="' + cap(tnBallNm(b)) + (own ? ', ваша' : p ? ', зайнята: ' + esc(p.nm) : ', вільна') + '" onclick="tnPick(' + b + ')">' + tnBall(b, 54) + '</button>'; };
+  return '<div class="tnf"><div class="tnf-h"><b>' + (me ? 'Ви граєте: ' + tnBallNm(me.b) : full ? 'Усі місця зайнято' : can ? 'Оберіть свою кулю' : 'Хто вже грає') + '</b><span>' + n + ' з ' + T.cap + '</span></div>' +
+    '<div class="tnr">' + TN_RACK.map(r => '<div>' + r.map(cell).join('') + '</div>').join('') + '<div class="tnr-c">' + cell(0) + '</div></div>' +
+    '<div class="tnf-s">' + (!can ? 'Записуються мешканці будинків 10 і 8.' : me ? 'Щоб змінити кулю, торкніться вільної.' : 'Яскраві кулі вільні. Записуються мешканці будинків 10 і 8.') + '</div></div>' +
+    tnList(T) + (me ? '<button class="btn ghost" onclick="tnLeave()">Скасувати мій запис</button>' : '');
+}
+function tnList(T) {
+  if (!T.pl.length) return '';
+  const adm = D.me.isAdmin;
+  return '<div class="label">Учасники</div><div class="card tnl">' + T.pl.map(p => '<div>' + tnBall(p.b, 32) + '<span><b>' + esc(p.nm) + (p.id === T.me ? ' · ви' : '') + '</b><em>' + p.h + ' будинок' + (adm && (p.apt || p.u) ? ' · ' + [p.apt ? 'кв. ' + esc(p.apt) : '', p.u ? '@' + esc(p.u) : ''].filter(Boolean).join(' · ') : '') + '</em></span>' +
+    (adm && T.st === 'reg' ? '<button aria-label="Прибрати ' + esc(p.nm) + '" onclick="tnKick(\'' + p.id + '\')">✕</button>' : '') + '</div>').join('') + '</div>';
+}
+function tnPick(b) {
+  const T = D.tn, me = tnMine(), p = T.pl.find(x => x.b === b);
+  if (p) { toast(p === me ? 'Це ваша куля' : cap(tnBallNm(b)) + ': ' + p.nm); haptic('soft'); return; }
+  if (!tnCan()) { toast('Записатися можуть мешканці будинків 10 і 8'); return; }
+  if (!me && T.pl.length >= T.cap) { toast('Усі місця вже зайнято'); return; }
+  fsInit();
+  document.getElementById('fshBody').innerHTML = '<div class="tnj">' + tnBall(b, 96) + '<div class="h2" id="fshT">' + cap(tnBallNm(b)) + '</div></div>' +
+    '<label class="tnq"><span>Як підписати вас у сітці</span><input class="input" id="tnNm" maxlength="18" autocomplete="off" value="' + esc(me ? me.nm : String(D.me.name || '').split(' ')[0]) + '"></label>' +
+    '<div class="sub" style="font-weight:500">Це імʼя й номер будинку побачать сусіди. Квартиру не показуємо.</div>' +
+    '<button class="btn yellow" onclick="tnJoin(' + b + ')">' + (me ? 'Змінити кулю' : 'Записатися') + '</button>';
+  haptic('soft'); fsOpen();
+}
+async function tnJoin(b) {
+  const nm = document.getElementById('tnNm').value.trim(); if (!nm) { toast('Вкажіть, як вас підписати'); return; }
+  const was = !!tnMine(); if (await run('tn', { t: 'join', b: b, nm: nm }, was ? 'Кулю змінено' : 'Ви в турнірі!')) fsClose();
+}
+function tnLeave() { ask('Скасувати ваш запис на турнір?', ok => { if (ok) run('tn', { t: 'leave' }, 'Запис скасовано'); }); }
+// ---------- сітка ----------
+function tnSide(id, M, k) {
+  const p = tnBy(id), s = k === 'a' ? M.sa : M.sb;
+  return '<span class="' + (M.w ? (M.w === id ? 'win' : 'out') : '') + (id && id === D.tn.me ? ' own' : '') + '">' + (p ? tnBall(p.b, 24) + '<b>' + esc(p.nm) + '</b>' : '<i class="tnb0"></i><b class="no">' + (id === '' ? 'без гри' : 'чекаємо') + '</b>') + (s === undefined ? '' : '<em>' + s + '</em>') + '</span>';
+}
+function tnPlay(T) {
+  const L = tnReady(), F = tnLast(), ch = T.st === 'done' ? tnBy(F.w) : null, nx = L[0], adm = D.me.isAdmin;
+  const duo = M => { const a = tnBy(M.a), b = tnBy(M.b), x = p => '<div>' + tnBall(p.b, 72) + '<b>' + esc(p.nm) + '</b><em>' + p.h + ' будинок</em></div>'; return '<div class="tnd">' + x(a) + '<span>проти</span>' + x(b) + '</div>'; };
+  const top = ch ? '<div class="tnf ch"><div class="tnj">' + tnBall(ch.b, 104) + '<em>Чемпіон турніру</em><b>' + esc(ch.nm) + '</b><span>' + ch.h + ' будинок · фінал ' + Math.max(F.sa, F.sb) + ':' + Math.min(F.sa, F.sb) + '</span></div></div>'
+    : nx ? '<div class="tnf"><div class="tnf-h"><b>Наступна гра</b><span>' + tnRound(nx[0]) + '</span></div>' + duo(nx[2]) + (L[1] ? '<div class="tnf-s">Потім: ' + esc(tnBy(L[1][2].a).nm) + ' — ' + esc(tnBy(L[1][2].b).nm) + '</div>' : '') + '</div>' : '';
+  return top + '<div class="label">Сітка турніру</div><div class="tng" data-noswipe tabindex="0" aria-label="Сітка турніру">' + T.br.map((R, r) => '<div class="tng-c"><em>' + tnRound(r) + '</em><div>' + R.map((M, m) => {
+    const c = adm && M.a && M.b; return '<div class="tng-m"><' + (c ? 'button onclick="tnScore(' + r + ',' + m + ')"' : 'div') + ' class="tnm">' + tnSide(M.a, M, 'a') + tnSide(M.b, M, 'b') + '</' + (c ? 'button' : 'div') + '></div>';
+  }).join('') + '</div></div>').join('') + '</div>' + (adm ? '<div class="sub" style="font-weight:500">Торкніться пари, щоб записати рахунок.</div>' : '') + (T.st === 'done' ? '' : tnList(T));
+}
+// ---------- адмін ----------
+let tnS = null;
+function tnScore(r, m) {
+  const M = D.tn.br[r][m]; tnS = { r: r, m: m, a: M.sa || 0, b: M.sb || 0 };
+  fsInit(); tnScoreDraw(); haptic('soft'); fsOpen();
+}
+function tnScoreDraw() {
+  const M = D.tn.br[tnS.r][tnS.m], x = (id, k) => { const p = tnBy(id); return '<div class="tns">' + tnBall(p.b, 44) + '<b>' + esc(p.nm) + '</b><button aria-label="Менше" onclick="tnStepper(\'' + k + '\',-1)">−</button><i>' + tnS[k] + '</i><button aria-label="Більше" onclick="tnStepper(\'' + k + '\',1)">+</button></div>'; };
+  document.getElementById('fshBody').innerHTML = '<div><div class="h2" id="fshT">Рахунок гри</div><div class="sub" style="font-weight:600">' + tnRound(tnS.r) + '</div></div>' + x(M.a, 'a') + x(M.b, 'b') +
+    '<button class="btn yellow" onclick="tnWin()"' + (tnS.a === tnS.b ? ' disabled style="opacity:.5"' : '') + '>' + (tnS.a === tnS.b ? 'Вкажіть рахунок' : 'Перемога: ' + esc(tnBy(tnS.a > tnS.b ? M.a : M.b).nm)) + '</button>' +
+    (M.w ? '<button class="btn ghost" onclick="tnClear()">Скасувати результат</button>' : '');
+}
+function tnStepper(k, d) { tnS[k] = Math.max(0, Math.min(99, tnS[k] + d)); haptic('sel'); tnScoreDraw(); }
+async function tnWin() { if (await run('tn', { t: 'win', r: tnS.r, m: tnS.m, sa: tnS.a, sb: tnS.b }, 'Рахунок записано')) fsClose(); }
+async function tnClear() { if (await run('tn', { t: 'clear', r: tnS.r, m: tnS.m }, 'Результат скасовано')) fsClose(); }
+function tnAdm(T) {
+  const n = T.pl.length;
+  return '<div class="label">Керування турніром</div><div class="card tna">' +
+    '<label class="tnq"><span>Дата й час</span><input class="input" id="tnDt" type="datetime-local" value="' + esc(T.date) + '"></label>' +
+    '<label class="tnq"><span>Приз, якщо є</span><input class="input" id="tnPz" maxlength="60" value="' + esc(T.prize) + '"></label>' +
+    '<label class="tnq"><span>Instagram барбершопу</span><input class="input" id="tnIgI" maxlength="120" placeholder="@нік або посилання" value="' + esc(T.ig) + '"></label>' +
+    '<button class="btn yellow" onclick="tnSet()">Зберегти</button>' +
+    (T.st === 'reg' ? '<button class="btn graph" onclick="tnDraw()"' + (n < 4 ? ' disabled style="opacity:.5"' : '') + '>' + (n < 4 ? 'Сітка: потрібно ще ' + (4 - n) : 'Закрити запис і скласти сітку') + '</button><button class="btn ghost" onclick="tnAdd()">Додати гравця вручну</button>'
+      : T.st === 'play' ? '<button class="btn ghost" onclick="tnReopen()">Знову відкрити запис</button>' : '') +
+    (n || T.br.length ? '<button class="btn ghost" onclick="tnNewT()">Почати новий турнір</button>' : '') +
+    '<div class="sub" style="font-weight:500">Турнір спільний для будинків 10 і 8. Гравцям бот сам напише дату, суперника й наступну гру.</div></div>';
+}
+function tnSet() {
+  const v = id => document.getElementById(id).value.trim(), d = { t: 'set', date: v('tnDt').slice(0, 16), prize: v('tnPz'), ig: v('tnIgI') }, n = D.tn.pl.length;
+  const go2 = () => run('tn', d, 'Збережено');
+  if (d.date && d.date !== D.tn.date && n && D.tn.st !== 'done') ask('Зберегти нову дату? Бот напише про неї всім записаним: ' + n + '.', ok => { if (ok) go2(); }); else go2();
+}
+function tnDraw() { ask('Закрити запис і скласти сітку? Гравців: ' + D.tn.pl.length + '. Пари обираються випадково, бот напише кожному, хто суперник.', ok => { if (ok) run('tn', { t: 'draw' }, 'Сітку складено'); }); }
+function tnReopen() { ask('Знову відкрити запис? Сітку й результати буде стерто, гравці залишаться.', ok => { if (ok) run('tn', { t: 'reg' }, 'Запис відкрито'); }); }
+function tnNewT() { ask('Почати новий турнір? Гравців, сітку, дату й приз буде стерто назавжди.', ok => { if (ok) run('tn', { t: 'new' }, 'Готово до нового турніру'); }); }
+function tnKick(id) { const p = tnBy(id); ask('Прибрати гравця ' + (p ? p.nm : '') + '?', ok => { if (ok) run('tn', { t: 'kick', id: id }, 'Гравця прибрано'); }); }
+function tnAdd() {
+  fsInit();
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Додати гравця</div><label class="tnq"><span>Імʼя в сітці</span><input class="input" id="tnNm" maxlength="18" autocomplete="off"></label>' +
+    '<div class="grid2"><button class="btn yellow" onclick="tnAddGo(\'10\')">10 будинок</button><button class="btn yellow" onclick="tnAddGo(\'8\')">8 будинок</button></div><div class="sub" style="font-weight:500">Для тих, хто без застосунку. Повідомлень від бота така людина не отримає.</div>';
+  haptic('soft'); fsOpen();
+}
+async function tnAddGo(h) { const nm = document.getElementById('tnNm').value.trim(); if (!nm) { toast('Вкажіть імʼя'); return; } if (await run('tn', { t: 'add', nm: nm, h: h }, 'Гравця додано')) fsClose(); }
 
 // ---------- Стихії: живий фон ----------
 const EL_SYM = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="esg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB45E"/><stop offset=".35" stop-color="#3CC8E8"/><stop offset=".7" stop-color="#8FCB3B"/><stop offset="1" stop-color="#CFE3F7"/></linearGradient></defs>' +
@@ -3415,7 +3640,7 @@ function save() { try { const c = Object.assign({}, D, { _t: Date.now() }); dele
 // ---------- навігація ----------
 function go(r) {
   if (r !== route) haptic('sel');
-  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'ov'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
+  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'ov', 'tour'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
   else { stack = []; ui.anim = r === route ? '' : 'tab'; }
   const wz = !stack.length && wzDir(route, r); if (wz) ui.anim = '';
   route = r; render(); window.scrollTo(0, 0); if (wz) wzIn(wz);
@@ -3710,6 +3935,7 @@ function svcScreen() {
       svcT('Посилання бізнесу', ic('link', '#fff', 24), 'sl', 'codeOpen()', { k: 'код' })
     ]) +
     svcGrp('Дозвілля', [
+      D.tn && D.tn.live ? svcT('Турнір', tnBall(8, 30), 'gr', 'tnOpen(\'\')', { k: 'більярд барбершоп grade запис' }) : '',
       svcT('Ігри', GAME_IC, 'vi', "go('games')", { k: 'тетріс косинка еліас крокодил' }),
       svcT('Атмосфера', ATM_IC, 'dk', 'atmOpen(event)', { k: 'музика звуки тема' })
     ]) +
@@ -3751,9 +3977,9 @@ function render() {
   if (!D) { $app.innerHTML = skeleton(); return; }
   if (D.me.state !== 'accepted' && !D.me.isAdmin && !isGuest()) { $app.innerHTML = gate(); $app.dataset.mode = ''; return; }
   const gm = isGuest();
-  if (gm && ['day', 'biz', 'me', 'games', 'game', 'bizEdit'].indexOf(route) < 0) { route = 'day'; stack = []; }
+  if (gm && ['day', 'biz', 'me', 'games', 'game', 'bizEdit', 'tour'].indexOf(route) < 0) { route = 'day'; stack = []; }
   if ($app.dataset.mode !== (gm ? 'g' : 'r')) { $app.innerHTML = ''; $app.dataset.mode = gm ? 'g' : 'r'; }
-  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { svc: svcScreen, ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
+  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { svc: svcScreen, tour: tourScreen, ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
   let scr = document.getElementById('scr');
   if (!scr) { $app.innerHTML = '<div class="screen" id="scr"></div>' + tabs(); scr = document.getElementById('scr'); }
   const anim = ui.anim; ui.anim = '';
@@ -4245,7 +4471,7 @@ function bizCardHtml(b, mine) {
   return '<div class="bz' + (b.promo || bizHasShow(b) ? ' pr' : '') + '"><div class="bz-h"><span class="bz-e" aria-hidden="true">' + esc(bizEm(b)) + '</span><div class="bz-m"><b>' + esc(b.name) + '</b><span>' + c[0] + (b.addr ? ' · ' + esc(b.addr) : '') + '</span></div></div>' +
     bizOkHtml(b) + (b.promo ? '<div class="bz-p"><span>' + esc((b.show && b.show.pi) || '🎁') + ' ' + esc(b.promo.t) + '</span><em>до ' + dmy(b.promo.until) + '</em></div>' : '') +
     (b.desc ? '<div class="bz-d">' + esc(b.desc) + '</div>' : '') + (mine ? '' : bizShowHtml(b)) +
-    (mine ? '' : '<div class="bz-a">' + (tel ? '<a class="btn ghost" href="tel:' + esc(tel) + '">' + ic('phone', null, 16) + 'Подзвонити</a>' : '') +
+    (mine ? '' : '<div class="bz-a">' + (b.show && b.show.k === 'tour' ? '<button class="btn yellow" onclick="tnOpen(\'\')">Турнір з більярду</button>' : '') + (tel ? '<a class="btn ghost" href="tel:' + esc(tel) + '">' + ic('phone', null, 16) + 'Подзвонити</a>' : '') +
       (b.link ? '<button class="btn yellow" onclick="bizGo(\'' + b.id + '\')">' + ic('link', '#23262B', 16) + (/t\.me\//.test(b.link) ? 'Написати' : /instagram\.com\//.test(b.link) ? 'Instagram' : 'Відкрити') + '</button>' : '') + '</div>') + '</div>';
 }
 function bizGo(id) { const b = bizArr().find(x => x.id === id); if (!b || !b.link) return; adHit(b, 'go'); haptic(); if (tg && tg.initData && /^https:\/\/t\.me\//.test(b.link) && tg.openTelegramLink) tg.openTelegramLink(b.link); else if (tg && tg.openLink && tg.initData) tg.openLink(b.link); else window.open(b.link, '_blank'); }
@@ -4439,8 +4665,10 @@ function storyDeep() {
   if (storyDeep.done) return;
   let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('sp') || ''; } catch (e) {}
   if (DEMO) { const m = location.search.match(/story=([\w]+)/); if (m) sp = 's_' + m[1]; }
-  if (!/^s_\w+$/.test(sp)) { storyDeep.done = 1; return; }
+  if (!/^(s_\w+|tn)$/.test(sp)) { storyDeep.done = 1; return; }
   if (!D || !D.biz || document.body.classList.contains('spl-on')) return;
+  const tb = bizArr().find(x => x.show && x.show.k === 'tour');
+  if (sp === 'tn' || (tb && sp === 's_' + tb.id)) { storyDeep.done = 1; if (D.tn) setTimeout(() => tnOpen(''), 350); return; }
   storyDeep.done = 1;
   const pb = bizArr().find(x => x.id === sp.slice(2) && x.show && x.show.k === 'card');
   if (pb) { setTimeout(() => { go('day'); setTimeout(() => { const x = document.querySelector('.pa-day'); if (x) x.scrollIntoView({ block: 'center' }); }, 450); }, 350); return; }
@@ -4469,7 +4697,7 @@ function adStatus(until) {
 // скільки людей побачили рекламу й натиснули
 function adStatHtml(p) {
   const s = p.pub && p.pub.stat; if (!s) return '';
-  const card = p.show && p.show.k === 'card', c = (n, t) => '<div><b>' + n + '</b><span>' + t + '</span></div>';
+  const card = p.show && (p.show.k === 'card' || p.show.k === 'tour'), c = (n, t) => '<div><b>' + n + '</b><span>' + t + '</span></div>';
   return '<div class="ads">' + c(s.v, 'побачили') + (card ? c(s.tap.p, 'натиснули на заставці') : '') + c(s.go.p, card ? 'відкрили Instagram' : 'відкрили посилання') + '</div>' +
     '<div class="sub ads-n">Кількість людей' + (s.go.n > s.go.p ? '. ' + (card ? 'Instagram відкривали ' : 'Посилання відкривали ') + s.go.n + ' раз.' : '.') + (s.from ? ' Натискання рахуємо з ' + dmy(s.from) + '.' : '') + '</div>';
 }
@@ -4478,7 +4706,7 @@ function prepHtml() {
   return '<div class="label">Підготовлені презентації</div><div class="card" style="gap:0">' + P.map(p => {
     const on = p.pub && p.pub.until > Date.now();
     return '<div class="prp"><span class="prp-e">' + esc(p.em || '📣') + '</span><div class="prp-t"><b>' + esc(p.name) + '</b><span class="' + (on ? 'on' : p.pub ? 'off' : '') + '">' + (p.pub ? '● ' + adStatus(p.pub.until) : 'ще не опублікована · ' + p.days + ' днів') + '</span></div></div>' + adStatHtml(p) +
-      '<div class="chips prp-b"><button class="chip" onclick="prepPreview(\'' + p.key + '\')">' + ic('play', null, 17) + 'Переглянути</button>' +
+      '<div class="chips prp-b"><button class="chip" onclick="prepPreview(\'' + p.key + '\')">' + ic('play', null, 17) + 'Переглянути</button>' + (p.show && p.show.k === 'tour' ? '<button class="chip" onclick="tnOpen(\'\')">Керувати турніром</button>' : '') +
       (!p.pub ? '<button class="chip on" onclick="prepPublish(\'' + p.key + '\',' + p.days + ')">Опублікувати на ' + p.days + ' днів</button>'
         : '<button class="chip on" onclick="adExtend(\'' + p.pub.id + '\',30)">' + (on ? 'Продовжити +30 днів' : 'Відновити на 30 днів') + '</button>' +
           (on ? '<button class="chip" onclick="prepAnnounce(\'' + p.pub.id + '\')">' + ic('mega', null, 17) + 'Анонс у групу</button><button class="chip" onclick="prepStop(\'' + p.pub.id + '\')">Зняти</button>' : '')) + '</div>';
@@ -4488,7 +4716,7 @@ function prepAnnounce(id) { ask('Надіслати анонс у групу б�
 function prepStop(id) { ask('Зняти рекламу зараз? Мешканці перестануть її бачити. Потім можна відновити.', ok => { if (ok) run('bizStop', { id: id }, 'Рекламу знято'); }); }
 function prepPreview(key) {
   const p = (D.prepared || []).find(x => x.key === key); if (!p) return;
-  if (p.show && p.show.k === 'card') return paPreview(p);
+  if (p.show && (p.show.k === 'card' || p.show.k === 'tour')) return paPreview(p);
   storyOpen(null, Object.assign({ id: 'prep_' + key }, p.card, { link: p.card.link2 || '', show: p.show }));
 }
 function prepPublish(key, days) {
@@ -8257,6 +8485,7 @@ function demoApi(action, d) {
   const db = DEMO_DB;
   if (!db._bz) { db._bz = demoBiz(now); if (/biz=1/.test(location.search) && db.me.state === 'accepted') db._bz[0].apt = db.me.apt; if (db.me.state === 'guest' || db.me.state === 'biz') { ['apt', 'entrance', 'role', 'flat', 'family', 'username'].forEach(k => delete db.me[k]); if (db.me.state === 'biz') db.me.name = 'Ірина Петренко'; else db.me.guestUntil = now + 30 * 864e5; } }
   if (/^biz/.test(action)) demoBizAct(db, action, d, now);
+  if (action === 'tn') { const T = JSON.parse(JSON.stringify(demoTn(db))); tnStep(T, d, demoTnMe(db)); db._tn = T; }
   if (action === 'code') { const c = String(d.code); if (/b_/.test(c) && db.me.state === 'accepted') { const b = db._bz.find(x => !x.apt && x.id === 'b4') || db._bz[3]; b.apt = db.me.apt; } else if (/g_/.test(c) && db.me.state !== 'accepted') { db.me.state = 'guest'; db.me.guestUntil = now + 30 * 864e5; ['apt', 'entrance', 'role', 'flat', 'family'].forEach(k => delete db.me[k]); } else throw new Error('Посилання недійсне, прострочене або вже використане. Попросіть нове.'); }
   if (db._pub === 1) { db.fuel.pub = demoPub(now, H); db._pub = 2; }
   if (action === 'fuelSpendAdd') { db.fuel.pub.spend.unshift({ row: now, date: d.date ? new Date(d.date + 'T12:00').getTime() : now, sum: Number(d.sum) || 0, liters: Number(d.liters) || 0, note: d.note }); const x = db.fuel.pub[monthKeyJs(db.fuel.pub.spend[0].date)]; if (x) { x.spent += Number(d.sum) || 0; x.liters += Number(d.liters) || 0; } db.fuel.pub.spent += Number(d.sum) || 0; db.fuel.pub.balance -= Number(d.sum) || 0; }
@@ -8336,16 +8565,113 @@ function demoApi(action, d) {
   if (db.fuel && db.fuel.admin && db.fuel.admin.pays) demoFuelRecalc(db);
   return new Promise(r => setTimeout(() => r(demoOut(db, now)), 250));
 }
+// ---------- демо турніру: ?tour=reg|play|done ----------
+const DEMO_TOUR = { k: 'tour', t: 'Турнір з більярду', s: 'Барбершоп Grade 3mm', srv: 'Американський більярд · 16 місць', tag: 'У нашому ЖК' };
+function demoTnMe(db) { return { id: db.me.id, h: CONFIG.BOT_USERNAME === 'gavan10bot' ? '10' : '8', name: db.me.name, apt: db.me.apt || '', username: db.me.username || '', isAdmin: !!db.me.isAdmin }; }
+function demoTn(db) {
+  if (db._tn) return db._tn;
+  const m = (location.search.match(/tour=(\w+)/) || [])[1], T = { v: 0, st: 'reg', cap: 16, date: '', prize: '', ig: '', pl: [], br: [] }, A = { id: 0, h: '10', isAdmin: true };
+  if (m) {
+    T.date = '2027-01-16T18:00';
+    [['Ігор', 8], ['Марко', 3], ['Оксана', 12], ['Дмитро', 1], ['Тарас', 10], ['Аліна', 6], ['Богдан', 15], ['Юрій', 2], ['Сергій', 4], ['Наталя', 13]].forEach((x, i) => tnStep(T, { t: 'join', b: x[1], nm: x[0] }, { id: 900 + i, h: i % 3 ? '10' : '8' }));
+    if (m !== 'reg') {
+      tnStep(T, { t: 'join', b: 7, nm: 'Олена' }, demoTnMe(db)); tnStep(T, { t: 'draw' }, A);
+      const all = () => { const L = []; T.br.forEach((R, r) => R.forEach((M, i) => { if (M.a && M.b && !M.w) L.push([r, i]); })); return L; };
+      for (let L = all(), n = 0; L.length && (m === 'done' || n < 4); L = all(), n++) tnStep(T, { t: 'win', r: L[0][0], m: L[0][1], sa: n % 2 ? 1 : 2, sb: n % 2 ? 2 : 0 }, A);
+    }
+  }
+  return db._tn = T;
+}
+function demoTnOut(db) {
+  const live = db._bz.some(b => b.show && b.show.k === 'tour' && b.show.until > Date.now()); if (!live && !db.me.isAdmin) return null;
+  const T = demoTn(db), me = demoTnMe(db), m = T.pl.find(p => p.k === me.h + ':' + me.id);
+  return JSON.parse(JSON.stringify({ v: T.v, st: T.st, cap: T.cap, date: T.date, prize: T.prize, ig: T.ig, live: live, me: m ? m.id : '', br: T.br, pl: T.pl }));
+}
+// чистий крок турніру: змінює T, повертає повідомлення [{ h, uid, t }]. Той самий код — у демо застосунку (index.html)
+function tnStep(T, req, me) {
+  const t = String(req.t || ''), out = [], uk = me.h + ':' + me.id;
+  const cut = function (v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); };
+  const by = function (id) { return T.pl.filter(function (p) { return p.id === id; })[0] || null; };
+  const mine = T.pl.filter(function (p) { return p.k === uk; })[0];
+  const say = function (p, x) { if (p && p.uid) out.push({ h: p.h, uid: p.uid, t: '🎱 ' + x }); };
+  const who = function (p) { return p.nm + ' (' + p.h + ' будинок)'; };
+  const when = function () { const m = String(T.date).match(/^\d+-(\d+)-(\d+)T(.+)$/); return m ? m[2] + '.' + m[1] + ' о ' + m[3] : ''; };
+  const busy = function (b, own) { return T.pl.some(function (p) { return p.b === b && p !== own; }); };
+  const put = function (r, m, id) { if (T.br[r + 1]) T.br[r + 1][m >> 1][m % 2 ? 'b' : 'a'] = id; };
+  const add = function (nm, b, x) { T.n = (T.n || 0) + 1; T.pl.push(Object.assign({ id: 'p' + T.n, nm: nm, b: b }, x)); };
+  if (t === 'join') {
+    const b = Math.floor(Number(req.b)), nm = cut(req.nm || String(me.name || '').split(' ')[0], 18);
+    if (T.st !== 'reg') throw new Error('Запис уже закрито');
+    if (!(b >= 0 && b < T.cap)) throw new Error('Оберіть кулю');
+    if (!nm) throw new Error('Вкажіть, як вас підписати');
+    if (busy(b, mine)) throw new Error('Цю кулю щойно обрали — візьміть іншу');
+    if (mine) { mine.b = b; mine.nm = nm; }
+    else { if (T.pl.length >= T.cap) throw new Error('Усі місця вже зайнято'); add(nm, b, { k: uk, h: me.h, uid: me.id, apt: me.apt || '', u: me.username || '' }); }
+  } else if (t === 'leave') {
+    if (!mine) throw new Error('Вас немає у списку');
+    if (T.st !== 'reg') throw new Error('Сітку вже складено — напишіть адміністратору');
+    T.pl = T.pl.filter(function (p) { return p !== mine; });
+  } else {
+    if (!me.isAdmin) throw new Error('Немає доступу');
+    if (t === 'set') {
+      const d = String(req.date || ''), was = T.date; let ig = cut(req.ig, 120);
+      if (d && !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(d)) throw new Error('Перевірте дату й час');
+      if (/^@?[A-Za-z0-9_.]{2,30}$/.test(ig)) ig = 'https://www.instagram.com/' + ig.replace(/^@/, '') + '/';
+      if (ig && !/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9_.]+/.test(ig)) throw new Error('Instagram: вставте посилання або @нік');
+      T.date = d; T.prize = cut(req.prize, 60); T.ig = ig;
+      if (d && d !== was && T.st !== 'done') T.pl.forEach(function (p) { say(p, 'Турнір з більярду: ' + when() + '. До зустрічі за столом!'); });
+    } else if (t === 'add') {
+      const nm = cut(req.nm, 18); if (!nm) throw new Error('Вкажіть імʼя');
+      if (T.st !== 'reg') throw new Error('Сітку вже складено');
+      let b = 1; while (b < T.cap && busy(b)) b++; if (b >= T.cap) b = 0;
+      if (T.pl.length >= T.cap || busy(b)) throw new Error('Усі місця вже зайнято');
+      add(nm, b, { k: '', h: String(req.h) === '8' ? '8' : '10', uid: 0 });
+    } else if (t === 'kick') {
+      if (T.st !== 'reg') throw new Error('Сітку вже складено — зарахуйте перемогу супернику');
+      T.pl = T.pl.filter(function (p) { return p.id !== req.id; });
+    } else if (t === 'draw') {
+      if (T.st !== 'reg') throw new Error('Сітку вже складено');
+      if (T.pl.length < 4) throw new Error('Потрібно щонайменше 4 гравці');
+      const L = T.pl.map(function (p) { return p.id; });
+      for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; }
+      // класична розстановка: вільні місця розходяться по різних парах, двох «без гри» в одній парі не буває
+      let o = [0, 1]; while (o.length < L.length) { const m = o.length * 2 - 1; o = o.reduce(function (a, x) { return a.concat([x, m - x]); }, []); }
+      T.br = []; for (let n = o.length / 2; n >= 1; n /= 2) { const R = []; for (let i = 0; i < n; i++) R.push({ a: null, b: null }); T.br.push(R); }
+      T.br[0].forEach(function (M, i) { M.a = L[o[i * 2]] || ''; M.b = L[o[i * 2 + 1]] || ''; if (!M.a || !M.b) { M.w = M.a || M.b; M.by = 1; put(0, i, M.w); } });
+      T.st = 'play';
+      T.br[0].forEach(function (M) { [[M.a, M.b], [M.b, M.a]].forEach(function (x) { const p = by(x[0]), q = by(x[1]); if (p) say(p, 'Сітку турніру складено! ' + (q ? 'Ваш перший суперник — ' + who(q) + '.' : 'Перше коло ви проходите без гри.') + (T.date ? ' Початок: ' + when() + '.' : '')); }); });
+    } else if (t === 'win' || t === 'clear') {
+      const r = Number(req.r), m = Number(req.m), M = T.br[r] && T.br[r][m], N = T.br[r + 1] && T.br[r + 1][m >> 1];
+      if (!M || !M.a || !M.b) throw new Error('У цій грі ще немає двох гравців');
+      if (N && N.w) throw new Error('Наступну гру вже зіграно — спершу скасуйте її результат');
+      if (t === 'clear') { delete M.w; delete M.sa; delete M.sb; put(r, m, null); T.st = 'play'; }
+      else {
+        const a = Math.floor(Number(req.sa)), b = Math.floor(Number(req.sb)), was = M.w;
+        if (!(a >= 0 && b >= 0 && a < 100 && b < 100) || a === b) throw new Error('Вкажіть рахунок: у переможця більше');
+        M.sa = a; M.sb = b; M.w = a > b ? M.a : M.b; put(r, m, M.w); T.st = N ? 'play' : 'done';
+        if (was !== M.w) {
+          if (!N) say(by(M.w), 'Вітаємо, ви — чемпіон турніру з більярду! 🏆');
+          else if (N.a && N.b) { const p = by(N.a), q = by(N.b); say(p, 'Ваша наступна гра: суперник — ' + who(q) + '.'); say(q, 'Ваша наступна гра: суперник — ' + who(p) + '.'); }
+        }
+      }
+    } else if (t === 'reg') { T.st = 'reg'; T.br = []; }
+    else if (t === 'new') { T.st = 'reg'; T.br = []; T.pl = []; T.date = ''; T.prize = ''; }
+    else throw new Error('Невідома дія');
+  }
+  T.v = (T.v || 0) + 1;
+  return out;
+}
 // демо: бізнеси (&state=guest — гість, &state=biz — власник кавʼярні)
 const DEMO_STUN = { k: 'card', t: 'STUN', s: 'beauty space', srv: 'Манікюр · Педикюр · Брови', adr: 'Микільсько-Слобідська, 15', code: 'GAVAN', gift: 'отримай подарунок на свій візит', tag: 'Ваш сусід', ig: 'https://www.instagram.com/stun.kyiv/' };
+function demoGrade(now) { return { id: 'bg', prep: 'grade', name: 'Grade 3mm · барбершоп', cat: 'beauty', em: '💈', desc: 'Барбершоп у нашому ЖК. Є стіл для американського більярду.', addr: 'у нашому ЖК', link: '', on: true, show: Object.assign({ until: now + 30 * 864e5 }, DEMO_TOUR) }; }
 function demoBiz(now) {
-  return [
+  return (/tour=/.test(location.search) ? [demoGrade(now)] : []).concat([
     { id: 'bs', prep: 'stun', name: 'STUN · beauty space', cat: 'beauty', em: '💅', desc: 'Манікюр · Педикюр · Брови', addr: 'Микільсько-Слобідська, 15', link: 'https://www.instagram.com/stun.kyiv/', on: true, show: Object.assign({ until: now + 14 * 864e5 }, DEMO_STUN) },
     { id: 'b1', name: 'Кавʼярня «Причал»', cat: 'food', em: '☕', desc: 'Кава, круасани й сирники. Щодня 8:00–21:00, тераса біля води.', phone: '+380 67 000 11 22', link: 'https://t.me/durov', addr: 'Дніпровська наб., секція 1', promo: { t: '−10% мешканцям ЖК на всю каву', until: now + 5 * 864e5 }, owner: 1, ownerName: 'Ірина', on: true },
     { id: 'b2', name: 'Манікюр у Марини', cat: 'beauty', em: '', desc: 'Манікюр, педикюр, гель-лак. Запис у Telegram.', phone: '', link: 'https://t.me/durov', addr: '8 будинок', owner: 1, ownerName: 'Марина', on: true },
     { id: 'b3', name: 'Майстер на годину', cat: 'home', em: '', desc: 'Повісити полицю, замінити змішувач, зібрати меблі. Приїду за 30 хвилин у межах ЖК.', phone: '+380 50 123 45 67', link: '', addr: '', owner: 1, ownerName: 'Олег', on: true },
     { id: 'b4', name: 'Пекарня «Хлібна гавань»', cat: 'food', em: '', desc: '', phone: '', link: '', addr: '', on: true }
-  ];
+  ]);
 }
 const DEMO_DEYE = { t: 'Світло без перебоїв', s: 'Інвертори й акумулятори Deye — в наявності прямо в нашому ЖК', where: 'Поруч · ЖК Русанівська гавань', ok: 'Перевірено ОСББ · продавець із нашого ЖК', pi: '💡', cur: '$',
   tags: ['Офіційний експорт', 'Гарантія 60 місяців', 'Усе в наявності', 'Поруч — м. Лівобережна'],
@@ -8362,6 +8688,7 @@ function demoBizAct(db, action, d, now) {
   if (action === 'bizAnnounce' && cur) cur.announced = now;
   if (action === 'bizStop' && cur && cur.show) cur.show.until = now - 1000;
   if (action === 'bizExtend' && cur && cur.show) cur.show.until = Math.max(now, cur.show.until || 0) + (d.days || 30) * 864e5;
+  if (action === 'bizPrep' && d.key === 'grade') { let b = L.find(x => x.prep === 'grade'); if (!b) { b = demoGrade(now); L.unshift(b); } b.show = Object.assign({}, DEMO_TOUR, { until: now + (d.days || 30) * 864e5 }); return; }
   if (action === 'bizPrep') { let b = L.find(x => x.prep === d.key || x.id === 'b0'); if (!b) { b = { id: 'b0', name: 'Deye · інвертори й акумулятори', cat: 'energy', em: '🔋', desc: 'Офіційний експорт, гарантія 60 місяців.', phone: '+380507137413', addr: 'ЖК Русанівська гавань', on: true }; L.unshift(b); } b.prep = d.key; b.show = Object.assign({}, DEMO_DEYE, { until: now + (d.days || 30) * 864e5 }); }
   if (action === 'bizView' && cur) { if (d.t) { const c = cur._c || (cur._c = { tap: 0, go: 0 }); c[d.t]++; } else cur.views = (cur.views || 0) + 1; }
   if (action === 'bizAdd') { const mine = L.filter(b => b.apt === db.me.apt); if (mine.length >= 3) throw new Error('На квартиру можна до 3 бізнесів'); const b = { id: 'b' + now, name: d.name, cat: 'other', desc: '', on: true, apt: db.me.apt }; L.push(b); db._bizNewId = b.id; }
@@ -8376,11 +8703,13 @@ function demoOut(db, now) {
   const mb = db.me.state === 'accepted' ? db._bz.filter(b => b.apt && b.apt === db.me.apt) : [];
   if (mb.length) { o.myBizs = mb.map(b => Object.assign(card(b), { on: b.on !== false, ad: adOf(b) })); o.bizCanAdd = mb.length < 3; }
   if (db.me.isAdmin) o.prepared = [{ key: 'stun', name: 'STUN · beauty space', em: '💅', days: 14, card: { name: 'STUN · beauty space', link2: 'https://www.instagram.com/stun.kyiv/' }, show: DEMO_STUN, pub: (() => { const b = db._bz.find(x => x.prep === 'stun'), c = b && b._c || { tap: 0, go: 0 }; return b && b.show ? { id: b.id, until: b.show.until, stat: { v: 213 + (b.views || 0), tap: { n: 64 + c.tap, p: 58 }, go: { n: 31 + c.go, p: 27 }, from: now } } : null; })() }].concat(o.prepared || []);
+  o.tn = demoTnOut(db); delete o._tn;
+  if (db.me.isAdmin) o.prepared.unshift({ key: 'grade', name: 'Grade 3mm · барбершоп', em: '💈', days: 30, card: { name: 'Grade 3mm · барбершоп', link2: '' }, show: DEMO_TOUR, pub: (() => { const b = db._bz.find(x => x.prep === 'grade'), c = b && b._c || { tap: 0, go: 0 }; return b && b.show ? { id: b.id, until: b.show.until, stat: { v: b.views || 0, tap: { n: c.tap, p: c.tap }, go: { n: c.go, p: c.go } } } : null; })() });
   if (db.me.isAdmin) o.prepared = (o.prepared || []).concat([{ key: 'deye', name: 'Deye · інвертори й акумулятори', em: '🔋', days: 30, card: { name: 'Deye · інвертори й акумулятори', em: '🔋', phone: '+380507137413', addr: 'ЖК Русанівська гавань, м. Лівобережна' }, show: DEMO_DEYE, pub: (() => { const b = db._bz.find(x => x.prep === 'deye' || x.id === 'b0'); return b && b.show ? { id: b.id, until: b.show.until } : null; })() }]);
   if (db._bizNewId) { o.bizNewId = db._bizNewId; delete db._bizNewId; }
   if (db._bizLink) { o.bizLink = db._bizLink; delete db._bizLink; }
   delete o._bz;
-  if (db.me.state === 'guest' || db.me.state === 'biz') { const g = {}; ['me', 'biz', 'myBiz', 'qday', 'good', 'quote', 'now', 'bizLink'].forEach(k => { if (o[k] !== undefined) g[k] = o[k]; }); return g; }
+  if (db.me.state === 'guest' || db.me.state === 'biz') { const g = {}; ['me', 'biz', 'myBiz', 'tn', 'qday', 'good', 'quote', 'now', 'bizLink'].forEach(k => { if (o[k] !== undefined) g[k] = o[k]; }); return g; }
   return o;
 }
 
