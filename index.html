@@ -387,7 +387,9 @@ body.loading::after{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-
 .sky.night .drop{background:rgba(200,215,235,.55)}
 @keyframes rain{to{transform:translate(-6px,96px)}}
 .sky .flake{position:absolute;top:-8px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 2px rgba(120,130,150,.4);animation:snow 4.8s linear infinite}
-@keyframes snow{to{transform:translate(10px,96px)}}
+@keyframes snow{25%{transform:translate(7px,24px)}50%{transform:translate(1px,48px)}75%{transform:translate(9px,72px)}to{transform:translate(4px,96px)}}
+.h3c .sky .flake{animation-name:snowh;animation-duration:11s!important}
+@keyframes snowh{0%{opacity:0}6%{opacity:1}25%{transform:translate(9px,75px)}50%{transform:translate(-2px,150px)}75%{transform:translate(8px,225px)}90%{opacity:1}to{transform:translate(1px,300px);opacity:0}}
 .sky .fog{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,rgba(240,242,245,.95))}
 .wxchip{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:#23262B;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .wxchip b{font-size:14px;letter-spacing:-.02em}
@@ -557,11 +559,10 @@ html{transition:background-color 300ms ease}
 #xgar b::before{content:"";position:absolute;left:2px;top:-3px;width:4px;height:4px;border-radius:1px;background:#3D4A48}
 @keyframes twk{0%,100%{opacity:1;filter:brightness(1.15)}45%{opacity:.35;box-shadow:0 0 2px 0 var(--c);filter:brightness(.8)}}
 :root[data-xmas] #xsnow{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-/* шапки снігу на картках */
+/* сніг, що ліг на картки (snPaint) */
 :root[data-xmas] .card,:root[data-xmas] .lightc{position:relative}
-:root[data-xmas] .card::before,:root[data-xmas] .lightc::before{content:"";position:absolute;left:18px;right:18px;top:-6px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath fill='%23F4F8FA' d='M0 14C5 6 12 3 19 8c6-6 17-7 24 0 6-5 15-4 20 1 8-7 19-6 26 0 6-5 16-5 22 1 4-2 7 0 9 4z'/%3E%3C/svg%3E") 0 0/120px 12px repeat-x;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));pointer-events:none}
-:root[data-xmas] .card:nth-child(2n)::before{background-position:-47px 0;left:40%;right:14px}
-:root[data-xmas] .card:nth-child(3n)::before{left:14px;right:52%}
+:root[data-xmas] #scr{position:relative}
+#scr>.snpile{position:absolute;left:0;top:0;z-index:2;pointer-events:none;content-visibility:visible;margin:0}
 /* золоті кнопки з відблиском */
 :root[data-xmas] .btn.yellow{background:linear-gradient(135deg,#F9D867 0%,#EDB72F 55%,#D9971C 100%);position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(237,183,47,.28)}
 :root[data-xmas] .btn.yellow::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:gsheen 5s ease-in-out infinite}
@@ -2098,10 +2099,9 @@ body.gamemode .peek,body.spl-on .peek{display:none}
 </head>
 <body>
 <div class="app" id="app"></div>
-<div id="toast" role="status" aria-live="polite"></div><div id="xgar" aria-hidden="true"></div><canvas id="xsnow" aria-hidden="true"></canvas><canvas id="elfx" aria-hidden="true"></canvas><div id="eldeco" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div><div id="xgar" aria-hidden="true"></div><div class="edge" aria-hidden="true"></div><canvas id="xsnow" aria-hidden="true"></canvas><canvas id="elfx" aria-hidden="true"></canvas><div id="eldeco" aria-hidden="true"></div>
 <div class="scrim2" id="scrim2"></div>
 <div class="sheet" id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fshT"><div class="grab"></div><div id="fshBody" style="display:flex;flex-direction:column;gap:10px"></div></div>
-<div class="edge" aria-hidden="true"></div>
 
 <script>
 // ===== НАЛАШТУВАННЯ =====
@@ -2634,12 +2634,14 @@ function splFx(wx, season) {
   cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
   if (!k || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const P = Array.from({ length: k === 'rain' ? 130 : wx === 'snow' ? 110 : 50 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: k === 'rain' ? 9 + Math.random() * 7 : .5 + Math.random() * 1.1, r: k === 'rain' ? 10 + Math.random() * 12 : 1 + Math.random() * 2.4, w: Math.random() * 6.28 }));
-  let flashT = 0;
-  const frame = () => {
+  const F = k === 'snow' ? Array.from({ length: wx === 'snow' ? 120 : 64 }, () => snFlake(W, H)) : [];
+  let flashT = 0, last = 0;
+  const frame = now => {
+    const dt = Math.min(.05, last ? (now - last) / 1000 : .016), wind = snWind(now / 1000); last = now;
     g.clearRect(0, 0, W, H);
-    for (const p of P) {
-      if (k === 'rain') { g.strokeStyle = 'rgba(210,222,235,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - 2.5, p.y + p.r); g.stroke(); p.y += p.v; p.x -= .9; }
-      else { p.w += .02; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(p.x + Math.sin(p.w) * 1.2, p.y, p.r, 0, 6.28); g.fill(); p.y += p.v; p.x += Math.sin(p.w) * .3; }
+    F.forEach((f, i) => { snMove(f, dt, wind); if (f.x < -12) f.x += W + 24; else if (f.x > W + 12) f.x -= W + 24; if (f.y > H + 12) F[i] = snFlake(W, H, true); else snDraw(g, f); }); g.globalAlpha = 1;
+    if (k === 'rain') for (const p of P) {
+      { g.strokeStyle = 'rgba(210,222,235,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - 2.5, p.y + p.r); g.stroke(); p.y += p.v; p.x -= .9; }
       if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
     }
     if (wx === 'storm' && performance.now() > flashT) { flashT = performance.now() + 2600 + Math.random() * 4000; el.classList.remove('flashing'); void el.offsetWidth; el.classList.add('flashing'); }
@@ -2856,29 +2858,154 @@ function xmasGarland() {
   for (let i = 0; i < N; i++) { const x = (i + .5) * 100 / N; b += '<b style="left:' + x.toFixed(2) + '%;top:12px;--c:' + C[i % C.length] + ';--dl:-' + ((i * .37) % 2.4).toFixed(2) + 's"></b>'; }
   g.innerHTML = '<svg viewBox="0 0 100 24" preserveAspectRatio="none"><path d="' + path + '" fill="none" stroke="#2E3B39" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>' + b;
 }
-const XS = { on: false, raf: 0, f: [] };
+// ---------- сніг ----------
+// Сніжинки рухаються за часом, а не за кадрами — однаково плавно на 60 і 120 Гц. Далекі — дрібні й розмиті, близькі — з промінцями.
+let snImg = null;
+function snSprites() {
+  if (snImg) return snImg;
+  const mk = f => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); f(g); return c; };
+  const soft = (a, b) => g => { const q = g.createRadialGradient(0, 0, 0, 0, 0, 31); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(a, 'rgba(255,255,255,' + b + ')'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-32, -32, 64, 64); };
+  return snImg = [mk(soft(.3, .5)), mk(soft(.55, .9)), mk(g => {
+    g.strokeStyle = '#fff'; g.lineWidth = 3.6; g.lineCap = 'round';
+    for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -27); g.moveTo(-7, -23); g.lineTo(0, -16); g.lineTo(7, -23); g.stroke(); }
+  })];
+}
+function snFlake(W, H, top) {
+  const d = Math.random(), k = d < .4 ? 0 : d < .86 ? 1 : 2;   // шар: далекий, середній, близький
+  const r = k === 0 ? 1.2 + Math.random() : k === 1 ? 1.7 + Math.random() * 1.3 : 3.4 + Math.random() * 1.8;
+  return { k, r, x: Math.random() * W, y: top ? -10 - Math.random() * 60 : Math.random() * H, v: [22, 38, 52][k] * (.8 + Math.random() * .45), z: [.35, .7, 1][k],
+    p: Math.random() * 6.28, w: .5 + Math.random() * .8, s: 7 + Math.random() * 13, a: [.4, .8, .72][k], o: Math.random() * 6.28, q: (Math.random() - .5) * .9 };
+}
+function snWind(t) { return 9 * Math.sin(t * .17) + 6 * Math.sin(t * .41 + 1.3); }   // px/с, вітер повільно змінюється
+function snMove(f, dt, wind) { f.p += f.w * dt; f.o += f.q * dt; f.x += (wind * f.z + Math.cos(f.p) * f.s) * dt; f.y += f.v * (1 + .18 * Math.sin(f.p * 1.7)) * dt; }
+function snDraw(g, f) {
+  const R = f.r * (f.k === 2 ? 1.25 : 1.65), I = snSprites()[f.k]; g.globalAlpha = f.a;
+  if (f.k < 2) { g.drawImage(I, f.x - R, f.y - R, R * 2, R * 2); return; }
+  g.save(); g.translate(f.x, f.y); g.rotate(f.o); g.drawImage(I, -R, -R, R * 2, R * 2); g.restore();
+}
+// Кучугури: сніг лягає на верхній край карток і меню, поволі тане, від дотику осипається.
+// Малюємо їх усередині екрана (#scr), тому під час гортання й свайпу вони їдуть разом із картками.
+const XS = { on: false, raf: 0, f: [], pw: [], pl: {}, nav: null, rt: '', cv: null, at: 0, ds: 0, slip: 0 };
+const SN_ON = '.card,.lightc,.banner,.yal,.sig,.fuel,.xoffer,.gent,.uent,.bent,.hsc,.aptc,.svt,.pod,.tile,.bzday', SN_ST = 4;
+function snPile(w, h, r, seed) {
+  const n = Math.max(2, Math.round(w / SN_ST)) + 1, P = { w, n, st: w / (n - 1), base: new Float32Array(n), cap: new Float32Array(n), t: new Float32Array(n), h: new Float32Array(n) }, a = Math.random() * 9;
+  r = Math.min(r, h / 2, w / 2);
+  for (let i = 0; i < n; i++) {
+    const x = i * P.st, d = Math.min(x, w - x), e = Math.max(0, r - d);
+    P.base[i] = r - Math.sqrt(Math.max(0, r * r - e * e));
+    const k = Math.max(0, Math.min(1, (d - r * .3) / (r * .8 + 6)));                    // на заокругленні сніг не тримається
+    P.cap[i] = k * k * (3 - 2 * k) * (6 + 1.5 * Math.sin(x * .031 + a) + Math.sin(x * .083 + a * 2));
+    P.t[i] = P.cap[i] * seed * (.55 + .45 * Math.sin(x * .047 + a * 3));
+  }
+  return P;
+}
+function snLand(P, x, r) {
+  const c = Math.round(x / P.st);
+  for (let j = -4; j <= 4; j++) { const i = c + j; if (i >= 0 && i < P.n) P.t[i] = Math.min(P.cap[i], P.t[i] + r * 1.15 * Math.exp(-j * j / 7)); }
+}
+function snShed(P, vx, vy, x0, x1) {
+  let m = 0; const a = Math.max(0, Math.floor(x0 / P.st)), b = Math.min(P.n - 1, Math.ceil(x1 / P.st));
+  for (let i = a; i <= b; i++) {
+    m += P.h[i];
+    if (P.h[i] > 1.2 && XS.pw.length < 150 && Math.random() < .55) XS.pw.push({ x: vx + i * P.st, y: vy + P.base[i] - P.h[i] * Math.random(), vx: (Math.random() - .5) * 34, vy: -8 + Math.random() * 26, r: 1 + Math.random() * 1.9, l: 0, m: .8 + Math.random() * .7 });
+    P.t[i] *= .12; P.h[i] *= .3;
+  }
+  return m;
+}
+function snStep(P, dt) {
+  const k = Math.min(1, dt * 2.6), t = P.t, melt = 1 - dt / 75;
+  for (let i = 0; i < P.n; i++) {
+    t[i] = Math.max(0, t[i] * melt - dt * .012);
+    if (i && i < P.n - 1) t[i] += (t[i - 1] + t[i + 1] - 2 * t[i]) * Math.min(.2, dt * .5);
+    if (t[i] > P.cap[i]) t[i] = P.cap[i];
+    P.h[i] += (t[i] - P.h[i]) * k;
+  }
+}
+function snPaint(g, P, x, y) {
+  const n = P.n, s = P.st; let a = 0; while (a < n - 1 && P.h[a] < .35) a++; let b = n - 1; while (b > a && P.h[b] < .35) b--;
+  if (b - a < 2) return;
+  const top = i => y + P.base[i] - P.h[i], path = () => {
+    g.beginPath(); g.moveTo(x + a * s, y + P.base[a] + .6);
+    for (let i = a; i < b; i++) g.quadraticCurveTo(x + i * s, top(i), x + (i + .5) * s, (top(i) + top(i + 1)) / 2);
+    g.lineTo(x + b * s, y + P.base[b] + .6);
+    for (let i = b; i >= a; i--) g.lineTo(x + i * s, y + P.base[i] + Math.min(1.8, P.h[i] * .5));
+    g.closePath();
+  };
+  g.globalAlpha = .28; g.fillStyle = '#0A1A22'; g.save(); g.translate(0, 1.4); path(); g.fill(); g.restore();
+  const q = g.createLinearGradient(0, y - 7, 0, y + 3); q.addColorStop(0, '#fff'); q.addColorStop(.55, '#F3F8FC'); q.addColorStop(1, '#C9DAE6');
+  g.globalAlpha = 1; g.fillStyle = q; path(); g.fill();
+}
+// знайти поверхні на поточному екрані (розкладку читаємо зрідка, не щокадру)
+function snScan() {
+  const scr = document.getElementById('scr'); XS.at = performance.now(); if (!scr) { XS.cv = null; return; }
+  if (XS.rt !== route) { XS.rt = route; XS.pl = {}; XS.pw = []; }
+  let cv = XS.cv; if (!cv) { cv = XS.cv = document.createElement('canvas'); cv.className = 'snpile'; cv.setAttribute('aria-hidden', 'true'); }
+  if (cv.parentNode !== scr) scr.appendChild(cv);
+  const W = scr.offsetWidth, SH = scr.offsetHeight, d = Math.min(2, devicePixelRatio || 1), top0 = scr.offsetTop, vy = scrollY - top0, ch = Math.min(SH, innerHeight + 480), want = Math.max(0, Math.min(SH - ch, vy - 240));
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(ch * d)) { cv.width = Math.round(W * d); cv.height = Math.round(ch * d); cv.style.width = W + 'px'; cv.style.height = ch + 'px'; XS.cy = -1e4; }
+  if (Math.abs(want - XS.cy) > 160 || XS.cy + ch > SH) { XS.cy = want; cv.style.top = want + 'px'; XS.ds = 0; }
+  XS.top0 = top0; XS.d2 = d; XS.ch = ch;
+  Object.keys(XS.pl).forEach(k => { XS.pl[k].vis = false; });
+  if (route !== 'game') scr.querySelectorAll(SN_ON).forEach((e, i) => {
+    const w = e.offsetWidth, h = e.offsetHeight; if (w < 70 || h < 30 || (e.parentElement && e.parentElement.closest(SN_ON))) return;
+    let x = 0, y = 0; for (let q = e; q && q !== scr; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; }
+    if (y < 8 || y > XS.cy + ch || y < XS.cy) return;
+    const k = i + ':' + w; let P = XS.pl[k];
+    if (!P) P = XS.pl[k] = snPile(w, h, parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, .8);
+    P.x = x; P.y = y; P.hh = h; P.vis = true;
+  });
+  const nv = document.getElementById('nav'), nr = nv && nv.offsetWidth ? nv.getBoundingClientRect() : null;
+  if (!nr || route === 'game') XS.nav = null;
+  else { if (!XS.nav || XS.nav.w !== nr.width) XS.nav = snPile(nr.width, nr.height, 35, .7); XS.nav.x = nr.left; XS.nav.y = nr.top; XS.nav.hh = nr.height; }
+}
+function snTap(e) {
+  if (!XS.on) return; const x = e.clientX, y = e.clientY, N = XS.nav;
+  if (N && y > N.y - 12) { snShed(N, N.x, N.y, x - N.x - 60, x - N.x + 60); return; }
+  for (const k in XS.pl) { const P = XS.pl[k], py = P.y + XS.top0 - scrollY; if (P.vis && x > P.x && x < P.x + P.w && y > py - 12 && y < py + P.hh) { snShed(P, P.x, py, x - P.x - 80, x - P.x + 80); XS.ds = 0; return; } }
+}
 function xmasFx(on) {
   if (on) xmasGarland();
   const cv = document.getElementById('xsnow'); if (!cv) return;
-  const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!on || rm) { XS.on = false; cancelAnimationFrame(XS.raf); const c = cv.getContext && cv.getContext('2d'); c && c.clearRect(0, 0, cv.width, cv.height); return; }
+  const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, ctx = cv.getContext && cv.getContext('2d');
+  if (!on || rm || !ctx) { XS.on = false; cancelAnimationFrame(XS.raf); ctx && ctx.clearRect(0, 0, cv.width, cv.height); if (XS.cv) { XS.cv.remove(); XS.cv = null; } XS.pl = {}; XS.nav = null; XS.pw = []; return; }
   if (XS.on) return; XS.on = true;
-  const ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
-  const dpr = Math.min(1.25, window.devicePixelRatio || 1);
-  const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
-  size(); addEventListener('resize', size);
-  XS.f = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: .8 + Math.random() * 2.2, v: .25 + Math.random() * .6, p: Math.random() * 6.28 }));
-  let last = 0;
-  const tick = t => {
-    if (!XS.on) return;
-    XS.raf = requestAnimationFrame(tick);
-    if (document.hidden || document.body.classList.contains('spl-on') || t - last < 50) return; last = t;
-    const W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(255,255,255,.85)';
-    XS.f.forEach(f => {
-      f.y += f.v * dpr / H * 2.2; f.p += .02; f.x += Math.sin(f.p) * .0006;
-      if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
-      ctx.globalAlpha = .35 + f.r / 5; ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r * dpr, 0, 6.283); ctx.fill();
-    });
+  let W, H, d;
+  const size = () => { d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); XS.at = 0; };
+  size(); if (!XS.ev) { XS.ev = 1; addEventListener('resize', () => XS.on && XS.size()); document.addEventListener('pointerdown', snTap, { passive: true }); }
+  XS.size = size;
+  let N = Math.round(Math.min(95, 62 * W * H / 304500)), last = 0, slow = 0, sy = scrollY; XS.f = Array.from({ length: N }, () => snFlake(W, H)); XS.slip = 0;
+  const tick = now => {
+    if (!XS.on) return; XS.raf = requestAnimationFrame(tick);
+    if (document.hidden || document.body.classList.contains('spl-on')) { last = 0; return; }
+    const raw = last ? (now - last) / 1000 : .016, dt = Math.min(.05, raw); last = now;
+    // слабкий телефон: менше сніжинок, зате без ривків
+    slow = raw > .03 && raw < .3 ? slow + 1 : Math.max(0, slow - .5); if (slow > 50 && XS.f.length > 26) { XS.f.length = Math.round(XS.f.length * .7); slow = 0; }
+    if (now - XS.at > 500 || (XS.cv && !XS.cv.isConnected) || Math.abs(scrollY - (XS.sy0 || 0)) > 120) { XS.sy0 = scrollY; snScan(); }
+    const wind = snWind(now / 1000), ds = scrollY - sy; sy = scrollY;
+    const S = []; for (const k in XS.pl) { const P = XS.pl[k]; if (P.vis) { P.vy = P.y + XS.top0 - scrollY; if (P.vy > 40 && P.vy < H && !(XS.nav && P.vy > XS.nav.y - 6)) S.push(P); } }
+    if (XS.nav) { XS.nav.vy = XS.nav.y; S.push(XS.nav); }
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < XS.f.length; i++) {
+      const f = XS.f[i], y0 = f.y; snMove(f, dt, wind);
+      if (f.k) for (const P of S) if (y0 < P.vy && f.y >= P.vy && f.x > P.x + 6 && f.x < P.x + P.w - 6 && Math.random() < (P === XS.nav ? .7 : .42)) { snLand(P, f.x - P.x, f.r); f.y = H + 99; break; }
+      f.y -= Math.max(-60, Math.min(60, ds)) * f.z * .22;      // гортаємо — близькі зсуваються більше за далекі
+      if (f.x < -12) f.x += W + 24; else if (f.x > W + 12) f.x -= W + 24;
+      if (f.y > H + 12 || f.y < -90) { XS.f[i] = snFlake(W, H, true); continue; }
+      snDraw(ctx, f);
+    }
+    // іноді шматок снігу сам зсувається з краю
+    if (now > XS.slip) { if (XS.slip && S.length) { const P = S[Math.floor(Math.random() * S.length)], x = Math.random() * P.w, i = Math.min(P.n - 1, Math.round(x / P.st)); if (P.h[i] > 3.4) { snShed(P, P.x, P.vy, x - 22 - Math.random() * 26, x + 22 + Math.random() * 26); XS.ds = 0; } } XS.slip = now + 3500 + Math.random() * 5000; }
+    ctx.fillStyle = '#fff';
+    XS.pw = XS.pw.filter(p => (p.l += dt) < p.m);
+    for (const p of XS.pw) { p.vy += 150 * dt; p.vx += (wind - p.vx) * dt * .8; p.x += p.vx * dt; p.y += p.vy * dt - ds; ctx.globalAlpha = .9 * (1 - p.l / p.m); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    if (XS.nav) { snStep(XS.nav, dt); snPaint(ctx, XS.nav, XS.nav.x, XS.nav.y); }
+    ctx.globalAlpha = 1;
+    // кучугури змінюються повільно — 24 кадри на секунду досить
+    if (now - XS.ds > 40 && XS.cv) {
+      const pt = Math.min(.1, XS.dl ? (now - XS.dl) / 1000 : .04), g = XS.cv.getContext('2d'); XS.ds = XS.dl = now;
+      g.setTransform(XS.d2, 0, 0, XS.d2, 0, 0); g.clearRect(0, 0, XS.cv.width, XS.cv.height);
+      for (const k in XS.pl) { const P = XS.pl[k]; if (!P.vis) continue; snStep(P, pt); snPaint(g, P, P.x, P.y - XS.cy); }
+    }
   };
   XS.raf = requestAnimationFrame(tick);
 }
@@ -3196,6 +3323,7 @@ function fabInfo() {
 }
 function swAfter() {
   if (!D) return;
+  if (XS.on) snScan();   // новий екран — сніг одразу на місці
   const mini = swEl('mini', 'mini'), fab = swEl('fab', 'fab', 'button');
   const mh = miniHtml(); mini.innerHTML = mh; mini.dataset.on = mh ? 1 : '';
   mini.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
