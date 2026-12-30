@@ -2282,6 +2282,22 @@ button.tnm{cursor:pointer}
 @media (max-width:359px){.tnr button{width:52px;height:52px}.tnr .tnb{width:48px!important;height:48px!important}}
 :root[data-xmas] .tnf,:root[data-xmas] .tnh,:root[data-atmo] .tnf,:root[data-el] .tnf{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .tn-spl .spl-greet,.tn-spl .spl-who{visibility:hidden}
+/* ---- адмін: мешканці, голоси за інвертор; генератор за день ---- */
+.adl{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.adl+.adl{border-top:1px solid var(--line)}.adl span{flex:1;min-width:0}.adl b{display:block;font-size:15px;font-weight:700}.adl em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.rsc{gap:10px}.rsc>.row>b{font-size:17px}.rsc .sub{font-weight:500;line-height:1.5}.rsc .sub a{color:inherit}
+.rsx{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.btn.ghost.bad{background:var(--bad-bg);color:var(--bad)}
+.ivb{position:relative;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.ivb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok)}.ivb u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}
+.ivl{gap:0;padding:2px 16px}
+.ivr{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0}.ivr+.ivr{border-top:1px solid var(--line)}
+.ivr>b{flex:none;width:56px;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0}
+.ivr>span:not(.tag){flex:1;min-width:0}.ivr strong{display:block;font-size:14px;font-weight:600;line-height:1.3}.ivr em{display:block;font-style:normal;font-size:13px;color:var(--muted)}.ivr em i{font-style:normal;color:var(--bad)}
+.ivc{flex:none;width:44px;height:44px;margin-right:-6px;border:0;background:none;padding:7px;cursor:pointer}
+.ivc i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;box-shadow:inset 0 0 0 2px var(--line2);font-style:normal;font-size:17px;font-weight:800;color:transparent;transition:background .15s}
+.ivc.on i{background:var(--ok);color:var(--oki);box-shadow:none}
+.gy-t strong{display:block;font-size:16px;font-weight:800;color:var(--ink);line-height:1.25}
+.gyo{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:12px 16px 14px;font-size:14px;color:var(--ink)}.gyo b{font-weight:700}.gyo span{color:var(--muted);font-weight:600}
 </style>
 </head>
 <body>
@@ -3640,7 +3656,7 @@ function save() { try { const c = Object.assign({}, D, { _t: Date.now() }); dele
 // ---------- навігація ----------
 function go(r) {
   if (r !== route) haptic('sel');
-  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'ov', 'tour'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
+  if (['new', 'useful', 'admin', 'fuel', 'osbb', 'light', 'fpub', 'games', 'game', 'problems', 'polls', 'adnew', 'genfund', 'board', 'biz', 'bizEdit', 'ov', 'tour', 'resid', 'inv'].indexOf(r) >= 0 && !(isGuest() && r === 'biz')) { if (r !== route) stack.push(route); ui.anim = 'push'; }
   else { stack = []; ui.anim = r === route ? '' : 'tab'; }
   const wz = !stack.length && wzDir(route, r); if (wz) ui.anim = '';
   route = r; render(); window.scrollTo(0, 0); if (wz) wzIn(wz);
@@ -3979,7 +3995,7 @@ function render() {
   const gm = isGuest();
   if (gm && ['day', 'biz', 'me', 'games', 'game', 'bizEdit', 'tour'].indexOf(route) < 0) { route = 'day'; stack = []; }
   if ($app.dataset.mode !== (gm ? 'g' : 'r')) { $app.innerHTML = ''; $app.dataset.mode = gm ? 'g' : 'r'; }
-  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { svc: svcScreen, tour: tourScreen, ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
+  const s = (gm ? { day: gDayScreen, me: gCabinet }[route] : null) || { svc: svcScreen, tour: tourScreen, resid: residScreen, inv: invScreen, ov: ovScreen, biz: bizScreen, bizEdit: bizEditScreen, home: home, problems: problems, polls: polls, me: cabinet, new: newProblem, useful: useful, admin: admin, fuel: fuelScreen, osbb: osbbScreen, light: lightScreen, fpub: fpubScreen, genfund: genFundScreen, games: gamesScreen, game: gameScreen, board: boardScreen, adnew: adNewScreen, day: dayScreen }[route] || home;
   let scr = document.getElementById('scr');
   if (!scr) { $app.innerHTML = '<div class="screen" id="scr"></div>' + tabs(); scr = document.getElementById('scr'); }
   const anim = ui.anim; ui.anim = '';
@@ -4044,11 +4060,140 @@ function regGo() {
 function regAdmin() {
   const L = D.regs || []; if (!L.length) return '';
   return '<div class="label">Заявки на реєстрацію · ' + L.length + '</div><div class="regl">' + L.map(r => { const own = /власн/i.test(r.role);
-    return '<div class="rq"><div><b>Кв. ' + esc(r.apt) + '</b> · ' + (r.sec ? 'секція ' + r.sec + ' · ' : '') + esc(r.role) + '</div><div class="sub" style="font-weight:600;line-height:1.5">' + (r.pib ? esc(r.pib) + '<br>' : '') + esc(r.name) + (r.user ? ' · ' + esc(r.user) : '') + '<br><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a> · ' + ago(r.at) + (r.n ? '<br>У квартирі вже зареєстровано: ' + r.n : '') + '</div>' +
+    if (r.x) return '<div class="rq"><div><b>Ще кв. ' + esc(r.apt) + '</b> · секція ' + r.sec + ' · ' + esc(r.role) + '</div><div class="sub" style="font-weight:600;line-height:1.5">' + (r.pib ? esc(r.pib) + '<br>' : '') + esc(r.name) + (r.user ? ' · ' + esc(r.user) : '') + '<br>Уже має кв. ' + esc(r.home) + ' · ' + ago(r.at) + '</div><div class="grid2"><button class="btn green" onclick="aptDo(' + r.id + ',\'' + esc(r.apt) + '\',1)">Додати</button><button class="btn ghost" onclick="aptDo(' + r.id + ',\'' + esc(r.apt) + '\',0)">Відхилити</button></div></div>'; return '<div class="rq"><div><b>Кв. ' + esc(r.apt) + '</b> · ' + (r.sec ? 'секція ' + r.sec + ' · ' : '') + esc(r.role) + '</div><div class="sub" style="font-weight:600;line-height:1.5">' + (r.pib ? esc(r.pib) + '<br>' : '') + esc(r.name) + (r.user ? ' · ' + esc(r.user) : '') + '<br><a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a> · ' + ago(r.at) + (r.n ? '<br>У квартирі вже зареєстровано: ' + r.n : '') + '</div>' +
       '<div class="grid2"><button class="btn green" onclick="regDo(' + r.id + ',1,' + (own ? 1 : 0) + ')">Прийняти</button><button class="btn ghost" onclick="regDo(' + r.id + ',0,0)">Відхилити</button></div>' +
       '<button class="btn sm ghost" onclick="regDo(' + r.id + ',1,' + (own ? 0 : 1) + ')">Прийняти як ' + (own ? 'орендаря' : 'власника') + '</button></div>'; }).join('') + '</div>';
 }
+function aptDo(id, a, ok) { const go = () => run('aptAddSet', { id: id, apt: a, ok: ok }, ok ? 'Квартиру додано' : 'Відхилено'); if (ok) go(); else ask('Відхилити заявку на кв. ' + a + '?', y => { if (y) go(); }); }
 function regDo(id, ok, own) { const go = () => run('regSet', { id: id, ok: ok, own: own }, ok ? 'Прийнято — мешканець отримає повідомлення' : 'Відхилено'); if (ok) go(); else ask('Відхилити заявку?', y => { if (y) go(); }); }
+// =====================================================================
+//  АДМІН: мешканці й квартири (виправити квартиру, статус, прибрати, додати ще одну)
+// =====================================================================
+let RS = null, rsE = null;   // RS — знайдене, rsE — що редагуємо
+const RS_ROLES = ['власник', 'орендар', 'член сімʼї'];
+function admBack(t) { return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="1">' + t + '</div></div>'; }
+function admTools() {
+  return '<div class="card" style="gap:0;padding:4px 16px"><button class="adl" onclick="go(\'resid\')">' + ic('users', null, 20) + '<span><b>Мешканці й квартири</b><em>Виправити квартиру, прибрати, додати другу</em></span>' + ic('chev', null, 18) + '</button>' +
+    ((D.ovPrep || []).some(p => p.started) ? '<button class="adl" onclick="go(\'inv\')">' + ic('vote', null, 20) + '<span><b>Хто підписав за інвертор</b><em>Власник, внесок на генератор, галочка</em></span>' + ic('chev', null, 18) + '</button>' : '') + '</div>';
+}
+function residScreen() {
+  if (!D.me.isAdmin) return '<div class="empty">Немає доступу</div>';
+  const L = RS ? RS.list : null;
+  return admBack('Мешканці й квартири') +
+    '<form class="bzn" onsubmit="resGo(event)"><input class="input" id="rsQ" enterkeyhint="search" autocomplete="off" aria-label="Квартира, імʼя або телефон" placeholder="Квартира, імʼя або телефон" value="' + esc(RS ? RS.q : '') + '"><button class="btn yellow">Знайти</button></form>' +
+    (!RS ? '<div class="sub" style="font-weight:500">Наприклад: 595-2 або прізвище. Побачите всіх, хто має доступ до квартири.</div>' : (RS.own.length ? '<div class="card" style="gap:4px"><div class="sub" style="font-weight:600">Власники за реєстром</div>' + RS.own.map(n => '<b>' + esc(n) + '</b>').join('') + '</div>' : '') +
+      (L.length ? L.map(p => '<div class="card rsc"><div class="row"><b>' + esc(p.name || 'Без імені') + '</b><span class="tag ' + (/власн/.test(p.role) ? 'yel' : 'soft') + '">' + esc(p.role) + '</span></div>' +
+        '<div class="sub">Кв. ' + esc(p.apt) + (p.sec ? ' · секція ' + p.sec : '') + (p.pib ? '<br>ПІБ при реєстрації: ' + esc(p.pib) : '') + (p.user || p.phone ? '<br>' + [esc(p.user), p.phone ? '<a href="tel:+' + esc(p.phone.replace(/\D/g, '')) + '">+' + esc(p.phone.replace(/\D/g, '')) + '</a>' : ''].filter(Boolean).join(' · ') : '') + '</div>' +
+        p.x.map(x => '<div class="rsx"><span>Ще кв. ' + esc(x.a) + ' · ' + esc(x.r) + '</span><button class="btn sm ghost" onclick="resDel(' + p.id + ',\'' + esc(x.a) + '\')">Прибрати</button></div>').join('') +
+        '<div class="grid2"><button class="btn sm ghost" onclick="resEdit(' + p.id + ')">Змінити</button><button class="btn sm ghost" onclick="resMore(' + p.id + ')">Додати квартиру</button></div>' +
+        '<button class="btn sm ghost bad" onclick="resDel(' + p.id + ',\'\')">Видалити з кабінету</button></div>').join('')
+        : '<div class="empty">Нікого не знайдено</div>'));
+}
+async function resRun(a, d, msg) { if (await run(a, Object.assign({ q: RS ? RS.q : '' }, d), msg)) { if (D.res) { RS = D.res; delete D.res; save(); } render(); return true; } return false; }
+function resGo(e) { if (e) e.preventDefault(); const q = document.getElementById('rsQ').value.trim(); if (!q) return; document.getElementById('rsQ').blur(); resRun('resFind', { q: q }, ''); }
+function rsBy(id) { return RS.list.find(p => p.id === id); }
+function resForm(t, ap, role, pib, btn, more) {
+  fsInit(); rsE.role = role;
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">' + t + '</div><label class="tnq"><span>Квартира</span><input class="input" id="rsA" autocomplete="off" placeholder="595-2" value="' + esc(ap) + '"></label>' +
+    '<div class="tnq"><span>Статус</span><div class="chips" id="rsR">' + (more ? RS_ROLES.slice(0, 2) : RS_ROLES).map(r => '<button type="button" class="chip' + (r === role ? ' on' : '') + '" onclick="rsE.role=this.textContent;[...this.parentNode.children].forEach(x=>x.classList.toggle(\'on\',x===this));haptic(\'sel\')">' + r + '</button>').join('') + '</div></div>' +
+    '<label class="tnq"><span>ПІБ власника</span><input class="input" id="rsP" maxlength="80" autocomplete="off" value="' + esc(pib) + '"></label><button class="btn yellow" onclick="resSave()">' + btn + '</button><div class="sub" style="font-weight:500">Бот напише людині про зміну квартири.</div>';
+  haptic('soft'); fsOpen();
+}
+function resEdit(id) { const p = rsBy(id); rsE = { id: id, was: p.apt }; resForm(esc(p.name || 'Мешканець'), p.apt, RS_ROLES.find(r => r === p.role) || (/оренд/.test(p.role) ? 'орендар' : /сім/.test(p.role) ? 'член сімʼї' : 'власник'), p.pib, 'Зберегти'); }
+function resMore(id) { const p = rsBy(id); rsE = { id: id, more: 1 }; resForm('Ще одна квартира', '', 'власник', p.pib, 'Додати в кабінет', 1); }
+async function resSave() {
+  const v = i => document.getElementById(i).value.trim(), a = v('rsA'); if (!a) { toast('Вкажіть квартиру'); return; }
+  const go2 = async () => { if (await resRun(rsE.more ? 'resAdd' : 'resSet', { id: rsE.id, apt: a, role: rsE.role, pib: v('rsP') }, rsE.more ? 'Квартиру додано' : 'Збережено')) fsClose(); };
+  if (!rsE.more && a.replace(/[\s\/]+/g, '-') !== rsE.was) ask('Перенести з кв. ' + rsE.was + ' у кв. ' + a + '? Людина побачить внески й світло нової квартири.', ok => { if (ok) go2(); }); else go2();
+}
+function resDel(id, apt) { const p = rsBy(id); ask(apt ? 'Прибрати кв. ' + apt + ' з кабінету (' + p.name + ')?' : 'Видалити з кабінету: ' + p.name + ', кв. ' + p.apt + '? Доступ до застосунку зникне, бот про це напише. Повернутися можна лише через нову заявку.', ok => { if (ok) resRun('resDel', { id: id, apt: apt }, 'Прибрано'); }); }
+// ---------- мешканець: кілька квартир в одному кабінеті ----------
+function aptSwitch() {
+  const L = D.me.apts || []; if (L.length < 2) return '';
+  return '<div class="cabsw" role="tablist" aria-label="Квартири">' + L.map(a => '<button role="tab" aria-selected="' + (a === D.me.apt) + '" class="' + (a === D.me.apt ? 'on' : '') + '" onclick="aptGo(\'' + esc(a) + '\')">Кв. ' + esc(a) + '</button>').join('') + '</div>';
+}
+function aptGo(a) { if (a === D.me.apt) return; ui.cab = ''; ui.ovA = null; run('aptUse', { apt: a }, 'Тепер показуємо кв. ' + a); }
+function aptMore() {
+  const me = D.me; if (me.state !== 'accepted') return '';
+  return (me.aptWait || []).map(a => '<div class="card" style="gap:2px"><b>Кв. ' + esc(a) + '</b><div class="sub" style="font-weight:500">Чекає підтвердження адміністратора</div></div>').join('') +
+    ((me.apts || [1]).length + (me.aptWait || []).length < 4 ? '<button class="btn ghost" onclick="aptAddOpen()">' + ic('plus', null, 18) + 'Додати ще одну квартиру</button>' : '');
+}
+function aptAddOpen() {
+  fsInit(); rsE = { role: 'власник' };
+  document.getElementById('fshBody').innerHTML = '<div class="h2" id="fshT">Ще одна квартира</div><div class="sub" style="font-weight:500">Для своєї квартири в цьому ж будинку. Після підтвердження адміністратором у кабінеті зʼявиться перемикач.</div>' +
+    '<label class="tnq"><span>Номер квартири</span><input class="input" id="rsA" autocomplete="off"></label>' +
+    '<div class="tnq"><span>Ви в ній</span><div class="chips">' + RS_ROLES.slice(0, 2).map((r, i) => '<button type="button" class="chip' + (i ? '' : ' on') + '" onclick="rsE.role=this.textContent;[...this.parentNode.children].forEach(x=>x.classList.toggle(\'on\',x===this));document.getElementById(\'rsPl\').style.display=rsE.role===\'власник\'?\'\':\'none\';haptic(\'sel\')">' + r + '</button>').join('') + '</div></div>' +
+    '<label class="tnq" id="rsPl"><span>ПІБ власника</span><input class="input" id="rsP" maxlength="80" autocomplete="off"></label><button class="btn yellow" onclick="aptAddGo()">Надіслати заявку</button>';
+  haptic('soft'); fsOpen();
+}
+async function aptAddGo() {
+  const a = document.getElementById('rsA').value.trim(), p = document.getElementById('rsP').value.trim(), own = rsE.role === 'власник';
+  if (!a) { toast('Вкажіть номер квартири'); return; } if (own && p.split(/\s+/).length < 2) { toast('Вкажіть прізвище та імʼя власника'); return; }
+  if (await run('aptAdd', { apt: a, own: own ? 1 : 0, pib: p }, 'Заявку надіслано')) fsClose();
+}
+// =====================================================================
+//  АДМІН: хто підписав за інвертор. Голос із застосунку видно сам, на папері — ставимо галочку
+// =====================================================================
+let IV = null, ivF = 'no', ivQ = '';
+function invScreen() {
+  if (!D.me.isAdmin) return '<div class="empty">Немає доступу</div>';
+  const h = admBack('Голоси за інвертор');
+  if (!IV) { setTimeout(invLoad, 0); return h + '<div class="empty">Завантажуємо…</div>'; }
+  const ok = r => r[3] === 1 || r[4], R = IV.rows, yes = R.filter(ok), m2 = L => L.reduce((s, r) => s + r[2], 0), pay = r => r[5] < 0 || r[5] >= IV.target - .01;
+  const F = { no: ['Не підписали', r => !ok(r)], yes: ['Підписали', ok], pay: ['Без 10 500', r => !pay(r)], both: ['Немає ні голосу, ні внеску', r => !ok(r) && !pay(r)], all: ['Усі', () => true] };
+  if (!IV.gen) { delete F.pay; delete F.both; }
+  const pc = m2(yes) / IV.base * 100;
+  return h + '<div class="card" style="gap:8px"><div class="row"><b style="font-size:20px">' + yes.length + ' з ' + R.length + '</b><span class="sub" style="font-weight:600">' + pc.toFixed(1).replace('.', ',') + '% площі</span></div>' +
+    '<div class="ivb"><i style="width:' + Math.min(100, pc) + '%"></i><u></u></div><div class="sub" style="font-weight:500">Власників підписали. Риска — половина площі будинку. Рішенню потрібно більше половини голосів «за».</div></div>' +
+    '<div class="chips">' + Object.keys(F).map(k => '<button class="chip' + (ivF === k ? ' on' : '') + '" onclick="ivF=\'' + k + '\';haptic(\'sel\');render()">' + F[k][0] + ' · ' + R.filter(F[k][1]).length + '</button>').join('') + '</div>' +
+    '<input class="input" id="ivQ" autocomplete="off" enterkeyhint="search" aria-label="Квартира або прізвище" placeholder="Квартира або прізвище" value="' + esc(ivQ) + '" oninput="ivQ=this.value;ivDraw()">' +
+    '<div class="card ivl" id="ivL">' + ivRows(F[ivF][1]) + '</div>' +
+    '<button class="btn ghost" onclick="ivCopy()">' + ic('copy', null, 17) + 'Скопіювати цей список</button>' +
+    '<div class="sub" style="font-weight:500;line-height:1.45">«Підписано» ставиться саме, коли людина підписала в застосунку. Галочку ставте тим, хто підписав на папері. На офіційний підсумок вона не впливає: щоб голос рахувався, додайте листок в опитуванні кнопкою «Листок вручну».</div>';
+}
+function ivList(f) {
+  const q = ivQ.trim().toLowerCase(), k = q.replace(/^кв\.?\s*/, '').replace(/\//g, '-'), num = /^\d/.test(k);
+  return IV.rows.map((r, i) => [r, i]).filter(x => q ? (num ? x[0][0].toLowerCase() === k || x[0][0].toLowerCase().indexOf(k + '-') === 0 : x[0][1].toLowerCase().indexOf(q) >= 0 || x[0][0].toLowerCase().indexOf(q) >= 0) : f(x[0]));
+}
+let ivFn = null;
+function ivRows(f) {
+  ivFn = f; const L = ivList(f);
+  return L.length ? L.slice(0, 150).map(x => { const r = x[0], on = r[3] === 1 || r[4];
+    return '<div class="ivr"><b>' + esc(r[0]) + '</b><span><strong>' + esc(r[1]) + '</strong><em>' + (r[5] < 0 ? String(r[2]).replace('.', ',') + ' м²' : r[5] >= IV.target - .01 ? '✓ генератор здано' : '<i>генератор: ще ' + fmtMoney(IV.target - r[5]) + ' грн</i>') + (r[3] === 2 && !on ? ' · є чернетка' : '') + '</em></span>' +
+      (r[3] === 1 ? '<span class="tag ok">підписано</span>' : '<button role="checkbox" aria-checked="' + !!r[4] + '" aria-label="Підписав: ' + esc(r[1]) + '" class="ivc' + (r[4] ? ' on' : '') + '" onclick="ivTick(' + x[1] + ',this)"><i>✓</i></button>') + '</div>'; }).join('') + (L.length > 150 ? '<div class="sub" style="padding:12px 0;font-weight:500">Показано перші 150 з ' + L.length + '. Знайдіть потрібну квартиру через пошук.</div>' : '')
+    : '<div class="empty">Нікого не знайдено</div>';
+}
+function ivDraw() { const el = document.getElementById('ivL'); if (el && ivFn) el.innerHTML = ivRows(ivFn); }
+async function invLoad() {
+  if (IV || invLoad.b) return; invLoad.b = 1;
+  try { const d = await api('invList'); IV = d.inv; } catch (e) { toast(e.message || 'Не вдалося завантажити'); IV = null; invLoad.b = 0; if (route === 'inv') back(); return; }
+  invLoad.b = 0; if (route === 'inv') render();
+}
+async function ivTick(i, el) {
+  const r = IV.rows[i], on = r[4] ? 0 : 1; r[4] = on; el.classList.toggle('on', !!on); el.setAttribute('aria-checked', !!on); haptic(on ? 'ok' : 'sel');
+  try { await api('invSet', { obj: r[0], name: r[1], on: on }); } catch (e) { r[4] = on ? 0 : 1; toast('Не збереглося: ' + (e.message || 'спробуйте ще раз')); ivDraw(); }
+}
+function ivCopy() {
+  const t = ['Кв.\tВласник\tГенератор\tІнвертор'].concat(ivList(ivFn).map(x => { const r = x[0]; return [r[0], r[1], r[5] < 0 ? '—' : r[5] >= IV.target - .01 ? '✓' : 'ще ' + Math.round(IV.target - r[5]), r[3] === 1 || r[4] ? '✓' : ''].join('\t'); })).join('\n');
+  const done = () => { toast('Скопійовано: ' + ivList(ivFn).length + ' рядків. Вставте в таблицю або повідомлення'); haptic('ok'); };
+  const old = () => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Не вдалося скопіювати'); } a.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
+}
+// ---------- генератор: скільки працював сьогодні (сума всіх вмикань з 00:00 за Києвом) ----------
+function genToday() {
+  const g = D.light && D.light.gen; if (!g || !g.state) return 0;
+  const now = Date.now(), k = new Date(now).toLocaleTimeString('en-GB', { timeZone: 'Europe/Kiev', hour12: false }).split(':').map(Number), t0 = now - ((k[0] % 24) * 3600 + k[1] * 60 + k[2]) * 1000;
+  let s = 0, on = 0;
+  (D.light.hist || []).filter(x => x[0] === 'gen').forEach((x, i) => {
+    if (x[1] === 'on') { if (!on) on = x[2]; }
+    else { const a = on || (i ? 0 : t0); if (a) s += Math.max(0, x[2] - Math.max(a, t0)); on = 0; }
+  });
+  if (g.state === 'on') s += Math.max(0, now - Math.max(on || g.at || now, t0));
+  return s;
+}
+function genHm(ms) { const m = Math.floor(ms / 60000), H = Math.floor(m / 60); return H ? H + ' год' + (m % 60 ? ' ' + m % 60 + ' хв' : '') : m + ' хв'; }
+function genOffLine(g) { const t = g && g.state === 'off' ? genToday() : 0; return t >= 60000 ? '<div class="gyo"><b>Генератор сьогодні працював ' + genHm(t) + '</b><span>вимкнено ' + sinceTxt(g.at) + '</span></div>' : ''; }
+
 // адмін: скільки квартир залишаться без ключа, коли закінчиться «ключ працює до …» (рахує сервер за останніми таблицями)
 function keyFc() {
   const F = D.me.isAdmin && D.fuel && D.fuel.forecast; if (!F || !(F.gen + F.off)) return '';
@@ -4220,7 +4365,7 @@ function genYard(g) {
     '<span class="gc l" style="left:' + X[0] + '%;width:' + (U - X[0]) + '%">' + w + '</span><span class="gc r" style="left:' + U + '%;width:' + (X[3] - U) + '%">' + w + '</span><span class="gc v u" style="left:' + U + '%">' + w + '</span>' +
     X.map((x, i) => '<span class="gc v d" style="left:' + x + '%;--t:' + genT(X, i) + 's">' + w + '</span><span class="gp" style="left:' + x + '%;--t:' + genT(X, i) + 's"></span>').join('') +
     '<span class="gy-m" aria-hidden="true"><span class="gy-s"></span><span class="gy-s b"></span><span class="gy-s c"></span><span class="gy-b"></span><span class="gy-f"><i></i></span><span class="gy-l"></span></span>' +
-    '<span class="gy-t"><b>Генератор працює</b>' + (g.at ? '<span>' + sinceTxt(g.at) + '<br>' + genDur(g.at) + '</span>' : '') + '</span></button>';
+    '<span class="gy-t"><b>Генератор працює</b>' + (g.at ? '<span>сьогодні вже<strong>' + genHm(genToday()) + '</strong>увімкнено ' + sinceTxt(g.at) + '</span>' : '') + '</span></button>';
 }
 // коли імпульс по кабелю доходить до секції i (відʼємна затримка анімації, період 1.8 с)
 function genT(X, i) { const f = i ? (X[i] - 25) / (X[3] - 25) : 1; return ((.2 + .6 * (f / .4 + .5) / 3.5 - 1) * 1.8).toFixed(2); }
@@ -4332,7 +4477,7 @@ function facadeHtml(animate) {
   const me = D.me, mf = D.light && D.light.myFloor;
   const g = D.light && D.light.gen;
   if (heatOn()) return '<div class="facadec">' + skyHtml() + '<div class="lfac">' + heatTowers(me, mf) + '</div></div>';
-  if (h3On()) { h3Paint(animate); return '<div class="facadec h3c' + (/night|dusk/.test(dayPhase()) ? ' nt' : '') + (g && g.state === 'on' ? ' gen' : '') + '">' + skyHtml() + h3Html(g) + (g && g.state === 'on' ? genYard(g) : '') + '</div>'; }
+  if (h3On()) { h3Paint(animate); return '<div class="facadec h3c' + (/night|dusk/.test(dayPhase()) ? ' nt' : '') + (g && g.state === 'on' ? ' gen' : '') + '">' + skyHtml() + h3Html(g) + (g && g.state === 'on' ? genYard(g) : genOffLine(g)) + '</div>'; }
   let h = '<div class="facadec' + (g && g.state === 'on' ? ' gen' : '') + (animate ? ' ign' : '') + '">' + skyHtml() + '<div class="lfac">';
   [1, 2, 3, 4].forEach(sn => {
     h += '<button class="tower' + (me.entrance === sn ? ' me' : '') + '" onclick="secPeek(' + sn + ')" aria-label="Секція ' + sn + ': ' + secWord(sn) + '"><span class="nm">С' + sn + '</span>';
@@ -4343,7 +4488,7 @@ function facadeHtml(animate) {
     h += '<span class="base"></span><span class="cnt">' + (secSt(sn) === 'on' ? 'є світло' : secSt(sn) === 'off' ? 'нема' : '—') + '</span></button>';
   });
   h += '</div>';
-  if (g && g.state === 'on') h += genYard(g);
+  h += g && g.state === 'on' ? genYard(g) : genOffLine(g);
   return h + '</div>';
 }
 
@@ -7305,7 +7450,7 @@ function cabinet() {
   const pollsRow = D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft)">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування</span><span class="s" style="display:block">' +
     (D.polls.some(p => p.open) ? 'Триває голосування' : 'Завершені: ' + closedPolls) + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '';
   // профіль: квартира/секція вже є в картці квартири — тут лише імʼя і підтвердження
-  return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + cabSwitch() + apt + ownCard() +
+  return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + aptSwitch() + cabSwitch() + apt + ownCard() +
     '<div class="card" style="gap:14px;padding:18px;border-radius:24px"><div style="display:flex;align-items:center;gap:12px">' +
     '<div class="av y" style="width:52px;height:52px;border-radius:26px;font-size:18px">' + esc(initials(me.name)) + '</div>' +
     '<div><div style="font-size:17px;font-weight:700">' + esc(me.name) + '</div><div class="sub" style="font-weight:500">' + (me.username ? '@' + esc(me.username) : '') + '</div></div></div>' +
@@ -7314,7 +7459,7 @@ function cabinet() {
     '</div>' +
     awCard() + fuelCard() + genCard() +
     (me.isAdmin ? '<button class="btn graph" onclick="go(\'admin\')">Панель адміністратора</button>' + (D.fuel && D.fuel.admin ? '<button class="btn ghost" onclick="go(\'fuel\')">' + ic('fuel', null, 17) + 'Внесок на пальне' + ((D.fuel.admin.unknown || []).length ? ' · без квартири ' + D.fuel.admin.unknown.length : '') + '</button>' : '') : '') +
-    flatCard() +
+    flatCard() + aptMore() +
     (mine.length ? '<div class="label">Мої заявки</div>' + mine.map(p => '<div class="card" role="button" tabindex="0" onclick="ui.ptab=\'' + (p.status === 'Вирішено' ? 'done' : 'open') + '\';go(\'problems\')"><div class="row"><div><div style="font-weight:700">' + esc(p.category) + '</div><div class="sub" style="font-weight:500">№ ' + p.id + ' · ' + ago(p.created) + '</div></div><span class="tag ' + (p.status === 'Вирішено' ? 'ok' : p.status === 'В роботі' ? 'yel' : 'bad') + '">' + esc(p.status) + '</span></div></div>').join('') : '') +
     '<div class="label">Ще</div>' + pollsEntry() + svcEntry() +
     '<div style="font-size:12px;color:var(--muted);line-height:1.5">Телефон і ПІБ бачить лише адміністратор. Змінити квартиру чи статус можна через адміністратора. Сповіщення про ваші заявки приходять у чат із ботом.</div>';
@@ -8243,7 +8388,7 @@ function admin() {
   const ents = []; for (let i = 1; i <= D.entrances; i++) ents.push(i);
   const chipSel = (on) => on ? 'background:var(--yellow);color:#23262B' : 'background:rgba(255,255,255,.14);color:#fff';
   return '<div class="row" style="justify-content:flex-start"><button class="iconbtn" aria-label="Назад" onclick="back()">' + ic('back', '#23262B', 20) + '</button><div class="h2" role="heading" aria-level="2">Керування</div></div>' +
-    regAdmin() + keyFc() + fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
+    regAdmin() + admTools() + keyFc() + fuelEntry() + osbbEntry() + ovAdminBlock() + bizAdminHtml() +
     '<div class="grid3"><div class="tile"><span class="v" style="font-size:22px">' + fresh.length + '</span><span class="k">потребують уваги</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.problems.filter(p => p.status === 'В роботі').length + '</span><span class="k">в роботі</span></div><div class="tile"><span class="v" style="font-size:22px">' + D.polls.filter(p => p.open).length + '</span><span class="k">опитування</span></div></div>' +
     '<div class="label">Генератор (якщо бот мовчить)</div><div class="card"><div class="grid2"><button class="btn green" onclick="run(\'genSet\',{on:true},\'Генератор: працює\')">Працює</button><button class="btn graph" onclick="run(\'genSet\',{on:false},\'Генератор: вимкнено\')">Вимкнено</button></div></div>' +
     '<div class="label">Світло (ручне виправлення)</div><div class="card"><div class="chips">' + [0].concat(ents).map(e => '<button class="chip' + (ui.lsec === e ? ' on' : '') + '" style="height:32px;font-size:12px;padding:0 10px" onclick="ui.lsec=' + e + ';render()">' + (e ? 'Секція ' + e : 'Усі секції') + '</button>').join('') + '</div>' +
@@ -8485,6 +8630,7 @@ function demoApi(action, d) {
   const db = DEMO_DB;
   if (!db._bz) { db._bz = demoBiz(now); if (/biz=1/.test(location.search) && db.me.state === 'accepted') db._bz[0].apt = db.me.apt; if (db.me.state === 'guest' || db.me.state === 'biz') { ['apt', 'entrance', 'role', 'flat', 'family', 'username'].forEach(k => delete db.me[k]); if (db.me.state === 'biz') db.me.name = 'Ірина Петренко'; else db.me.guestUntil = now + 30 * 864e5; } }
   if (/^biz/.test(action)) demoBizAct(db, action, d, now);
+  if (/^(res|apt|inv)[A-Z]/.test(action)) demoRes(db, action, d);
   if (action === 'tn') { const T = JSON.parse(JSON.stringify(demoTn(db))); tnStep(T, d, demoTnMe(db)); db._tn = T; }
   if (action === 'code') { const c = String(d.code); if (/b_/.test(c) && db.me.state === 'accepted') { const b = db._bz.find(x => !x.apt && x.id === 'b4') || db._bz[3]; b.apt = db.me.apt; } else if (/g_/.test(c) && db.me.state !== 'accepted') { db.me.state = 'guest'; db.me.guestUntil = now + 30 * 864e5; ['apt', 'entrance', 'role', 'flat', 'family'].forEach(k => delete db.me[k]); } else throw new Error('Посилання недійсне, прострочене або вже використане. Попросіть нове.'); }
   if (db._pub === 1) { db.fuel.pub = demoPub(now, H); db._pub = 2; }
@@ -8510,6 +8656,7 @@ function demoApi(action, d) {
   const L = db.light.sections;
   if (action === 'water' && db.water) { if (db.water.my && db.water.my.st === 'нове') throw new Error('Замовлення вже є'); db.water.my = { id: 'm' + now, at: now, apt: db.me.apt, sec: 2, fl: 26, n: d.n, when: db.water.when[d.when], st: 'нове', upd: now }; db.water.last = d.n; }
   if (action === 'reg') { db.me.state = 'pending'; db.me.apt = d.apt; }
+  if (/apts=1/.test(location.search) && !db.me.apts) db.me.apts = [db.me.apt, '45'];
   if (action === 'regSet' && db.regs) db.regs = db.regs.filter(r => r.id !== d.id);
   if (action === 'waterCancel' && db.water) db.water.my = null;
   if (action === 'waterDone' && db.water) db.water.list = db.water.list.filter(w => w.id !== d.id);
@@ -8564,6 +8711,19 @@ function demoApi(action, d) {
   if (action === 'removeMember') { f.members = f.members.filter(m => m.id !== d.id); f.left++; }
   if (db.fuel && db.fuel.admin && db.fuel.admin.pays) demoFuelRecalc(db);
   return new Promise(r => setTimeout(() => r(demoOut(db, now)), 250));
+}
+// демо: мешканці, друга квартира, голоси за інвертор
+function demoRes(db, action, d) {
+  const P = db._res || (db._res = [{ id: 11, name: 'Dmytro', user: '', apt: '595', sec: 4, role: 'власник', pib: 'Приклад Тетяна Андріївна', phone: '380671112233', x: [] }, { id: 12, name: 'Oleh', user: '@oleh', apt: '595', sec: 4, role: 'власник', pib: 'Зразок Олег Ігорович', phone: '380672223344', x: [{ a: '14', r: 'власник' }] }]);
+  const p = P.find(x => x.id === d.id);
+  if (action === 'resSet' && p) { p.apt = d.apt; p.role = d.role; p.pib = d.pib; }
+  if (action === 'resAdd' && p) p.x.push({ a: d.apt, r: d.role });
+  if (action === 'resDel' && p) { if (d.apt) p.x = p.x.filter(x => x.a !== d.apt); else db._res = P.filter(x => x !== p); }
+  if (/^res/.test(action)) db._out = { res: { q: d.q, own: /^\d/.test(d.q) ? ['Зразок Олег Ігорович'] : [], list: db._res.filter(x => /^\d/.test(d.q) ? x.apt === d.q || x.x.some(y => y.a === d.q) : 1) } };
+  if (action === 'aptAdd') db.me.aptWait = (db.me.aptWait || []).concat(d.apt);
+  if (action === 'aptUse') { db.me.apt = d.apt; db.me.entrance = d.apt === '45' ? 1 : 2; }
+  if (action === 'aptAddSet') db.regs = db.regs.filter(r => r.id !== d.id);
+  if (action === 'invList') db._out = { inv: { title: 'Інвертор', base: 43673.5, target: 10500, gen: true, rows: Array.from({ length: 60 }, (_, i) => [i === 58 ? 'НЖ-600' : String(i + 1), ['Коваль Олена Петрівна', 'Мельник Тарас Олегович', 'Савчук Ірина Петрівна', 'Дуже-Довгопрізвищенко Олександра Володимирівна'][i % 4], 60 + i, i % 7 === 2 ? 1 : i % 5 === 1 ? 2 : 0, i % 11 === 4 ? 1 : 0, i === 58 ? -1 : i % 3 ? 10500 : 3000]) } };
 }
 // ---------- демо турніру: ?tour=reg|play|done ----------
 const DEMO_TOUR = { k: 'tour', t: 'Турнір з більярду', s: 'Барбершоп Grade 3mm', srv: 'Американський більярд · 16 місць', tag: 'У нашому ЖК' };
@@ -8703,7 +8863,7 @@ function demoOut(db, now) {
   const mb = db.me.state === 'accepted' ? db._bz.filter(b => b.apt && b.apt === db.me.apt) : [];
   if (mb.length) { o.myBizs = mb.map(b => Object.assign(card(b), { on: b.on !== false, ad: adOf(b) })); o.bizCanAdd = mb.length < 3; }
   if (db.me.isAdmin) o.prepared = [{ key: 'stun', name: 'STUN · beauty space', em: '💅', days: 14, card: { name: 'STUN · beauty space', link2: 'https://www.instagram.com/stun.kyiv/' }, show: DEMO_STUN, pub: (() => { const b = db._bz.find(x => x.prep === 'stun'), c = b && b._c || { tap: 0, go: 0 }; return b && b.show ? { id: b.id, until: b.show.until, stat: { v: 213 + (b.views || 0), tap: { n: 64 + c.tap, p: 58 }, go: { n: 31 + c.go, p: 27 }, from: now } } : null; })() }].concat(o.prepared || []);
-  o.tn = demoTnOut(db); delete o._tn;
+  o.tn = demoTnOut(db); delete o._tn; delete o._res; delete o._out; if (db._out) { Object.assign(o, db._out); delete db._out; }
   if (db.me.isAdmin) o.prepared.unshift({ key: 'grade', name: 'Grade 3mm · барбершоп', em: '💈', days: 30, card: { name: 'Grade 3mm · барбершоп', link2: '' }, show: DEMO_TOUR, pub: (() => { const b = db._bz.find(x => x.prep === 'grade'), c = b && b._c || { tap: 0, go: 0 }; return b && b.show ? { id: b.id, until: b.show.until, stat: { v: b.views || 0, tap: { n: c.tap, p: c.tap }, go: { n: c.go, p: c.go } } } : null; })() });
   if (db.me.isAdmin) o.prepared = (o.prepared || []).concat([{ key: 'deye', name: 'Deye · інвертори й акумулятори', em: '🔋', days: 30, card: { name: 'Deye · інвертори й акумулятори', em: '🔋', phone: '+380507137413', addr: 'ЖК Русанівська гавань, м. Лівобережна' }, show: DEMO_DEYE, pub: (() => { const b = db._bz.find(x => x.prep === 'deye' || x.id === 'b0'); return b && b.show ? { id: b.id, until: b.show.until } : null; })() }]);
   if (db._bizNewId) { o.bizNewId = db._bizNewId; delete db._bizNewId; }
