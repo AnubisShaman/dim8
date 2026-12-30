@@ -3359,7 +3359,7 @@ function snFall(f, first, y0) {
   let end = H + 14, cap = null; const from = y0 === undefined ? -14 : y0;
   if (f.k && Math.random() < .6) { const L = Object.values(XS.caps).filter(C => { const t = snTop(C), q = X(t); return t > from + 60 && t < H - 8 && q > C.x + 14 && q < C.x + C.w - 14; }); if (L.length) { cap = L[Math.floor(Math.random() * L.length)]; end = snTop(cap) - 3; } }
   const n = 14, rot = (Math.random() - .5) * 300, K = [], sy = scrollY; for (let i = 0; i <= n; i++) { const y = from + (end - from) * i / n; K.push({ transform: 'translate3d(' + X(y).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' + (f.k === 2 ? ' rotate(' + (rot * i / n).toFixed(0) + 'deg)' : '') }); }
-  f.el.style.opacity = f.o; const D = (end - from) / (f.v * (.85 + Math.random() * .3)) * 1000;
+  f.el.style.opacity = f.o; const D = Math.max(300, (end - from) / (f.v * (.85 + Math.random() * .3)) * 1000);
   const a = f.a = f.el.animate(K, { duration: D, delay: first === 2 ? Math.random() * 7000 : 0, fill: 'backwards' }); if (first === 1) a.currentTime = Math.random() * D;
   a.onfinish = () => { if (cap && XS.caps[cap.k] === cap && (cap.k === 'nav' || Math.abs(scrollY - sy) < 8)) snSet(cap, cap.l + (f.k === 2 ? .13 : .08)); snFall(f); };
 }
