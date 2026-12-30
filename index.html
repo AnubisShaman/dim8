@@ -143,7 +143,7 @@ nav.tabs button.on{background:var(--yellow);color:var(--ink);font-weight:800}
 .mem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .mem:last-child{border-bottom:none}
 .av{width:40px;height:40px;border-radius:20px;background:var(--line);color:var(--ink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.av.y{background:var(--yellow)}
+.av.y{background:var(--yellow);color:#23262B}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .slots i{display:block;height:6px;border-radius:3px;background:var(--line2)} .slots i.f{background:var(--yellow)} .slots i.p{background:var(--grey)}
 .invite{background:var(--yel-bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
@@ -4028,7 +4028,7 @@ function gate() {
   const text = st === 'pending' ? 'Адміністратор перевіряє вашу заявку. Щойно підтвердить, застосунок відкриється.'
     : st === 'rejected' ? 'Якщо це помилка, перевірте дані й надішліть заявку ще раз.'
     : st === 'removed' ? 'Вас прибрали з квартири. Якщо це помилка, зверніться до мешканців квартири або адміністратора.'
-    : 'Заповніть коротку форму — адміністратор підтвердить, і застосунок відкриється. Вступати в групу чи канал не потрібно.<br><br>Хочете просто подивитися? Попросіть у знайомих мешканців гостьове посилання — без реєстрації.';
+    : 'Заповніть коротку форму — адміністратор (або власник, якщо ви орендар) підтвердить, і застосунок відкриється. Вступати в групу чи канал не потрібно.<br><br>Хочете просто подивитися? Попросіть у знайомих мешканців гостьове посилання — без реєстрації.';
   const btn = st === 'pending' ? '<button class="btn ghost" onclick="location.reload()">Перевірити ще раз</button>'
     : regForm();
   return '<div class="center">' + facade() + '<div class="label">8 будинок</div><div class="h1" role="heading" aria-level="1" style="font-size:30px;line-height:1.1">' + title + '</div><div style="color:var(--graph);line-height:1.5">' + text + '</div>' + btn + (st === 'pending' ? '' : codeBox()) + '</div>';
@@ -4206,6 +4206,7 @@ function regDay() { const n = D.me.isAdmin && D.regs ? D.regs.length : 0; return
 function regDeep() {
   if (regDeep.done) return;
   let sp = ''; try { sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('sp') || ''; } catch (e) {}
+  if (sp === 'flat') { if (!D || !D.me || D.me.state !== 'accepted' || document.body.classList.contains('spl-on')) return; regDeep.done = 1; go('me'); return; }
   if (sp !== 'reg') { regDeep.done = 1; return; }
   if (!D || !D.me || !D.me.isAdmin || !D.regs || document.body.classList.contains('spl-on')) return;
   regDeep.done = 1; go('admin');
@@ -6018,7 +6019,7 @@ function dayScreen() {
     '<div class="h1" role="heading" aria-level="1">' + greet() + (nm ? ', ' + esc(nm) : '') + '!</div>' +
     '<div class="dchips">' + (D.me.isAdmin && visT() ? '<span onclick="visOpen()" style="cursor:pointer"><i class="dot"></i>Сьогодні ' + visT().t + ' ' + plural(visT().t, 'захід', 'заходи', 'заходів') + ' ›</span>' : '') +
     (hol ? '<span>' + hol.h[4] + ' ' + (hol.n === 0 ? 'Вітаємо з ' + esc(hol.h[3]) + '!' : 'До ' + esc(hol.h[2]) + ' — ' + hol.n + ' ' + plural(hol.n, 'день', 'дні', 'днів')) + '</span>' : '') + '</div></div>' +
-    regDay() + keyFc() + ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
+    regDay() + flatDay() + keyFc() + ovNudge() + waterDay() + nbrCard() + bizDay() + tipCard(d) + zmDay();
 }
 
 // ---------- «Додати на головний екран» (Telegram addToHomeScreen, Bot API 8.0+) ----------
@@ -7383,6 +7384,13 @@ function delPoll(id) {
 function vote(id, o) { haptic('mid'); ui.anim = 'bars'; run('vote', { id: id, option: o }, 'Голос враховано').then(function (ok) { if (!ok) ui.anim = ''; }); }
 
 // ---------- кабінет і квартира ----------
+// ---------- заявки орендарів у мою квартиру: вирішує власник (або адмін) ----------
+function flatReqHtml() {
+  return (D.flatReq || []).map(r => '<div class="card" style="gap:10px"><div><b style="font-size:16px">Новий орендар у кв. ' + esc(r.apt) + '?</b><div class="sub" style="font-weight:500;line-height:1.5">' + esc(r.name || 'Без імені') + (r.user ? ' · ' + esc(r.user) : '') + ' · ' + ago(r.at) + '<br>Прийміть, лише якщо це справді ваш орендар: він побачить внески квартири.</div></div>' +
+    '<div class="grid2"><button class="btn green" data-a="' + esc(r.apt) + '" onclick="flatDo(' + r.id + ',this.dataset.a,1)">Прийняти</button><button class="btn ghost" data-a="' + esc(r.apt) + '" onclick="flatDo(' + r.id + ',this.dataset.a,0)">Відхилити</button></div></div>').join('');
+}
+function flatDo(id, apt, ok) { const go2 = () => run('flatReg', { id: id, apt: apt, ok: ok }, ok ? 'Орендаря додано' : 'Заявку відхилено'); if (ok) go2(); else ask('Відхилити заявку в кв. ' + apt + '?', y => { if (y) go2(); }); }
+function flatDay() { const n = (D.flatReq || []).length; return n ? '<button class="wtr on" onclick="go(\'me\')"><span class="wi">🏠</span><div><b>Заявка орендаря у вашу квартиру</b><span>Підтвердіть або відхиліть у «Кабінеті»</span></div><span class="wa">›</span></button>' : ''; }
 function flatCard() {
   const f = D.me.flat;
   if (!f) return '';
@@ -7390,10 +7398,13 @@ function flatCard() {
   let h = '<div class="label">Квартира ' + esc(f.apt) + '</div><div class="card" style="gap:0;padding:2px 16px">' +
     f.members.map(m => '<div class="mem"><div class="av' + (m.family ? '' : ' y') + '">' + esc(initials(m.name)) + '</div>' +
       '<div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + (m.isMe ? ' (ви)' : '') + '</div>' +
-      '<div class="sub" style="font-weight:500">' + (m.family ? 'заявки — так · голос — ні' : 'підтверджено адміністратором') + '</div></div>' +
-      (f.canManage && m.family && !m.isMe ? '<button class="btn sm ghost" onclick="removeMember(' + m.id + ',this.dataset.n)" data-n="' + esc(m.name) + '">Прибрати</button>'
+      '<div class="sub" style="font-weight:500">' + (m.family ? 'член сімʼї' : /оренд/i.test(m.role) ? 'орендує квартиру' : 'власник квартири') + '</div></div>' +
+      (m.can ? '<button class="btn sm ghost" onclick="removeMember(' + m.id + ',this.dataset.n,' + (/оренд/i.test(m.role) ? 1 : 0) + ')" data-n="' + esc(m.name) + '">Прибрати</button>'
         : '<span class="tag ' + (m.family ? 'soft' : 'yel') + '">' + esc(cap(m.role)) + '</span>') + '</div>').join('') + '</div>';
-  if (f.canManage) {
+  const tn = f.own ? '<div class="note">Орендар переїхав? Натисніть «Прибрати». Новий орендар подає заявку в застосунку, а ви підтверджуєте її тут.</div>' : '';
+  if (f.canManage && !f.inv) h += tn;
+  else if (f.canManage) {
+    h += tn;
     const slots = [];
     for (let i = 0; i < f.max; i++) slots.push('<i class="' + (i < fam ? 'f' : i < fam + f.openInvites ? 'p' : '') + '"></i>');
     h += '<div style="display:flex;flex-direction:column;gap:8px"><div class="row" style="font-size:13px;font-weight:600"><span>Додано людей</span><span class="sub">' + fam + ' з ' + f.max + (f.openInvites ? ' · ' + f.openInvites + ' ' + plural(f.openInvites, 'запрошення очікує', 'запрошення очікують', 'запрошень очікують') : '') + '</span></div><div class="slots">' + slots.join('') + '</div></div>';
@@ -7424,8 +7435,8 @@ function copyInvite() {
 function cancelInvites() {
   ask('Скасувати всі запрошення, якими ще не скористались?', ok => { if (ok) { ui.invite = ''; run('cancelInvites', {}, 'Запрошення скасовано'); } });
 }
-function removeMember(id, name) {
-  ask('Прибрати ' + name + ' з квартири? Людина втратить доступ до застосунку.', ok => { if (ok) run('removeMember', { id: id }, 'Прибрано'); });
+function removeMember(id, name, rent) {
+  ask('Прибрати ' + name + ' з квартири? Людина втратить доступ до неї' + (rent && D.me.flat.inv ? ', разом із тими, кого вона запросила' : '') + '.', ok => { if (ok) run('removeMember', { id: id }, 'Прибрано'); });
 }
 
 function aptCard() {
@@ -7450,7 +7461,7 @@ function cabinet() {
   const pollsRow = D.polls.length ? '<button class="gent" onclick="go(\'polls\')"><span class="ic" style="background:var(--soft)">' + ic('vote', '#23262B', 22) + '</span><span><span class="t" style="display:block">Голосування</span><span class="s" style="display:block">' +
     (D.polls.some(p => p.open) ? 'Триває голосування' : 'Завершені: ' + closedPolls) + '</span></span><span style="margin-left:auto;color:var(--muted)">' + ic('chev', null, 18) + '</span></button>' : '';
   // профіль: квартира/секція вже є в картці квартири — тут лише імʼя і підтвердження
-  return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + aptSwitch() + cabSwitch() + apt + ownCard() +
+  return '<div class="h1" role="heading" aria-level="1">Мій кабінет</div>' + aptSwitch() + cabSwitch() + flatReqHtml() + apt + ownCard() +
     '<div class="card" style="gap:14px;padding:18px;border-radius:24px"><div style="display:flex;align-items:center;gap:12px">' +
     '<div class="av y" style="width:52px;height:52px;border-radius:26px;font-size:18px">' + esc(initials(me.name)) + '</div>' +
     '<div><div style="font-size:17px;font-weight:700">' + esc(me.name) + '</div><div class="sub" style="font-weight:500">' + (me.username ? '@' + esc(me.username) : '') + '</div></div></div>' +
@@ -8569,8 +8580,10 @@ function demoApi(action, d) {
     me.flat = { apt: '217', canManage: !fam, openInvites: fam ? 0 : 1, max: 3, left: fam ? 0 : 1,
       members: [{ id: 1, name: 'Олена Коваль', role: 'власник', family: false, isMe: !fam }, { id: 3, name: 'Андрій Коваль', role: 'член сімʼї', family: true, isMe: fam }] };
     if (fam) me.flat.members.reverse();
-    me.flat = null;   // у 8 будинку запрошень членів сімʼї поки немає
+    me.flat.members = me.flat.members.filter(m => m.isMe); me.flat.inv = false;   // у 8 будинку запрошень членів сімʼї поки немає
+    me.flat.own = !fam && me.role === 'власник'; me.flat.members.forEach(m => { m.can = me.flat.canManage && m.family && !m.isMe; }); if (me.flat.own) me.flat.members.push({ id: 5, name: 'Павло Орендар', role: 'орендар', family: false, can: true });
     DEMO_DB = {
+      flatReq: /rent=1/.test(q) ? [{ id: 6, apt: me.apt, name: 'Марія Нова', user: '@maria', at: Date.now() - 6e5 }] : [],
       me: me,
       statuses: [
         { row: 2, name: 'Гаряча вода', value: 'Є', tone: 'ok', entrance: 0, updated: now - 2 * H, options: [{ value: 'Є', tone: 'ok' }, { value: 'Немає', tone: 'bad' }, { value: 'Ремонт', tone: 'bad' }] },
@@ -8708,6 +8721,7 @@ function demoApi(action, d) {
   if (action === 'importCsv') { db.importResult = { added: 12, known: 10, unknown: 2 }; db.fuel.admin.lastImport = { at: now, added: 12 }; }
   if (action === 'invite') { if (!f.left) return Promise.reject(new Error('На квартиру вже додано або запрошено 3 людини')); f.openInvites++; f.left--; db.invite = 'https://t.me/budynok10_bot?start=inv_' + Math.random().toString(16).slice(2, 14); }
   if (action === 'cancelInvites') { f.left += f.openInvites; f.openInvites = 0; }
+  if (action === 'flatReg') { const q = db.flatReq.find(x => x.id === d.id); db.flatReq = db.flatReq.filter(x => x.id !== d.id); if (d.ok && q) f.members.push({ id: q.id, name: q.name, role: 'орендар', family: false, can: true }); }
   if (action === 'removeMember') { f.members = f.members.filter(m => m.id !== d.id); f.left++; }
   if (db.fuel && db.fuel.admin && db.fuel.admin.pays) demoFuelRecalc(db);
   return new Promise(r => setTimeout(() => r(demoOut(db, now)), 250));
